@@ -1013,7 +1013,7 @@ export default function JobCardDetailsPage() {
               Evegah Mobility Pvt. Ltd. • Registered Workshop &amp; Fleet Operations Hub
             </div>
             <div style={{ fontSize: '10px', color: '#64748B', marginTop: '1px' }}>
-              Reg. Office: Gotri Sevasi Road, Vadodara, Gujarat 390021 • GSTIN: 24AAECE1234F1Z5 • Support: +91 8238961974
+              Reg. Office: Gotri Sevasi Road, Vadodara, Gujarat 390021 • GSTIN: 24AAECE1234F1Z5 • Support: 8980966376 / 18008898791
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>

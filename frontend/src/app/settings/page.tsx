@@ -346,6 +346,7 @@ function SettingsContent() {
       prefs_promotions: { email: false, sms: false, inapp: true }
     },
     battery_swapping: {
+      swap_price: 150,
       soc_swap_threshold: 20,
       soc_alert_threshold: 15,
       max_cycles_limit: 500,
@@ -2615,6 +2616,22 @@ function SettingsContent() {
 
                       <div className="se-field">
                         <div className="se-field-info">
+                          <span className="se-field-tit">Battery Swap Charge (₹)</span>
+                          <span className="se-field-desc">Default fee charged per battery swap on the Battery Swap desk.</span>
+                        </div>
+                        <div className="se-input-group">
+                          <span className="se-input-unit">₹</span>
+                          <input
+                            type="number"
+                            className="se-input"
+                            value={currentSettings.battery_swapping.swap_price ?? 150}
+                            onChange={(e) => updateField('battery_swapping', 'swap_price', parseFloat(e.target.value) || 0)}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="se-field">
+                        <div className="se-field-info">
                           <span className="se-field-tit">Swap Threshold (SoC)</span>
                           <span className="se-field-desc">SoC percentage below which battery swap is recommended.</span>
                         </div>
@@ -3119,10 +3136,29 @@ function SettingsContent() {
 
                       <div className="se-field">
                         <div className="se-field-info">
-                          <span className="se-field-tit">Clear System Cache</span>
-                          <span className="se-field-desc">Remove temporary files and cached data.</span>
+                          <span className="se-field-tit">Clear Redis &amp; System Cache</span>
+                          <span className="se-field-desc">Flush Redis caches (vehicles, renters, stats, batteries, zones) for instant live data.</span>
                         </div>
-                        <button className="se-btn" style={{ padding: '8px 16px' }}>Clear Cache</button>
+                        <button
+                          type="button"
+                          className="se-btn se-btn-primary"
+                          style={{ padding: '8px 16px' }}
+                          onClick={async () => {
+                            try {
+                              const res = await api.post('/settings/clear-cache', {});
+                              if (typeof window !== 'undefined') {
+                                Object.keys(sessionStorage).forEach((k) => {
+                                  if (k.startsWith('evegah_')) sessionStorage.removeItem(k);
+                                });
+                              }
+                              alert(res?.message || 'Redis cache cleared successfully!');
+                            } catch (err: any) {
+                              alert('Failed to clear cache: ' + (err?.message || 'Error'));
+                            }
+                          }}
+                        >
+                          Clear Redis Cache
+                        </button>
                       </div>
 
                       <div className="se-field">

@@ -889,7 +889,19 @@ export default function DynamicDashboard() {
   useEffect(() => {
     const savedKey = localStorage.getItem('evegah_gemini_key') || '';
     setGeminiKey(savedKey);
-  }, []);
+
+    const assignedDash = localStorage.getItem('evegah_assigned_dashboard') || '';
+    const roleName = (localStorage.getItem('evegah_user_role_name') || '').toLowerCase();
+    const storedRole = (localStorage.getItem('evegah_role') || '').toLowerCase();
+    if (
+      assignedDash === 'Employee Operations Dashboard' ||
+      assignedDash.toLowerCase().includes('employee') ||
+      storedRole.includes('employee') ||
+      roleName.includes('employee')
+    ) {
+      router.replace('/employee-dashboard');
+    }
+  }, [router]);
 
   const handleSwitchRole = (newRoleKey: string, newRoleLabel: string) => {
     localStorage.setItem("evegah_role", newRoleKey);
@@ -1075,16 +1087,13 @@ export default function DynamicDashboard() {
         const normRoleName = roleName.toLowerCase();
         const normRole = (role || '').toLowerCase();
 
-        // 0. Employee check FIRST - redirect immediately to employee dashboard
+        // 0. Employee check FIRST - redirect handled in useEffect
         if (
           assignedDash === 'Employee Operations Dashboard' ||
           (assignedDash && assignedDash.toLowerCase().includes('employee')) ||
           normRole.includes('employee') ||
           normRoleName.includes('employee')
         ) {
-          if (typeof window !== 'undefined') {
-            router.replace('/employee-dashboard');
-          }
           return null;
         }
 
@@ -1170,9 +1179,22 @@ function SuperAdminRoleDashboard() {
     const fetchSuperStats = async () => {
       try {
         setIsLoading(true);
-        const res = await api.get('/stats/super-admin');
+        const z = typeof window !== 'undefined'
+          ? (localStorage.getItem('evegah_active_zone') || localStorage.getItem('evegah_selected_zone') || 'All Zones')
+          : 'All Zones';
+        const s = typeof window !== 'undefined' ? (localStorage.getItem('evegah_filter_start_date') || '') : '';
+        const e = typeof window !== 'undefined' ? (localStorage.getItem('evegah_filter_end_date') || '') : '';
+        const params = new URLSearchParams();
+        if (z && z !== 'All Zones') params.set('zone', z);
+        if (s && e) {
+          params.set('startDate', s);
+          params.set('endDate', e);
+        }
+        const qs = params.toString();
+        const res = await api.get(`/stats/super-admin${qs ? `?${qs}` : ''}`);
         if (res.status === 'success' && res.data) {
           setLiveStats(res.data);
+          setIsError(false);
         } else {
           setIsError(true);
         }
@@ -1184,6 +1206,16 @@ function SuperAdminRoleDashboard() {
       }
     };
     fetchSuperStats();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('evegah_active_zone_changed', fetchSuperStats);
+      window.addEventListener('evegah_zone_changed', fetchSuperStats);
+      window.addEventListener('evegah_date_filter_changed', fetchSuperStats);
+      return () => {
+        window.removeEventListener('evegah_active_zone_changed', fetchSuperStats);
+        window.removeEventListener('evegah_zone_changed', fetchSuperStats);
+        window.removeEventListener('evegah_date_filter_changed', fetchSuperStats);
+      };
+    }
   }, []);
 
   return (
@@ -1439,9 +1471,22 @@ function FranchiseAdminRoleDashboard() {
   useEffect(() => {
     const fetchFranchiseData = async () => {
       try {
+        const z = typeof window !== 'undefined'
+          ? (localStorage.getItem('evegah_active_zone') || localStorage.getItem('evegah_selected_zone') || 'All Zones')
+          : 'All Zones';
+        const s = typeof window !== 'undefined' ? (localStorage.getItem('evegah_filter_start_date') || '') : '';
+        const e = typeof window !== 'undefined' ? (localStorage.getItem('evegah_filter_end_date') || '') : '';
+        const params = new URLSearchParams();
+        if (z && z !== 'All Zones') params.set('zone', z);
+        if (s && e) {
+          params.set('startDate', s);
+          params.set('endDate', e);
+        }
+        const qs = params.toString();
+        const vehQ = z && z !== 'All Zones' ? `?zone=${encodeURIComponent(z)}` : '';
         const [statsRes, vRes] = await Promise.all([
-          api.get('/stats/super-admin').catch(() => null),
-          api.get('/vehicles').catch(() => null)
+          api.get(`/stats/super-admin${qs ? `?${qs}` : ''}`).catch(() => null),
+          api.get(`/vehicles${vehQ}`).catch(() => null)
         ]);
 
         if (statsRes && statsRes.status === 'success' && statsRes.data) {
@@ -1455,6 +1500,16 @@ function FranchiseAdminRoleDashboard() {
       }
     };
     fetchFranchiseData();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('evegah_active_zone_changed', fetchFranchiseData);
+      window.addEventListener('evegah_zone_changed', fetchFranchiseData);
+      window.addEventListener('evegah_date_filter_changed', fetchFranchiseData);
+      return () => {
+        window.removeEventListener('evegah_active_zone_changed', fetchFranchiseData);
+        window.removeEventListener('evegah_zone_changed', fetchFranchiseData);
+        window.removeEventListener('evegah_date_filter_changed', fetchFranchiseData);
+      };
+    }
   }, []);
 
   return (

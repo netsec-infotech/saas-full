@@ -1,655 +1,426 @@
 "use client";
-import { useState, useMemo, useEffect } from 'react';
-import Sidebar from '@/components/Sidebar';
-import TopBar from '@/components/TopBar';
+import React, { useState, useMemo, useEffect } from "react";
+import Link from "next/link";
+import Sidebar from "@/components/Sidebar";
+import TopBar from "@/components/TopBar";
+import { api } from "@/lib/api";
 
-const CSS = `
-.sh-shell { display: flex; min-height: 100vh; background: #F8FAFC; font-family: 'Inter', sans-serif; }
-.sh-main { margin-left: 230px; display: flex; flex-direction: column; min-height: 100vh; width: calc(100% - 230px); }
-.sh-page { flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 20px; background-color: #FFF; }
+const SWAP_HISTORY_CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-/* Breadcrumb */
-.sh-bc { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #64748B; font-weight: 500; }
-.sh-bc a { color: #64748B; text-decoration: none; }
-.sh-bc a:hover { color: #6D28D9; }
-.sh-bc-sep { color: #94A3B8; }
-.sh-bc-cur { color: #6D28D9; font-weight: 600; }
+.re-shell { display: flex; min-height: 100vh; background: #F8FAFC; font-family: 'Plus Jakarta Sans', sans-serif; color: #0F172A; }
+.re-main { margin-left: 240px; display: flex; flex-direction: column; min-height: 100vh; width: calc(100% - 240px); min-width: 0; }
+@media (max-width: 1024px) { .re-main { margin-left: 0; width: 100%; } }
+.re-page { flex: 1; padding: 20px 24px 48px; display: flex; flex-direction: column; gap: 18px; }
 
-/* Header title */
-.sh-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.sh-h1 { font-size: 24px; font-weight: 800; color: #0F172A; margin: 0 0 4px; letter-spacing: -0.02em; }
-.sh-sub { font-size: 13px; color: #64748B; margin: 0; }
+.re-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.re-h1 { font-size: 22px; font-weight: 800; color: #0F172A; margin: 0 0 3px; font-family: 'Outfit', sans-serif; display: flex; align-items: center; gap: 10px; }
+.re-h1-badge { font-size: 11px; font-weight: 700; background: #EEF2FF; color: #4F46E5; padding: 3px 10px; border-radius: 999px; }
+.re-sub { font-size: 13px; color: #64748B; margin: 0; }
 
-.sh-actions { display: flex; align-items: center; gap: 10px; }
-.sh-btn { display: flex; align-items: center; gap: 7px; padding: 9px 16px; background: #fff; border: 1.5px solid #E2E8F0; border-radius: 10px; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; transition: all .15s; }
-.sh-btn:hover { border-color: #6D28D9; color: #6D28D9; }
-.sh-btn-primary { background: #6D28D9; color: #fff; border-color: #6D28D9; }
-.sh-btn-primary:hover { background: #5B21B6; border-color: #5B21B6; color: #fff; }
+.re-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+@media (max-width: 1150px) { .re-stats { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 720px) { .re-stats { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .re-stats { grid-template-columns: 1fr; } }
 
-/* KPI Grid */
-.sh-stats-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-.sh-stat-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.02); position: relative; }
-.sh-stat-ic { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.ic-purple { background: #8B5CF6; color: #fff; }
-.ic-green { background: #10B981; color: #fff; }
-.ic-blue { background: #3B82F6; color: #fff; }
-.ic-red { background: #EF4444; color: #fff; }
-.ic-orange { background: #F97316; color: #fff; }
+.re-stat-card { background: #fff; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.02); cursor: pointer; transition: all .15s; }
+.re-stat-card:hover { border-color: #CBD5E1; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15,23,42,.05); }
+.re-stat-card.active { border-color: #2A195C; background: #FAF9FF; }
+.re-stat-ic { width: 40px; height: 40px; border-radius: 10px; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.re-stat-info { min-width: 0; flex: 1; }
+.re-stat-lbl { font-size: 9.5px; color: #64748B; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+.re-stat-val { font-size: 19px; font-weight: 800; color: #0F172A; line-height: 1.2; margin-bottom: 2px; font-family: 'Outfit', sans-serif; }
+.re-stat-trend { font-size: 10px; font-weight: 600; color: #64748B; }
 
-.sh-stat-info { min-width: 0; flex: 1; }
-.sh-stat-lbl { font-size: 11px; color: #64748B; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 2px; }
-.sh-stat-val { font-size: 22px; font-weight: 800; color: #0F172A; line-height: 1; }
-.sh-stat-sub { font-size: 11px; color: #64748B; font-weight: 500; margin-top: 4px; display: flex; align-items: center; justify-content: space-between; }
-.sh-stat-sub-green { color: #16A34A; font-weight: 600; }
-.sh-stat-sub-red { color: #DC2626; font-weight: 600; }
+.re-card { background: #fff; border: 1.5px solid #E2E8F0; border-radius: 14px; overflow: hidden; }
+.re-filters-bar { padding: 14px 18px; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #FFF; }
+.re-search-wrapper { position: relative; flex: 1 1 240px; }
+.re-input-search { width: 100%; padding: 8px 12px 8px 34px; border: 1.5px solid #E2E8F0; border-radius: 9px; font-size: 13px; outline: none; box-sizing: border-box; }
+.re-input-search:focus { border-color: #2A195C; }
+.re-select { padding: 8px 12px; border: 1.5px solid #E2E8F0; border-radius: 9px; font-size: 12.5px; font-weight: 600; color: #334155; background: #fff; outline: none; }
+.re-btn { padding: 8px 14px; border: 1.5px solid #E2E8F0; border-radius: 9px; background: #fff; color: #334155; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.re-btn:hover { border-color: #2A195C; color: #2A195C; }
+.re-btn-primary { background: #2A195C; color: #fff; border-color: #2A195C; }
+.re-btn-primary:hover { background: #1E1145; color: #fff; }
 
-/* Filter bar panel */
-.sh-filter-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.02); }
-.sh-filter-grid { display: grid; grid-template-columns: 2.2fr 1.2fr 1.2fr 1.2fr 1.4fr auto; gap: 10px; align-items: center; }
-.sh-search-wrap { position: relative; }
-.sh-search-input { width: 100%; padding: 8px 12px 8px 34px; border: 1.5px solid #E2E8F0; border-radius: 8px; font-size: 13px; outline: none; transition: border-color .15s; }
-.sh-search-input:focus { border-color: #6D28D9; }
-.sh-search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #94A3B8; }
-.sh-select { padding: 8px 10px; border: 1.5px solid #E2E8F0; border-radius: 8px; font-size: 13px; outline: none; background: #fff; color: #334155; cursor: pointer; }
-.sh-select:focus { border-color: #6D28D9; }
-.sh-reset-btn { padding: 8px 14px; background: #fff; border: 1.5px solid #E2E8F0; border-radius: 8px; font-size: 12.5px; font-weight: 700; color: #64748B; cursor: pointer; transition: all .15s; }
-.sh-reset-btn:hover { border-color: #EF4444; color: #EF4444; }
+.re-table-wrap { overflow-x: auto; }
+.re-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.re-table th { text-align: left; padding: 11px 16px; background: #F8FAFC; color: #64748B; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #E2E8F0; white-space: nowrap; }
+.re-table td { padding: 12px 16px; border-bottom: 1px solid #F1F5F9; color: #334155; vertical-align: middle; }
+.re-table tr:hover td { background: #F8FAFC; }
+.re-badge-capsule { background: #EEF2FF; color: #4F46E5; padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 11.5px; white-space: nowrap; }
 
-/* Table styling */
-.sh-tcard { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.02); overflow: hidden; }
-.sh-dt { width: 100%; border-collapse: collapse; }
-.sh-dt th { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .06em; text-align: left; padding: 12px 16px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; }
-.sh-dt td { padding: 12px 16px; font-size: 13px; color: #334155; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
-.sh-dt tr:last-child td { border-bottom: none; }
-.sh-dt tr:hover td { background: #F8FAFC; }
-
-.td-id { font-weight: 700; color: #6D28D9; text-decoration: none; cursor: pointer; }
-.td-id:hover { text-decoration: underline; }
-
-.status-badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
-.badge-completed { background: #DCFCE7; color: #16A34A; }
-.badge-ongoing { background: #EFF6FF; color: #2563EB; }
-.badge-failed { background: #FEE2E2; color: #EF4444; }
-
-.action-row { display: flex; align-items: center; gap: 6px; }
-.action-btn { width: 26px; height: 26px; border: 1.5px solid #E2E8F0; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: #64748B; background: #fff; cursor: pointer; transition: all .12s; }
-.action-btn:hover { border-color: #6D28D9; color: #6D28D9; }
-
-.sh-tcard-ft { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-top: 1px solid #E2E8F0; background: #F8FAFC; }
-.sh-tcard-ft-lbl { font-size: 12.5px; color: #64748B; font-weight: 500; }
-.sh-pg { display: flex; align-items: center; gap: 4px; }
-.sh-pgb { width: 28px; height: 28px; border: 1.5px solid #E2E8F0; border-radius: 6px; background: #fff; font-size: 12.5px; font-weight: 600; color: #475569; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.sh-pgb:hover:not(:disabled) { border-color: #6D28D9; color: #6D28D9; }
-.sh-pgb.cur { background: #6D28D9; color: #fff; border-color: #6D28D9; }
-.sh-pgb:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* Custom feedback toast alert */
-.sh-toast { position: fixed; bottom: 24px; right: 24px; background: #0F172A; color: #fff; padding: 12px 20px; border-radius: 10px; display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 600; z-index: 300; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); animation: sh-slideup 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
-.sh-toast-green { border-left: 4px solid #10B981; }
-
-@keyframes sh-slideup { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.re-card-ft { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-top: 1px solid #E2E8F0; background: #F8FAFC; flex-wrap: wrap; gap: 10px; }
+.re-card-ft-lbl { font-size: 12.5px; color: #64748B; }
+.re-pg { display: flex; gap: 4px; }
+.re-pgb { padding: 5px 10px; border: 1px solid #CBD5E1; background: #fff; border-radius: 6px; font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; }
+.re-pgb.cur { background: #2A195C; color: #fff; border-color: #2A195C; }
+.re-pgb:disabled { opacity: 0.5; cursor: not-allowed; }
 `;
 
-interface SwapRecord {
-  id: string | number;
-  swap_id: string;
-  rider_name: string;
-  rider_mobile: string;
-  vehicle_number: string;
-  old_battery_id: string;
-  old_battery_soc: number;
-  new_battery_id: string;
-  new_battery_soc: number;
-  amount: number | string;
-  payment_mode: string;
-  payment_ref: string;
-  zone: string;
-  station: string;
-  operator: string;
-  duration: string;
-  swap_type: string;
-  status: string;
-  notes?: string;
-  created_at: string;
-}
-
-export default function SwapHistoryPage() {
-  const [swaps, setSwaps] = useState<SwapRecord[]>([]);
+export default function BatterySwapHistoryPage() {
+  const [activeZone, setActiveZone] = useState("All Zones");
+  const [swaps, setSwaps] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedZone, setSelectedZone] = useState('All Zones');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
-  const [locationFilter, setLocationFilter] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [selectedDetail, setSelectedDetail] = useState<SwapRecord | null>(null);
-  const [toast, setToast] = useState<{ show: boolean; msg: string }>({ show: false, msg: '' });
-
-  const triggerToast = (msg: string) => {
-    setToast({ show: true, msg });
-    setTimeout(() => setToast({ show: false, msg: '' }), 3000);
-  };
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [paymentFilter, setPaymentFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const z = localStorage.getItem('evegah_active_zone') || localStorage.getItem('evegah_selected_zone') || 'All Zones';
-      setSelectedZone(z);
-    }
-    const handleZone = () => {
-      const z = localStorage.getItem('evegah_active_zone') || localStorage.getItem('evegah_selected_zone') || 'All Zones';
-      if (z) setSelectedZone(z);
+    const syncZone = () => {
+      const z =
+        localStorage.getItem("evegah_active_zone") ||
+        localStorage.getItem("evegah_selected_zone") ||
+        localStorage.getItem("evegah_user_zone") ||
+        "All Zones";
+      setActiveZone(z);
+      setPage(1);
     };
-    window.addEventListener('evegah_active_zone_changed', handleZone);
-    window.addEventListener('evegah_zone_changed', handleZone);
+    syncZone();
+    window.addEventListener("evegah_active_zone_changed", syncZone);
+    window.addEventListener("evegah_zone_changed", syncZone);
     return () => {
-      window.removeEventListener('evegah_active_zone_changed', handleZone);
-      window.removeEventListener('evegah_zone_changed', handleZone);
+      window.removeEventListener("evegah_active_zone_changed", syncZone);
+      window.removeEventListener("evegah_zone_changed", syncZone);
     };
   }, []);
 
-  const fetchSwaps = async () => {
+  const fetchSwaps = async (zoneVal: string) => {
     setLoading(true);
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-      const zParam = selectedZone && selectedZone !== 'All Zones' && selectedZone !== 'Multiple Zones'
-        ? `?zone=${encodeURIComponent(selectedZone)}`
-        : '';
-      const res = await fetch(`${apiUrl}/batteries/swap-history${zParam}`);
-      if (res.ok) {
-        const result = await res.json();
-        const list = result.data || result.swaps || (Array.isArray(result) ? result : []);
-        setSwaps(list);
-      }
+      const q = zoneVal && zoneVal !== "All Zones" ? `?zone=${encodeURIComponent(zoneVal)}` : "";
+      const res: any = await api.get(`/batteries/swap-history${q}`);
+      setSwaps(Array.isArray(res?.data) ? res.data : []);
     } catch (err) {
-      console.error('Error fetching swap history:', err);
+      console.error("Failed to fetch swap history:", err);
+      setSwaps([]);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchSwaps();
-  }, [selectedZone]);
+    fetchSwaps(activeZone);
+  }, [activeZone]);
 
-  // Reset all filters
-  const resetFilters = () => {
-    setSearchQuery('');
-    setStatusFilter('');
-    setTypeFilter('');
-    setLocationFilter('');
-    setCurrentPage(1);
-    triggerToast('Filters reset successfully');
-  };
+  const kpis = useMemo(() => {
+    const total = swaps.length;
+    const completed = swaps.filter((s) => String(s.status || "").toLowerCase() === "completed").length;
+    const payLater = swaps.filter((s) => String(s.payment_mode || "").toLowerCase().includes("later")).length;
+    const totalRev = swaps.reduce((acc, s) => acc + (parseFloat(s.amount || 0) || 0), 0);
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayCount = swaps.filter((s) => String(s.created_at || "").startsWith(todayStr)).length;
+    return { total, completed, payLater, totalRev, todayCount };
+  }, [swaps]);
 
-  // Filtered dataset
-  const filteredSwaps = useMemo(() => {
-    return swaps.filter(item => {
-      const sId = item.swap_id || String(item.id);
-      const matchSearch = searchQuery === '' ||
-        sId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.rider_name && item.rider_name.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (item.vehicle_number && item.vehicle_number.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (item.old_battery_id && item.old_battery_id.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (item.new_battery_id && item.new_battery_id.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (item.operator && item.operator.toLowerCase().includes(searchQuery.toLowerCase()));
-
-      const matchStatus = statusFilter === '' || item.status?.toLowerCase() === statusFilter.toLowerCase();
-      const matchType = typeFilter === '' || item.swap_type?.toLowerCase().includes(typeFilter.toLowerCase());
-      const matchLocation = locationFilter === '' ||
-        (item.station && item.station.toLowerCase().includes(locationFilter.toLowerCase())) ||
-        (item.zone && item.zone.toLowerCase().includes(locationFilter.toLowerCase()));
-
-      return matchSearch && matchStatus && matchType && matchLocation;
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return swaps.filter((s) => {
+      if (statusFilter !== "all" && String(s.status || "").toLowerCase() !== statusFilter.toLowerCase()) {
+        return false;
+      }
+      if (paymentFilter !== "all") {
+        const pm = String(s.payment_mode || "").toLowerCase();
+        if (paymentFilter === "pay_later" && !pm.includes("later")) return false;
+        if (paymentFilter === "paid" && pm.includes("later")) return false;
+      }
+      if (!q) return true;
+      return `${s.swap_id} ${s.rider_name} ${s.rider_mobile} ${s.vehicle_number} ${s.old_battery_id} ${s.new_battery_id} ${s.zone}`
+        .toLowerCase()
+        .includes(q);
     });
-  }, [swaps, searchQuery, statusFilter, typeFilter, locationFilter]);
+  }, [swaps, search, statusFilter, paymentFilter]);
 
-  // Paginated dataset (10 items per page)
-  const pageSize = 10;
-  const paginatedSwaps = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredSwaps.slice(start, start + pageSize);
-  }, [filteredSwaps, currentPage]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
 
-  const totalPages = Math.ceil(filteredSwaps.length / pageSize) || 1;
-
-  // Calculate metrics based on state
-  const totalSwapsCount = swaps.length;
-  const completedSwapsCount = swaps.filter(s => s.status?.toLowerCase() === 'completed').length;
-  const ongoingSwapsCount = swaps.filter(s => s.status?.toLowerCase() === 'ongoing').length;
-  const failedSwapsCount = swaps.filter(s => s.status?.toLowerCase() === 'failed').length;
-  const uniqueLocations = Array.from(new Set(swaps.map(s => s.station || s.zone).filter(Boolean))).length;
-
-  const formatDate = (dateStr: string) => {
-    if (!dateStr) return '-';
-    try {
-      const d = new Date(dateStr);
-      return d.toLocaleString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } catch {
-      return dateStr;
-    }
+  const exportCsv = () => {
+    if (!filtered.length) return;
+    const headers = [
+      "Swap ID",
+      "Rider Name",
+      "Mobile",
+      "Vehicle",
+      "Removed Battery",
+      "Added Battery",
+      "New SOC",
+      "Amount",
+      "Payment Mode",
+      "Zone",
+      "Status",
+      "Date",
+    ];
+    const rows = filtered.map((s) => [
+      s.swap_id,
+      s.rider_name,
+      s.rider_mobile,
+      s.vehicle_number,
+      s.old_battery_id,
+      s.new_battery_id,
+      `${s.new_soc ?? 100}%`,
+      s.amount,
+      s.payment_mode,
+      s.zone,
+      s.status,
+      s.created_at,
+    ]);
+    const csv = [headers, ...rows].map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Battery_Swap_History_${activeZone.replace(/\s+/g, "_")}_${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <div className="sh-shell">
+      <style dangerouslySetInnerHTML={{ __html: SWAP_HISTORY_CSS }} />
+      <div className="re-shell">
         <Sidebar activePath="/battery/swap-history" />
-        <div className="sh-main">
-          <TopBar title="Battery Swap History" subtitle={`Track all physical and automated battery transactions (${selectedZone})`} />
-          <div className="sh-page">
-            {/* Breadcrumb */}
-            <div className="sh-bc">
-              <a href="/">Dashboard</a>
-              <span className="sh-bc-sep">&gt;</span>
-              <a href="/battery/list">Battery</a>
-              <span className="sh-bc-sep">&gt;</span>
-              <span className="sh-bc-cur">Swap History</span>
-            </div>
+        <div className="re-main">
+          <TopBar
+            title="Battery Swap Records"
+            subtitle={`Complete Battery Exchange Ledger & Settlements • ${activeZone}`}
+          />
 
-            {/* Title & Actions */}
-            <div className="sh-title-row">
+          <div className="re-page">
+            <div className="re-title-row">
               <div>
-                <h1 className="sh-h1">Battery Swap History</h1>
-                <p className="sh-sub">Real database records of battery swaps, SoC exchanges, and station logs across {selectedZone}.</p>
+                <h1 className="re-h1">
+                  Battery Swap History
+                  <span className="re-h1-badge">{activeZone}</span>
+                </h1>
+                <p className="re-sub">Track all battery swaps, SOC exchanges, Pay Later settlements, and zone activity</p>
               </div>
-              <div className="sh-actions">
-                <button className="sh-btn" onClick={() => triggerToast('CSV report export queued')}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  Export CSV
-                </button>
-                <a href="/battery-swap" className="sh-btn-primary sh-btn" style={{ textDecoration: 'none' }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M12 5v14M5 12h14"/></svg>
-                  New Battery Swap
-                </a>
-              </div>
+              <Link href="/battery-swap" className="re-btn re-btn-primary">
+                + New Battery Swap
+              </Link>
             </div>
 
-            {/* KPI Summary Row */}
-            <div className="sh-stats-row">
-              <div className="sh-stat-card">
-                <div className="sh-stat-ic ic-purple">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                  </svg>
-                </div>
-                <div className="sh-stat-info">
-                  <span className="sh-stat-lbl">Total Swaps</span>
-                  <div className="sh-stat-val">{totalSwapsCount}</div>
-                  <div className="sh-stat-sub">Cumulative count</div>
-                </div>
-              </div>
-
-              <div className="sh-stat-card">
-                <div className="sh-stat-ic ic-green">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </div>
-                <div className="sh-stat-info">
-                  <span className="sh-stat-lbl">Completed</span>
-                  <div className="sh-stat-val">{completedSwapsCount}</div>
-                  <div className="sh-stat-sub">
-                    <span className="sh-stat-sub-green">
-                      {totalSwapsCount > 0 ? ((completedSwapsCount / totalSwapsCount) * 100).toFixed(1) + '%' : '100%'}
-                    </span>
-                    <span>success rate</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="sh-stat-card">
-                <div className="sh-stat-ic ic-blue">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polyline points="23 4 23 10 17 10" />
-                    <polyline points="1 20 1 14 7 14" />
-                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-                  </svg>
-                </div>
-                <div className="sh-stat-info">
-                  <span className="sh-stat-lbl">Ongoing</span>
-                  <div className="sh-stat-val">{ongoingSwapsCount}</div>
-                  <div className="sh-stat-sub">In progress active</div>
-                </div>
-              </div>
-
-              <div className="sh-stat-card">
-                <div className="sh-stat-ic ic-red">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </div>
-                <div className="sh-stat-info">
-                  <span className="sh-stat-lbl">Failed</span>
-                  <div className="sh-stat-val">{failedSwapsCount}</div>
-                  <div className="sh-stat-sub">
-                    <span className="sh-stat-sub-red">
-                      {totalSwapsCount > 0 ? ((failedSwapsCount / totalSwapsCount) * 100).toFixed(1) + '%' : '0%'}
-                    </span>
-                    <span>error rate</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="sh-stat-card">
-                <div className="sh-stat-ic ic-orange">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                </div>
-                <div className="sh-stat-info">
-                  <span className="sh-stat-lbl">Stations</span>
-                  <div className="sh-stat-val">{uniqueLocations}</div>
-                  <div className="sh-stat-sub">Active stations</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Filters */}
-            <div className="sh-filter-card">
-              <div className="sh-filter-grid">
-                <div className="sh-search-wrap">
-                  <span className="sh-search-icon">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="11" cy="11" r="8" />
-                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            {/* 5 Renter Directory Style KPI Cards */}
+            <div className="re-stats">
+              {[
+                { key: "all", lbl: "TOTAL SWAPS", val: kpis.total, sub: "All recorded swaps", bg: "#2A195C" },
+                { key: "completed", lbl: "COMPLETED", val: kpis.completed, sub: "Verified exchanges", bg: "#10B981" },
+                { key: "today", lbl: "TODAY'S SWAPS", val: kpis.todayCount, sub: "Logged today", bg: "#3B82F6" },
+                { key: "pay_later", lbl: "PAY LATER", val: kpis.payLater, sub: "Deferred to return", bg: "#F97316" },
+                { key: "rev", lbl: "SWAP REVENUE", val: `₹${Math.round(kpis.totalRev).toLocaleString("en-IN")}`, sub: "Total swap fees", bg: "#059669" },
+              ].map((c) => (
+                <div
+                  key={c.key}
+                  className={`re-stat-card${(c.key === "pay_later" && paymentFilter === "pay_later") || (c.key === "completed" && statusFilter === "Completed") ? " active" : ""}`}
+                  onClick={() => {
+                    if (c.key === "pay_later") {
+                      setPaymentFilter((p) => (p === "pay_later" ? "all" : "pay_later"));
+                      setStatusFilter("all");
+                    } else if (c.key === "completed") {
+                      setStatusFilter((s) => (s === "Completed" ? "all" : "Completed"));
+                      setPaymentFilter("all");
+                    } else {
+                      setStatusFilter("all");
+                      setPaymentFilter("all");
+                    }
+                    setPage(1);
+                  }}
+                >
+                  <div className="re-stat-ic" style={{ background: c.bg }}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <rect x="2" y="7" width="16" height="10" rx="2" />
+                      <path d="M22 11v2" />
                     </svg>
-                  </span>
+                  </div>
+                  <div className="re-stat-info">
+                    <div className="re-stat-lbl">{c.lbl}</div>
+                    <div className="re-stat-val">{c.val}</div>
+                    <div className="re-stat-trend">{c.sub}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Renter Directory Style Table Card */}
+            <div className="re-card">
+              <div className="re-filters-bar">
+                <div className="re-search-wrapper">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2.2" style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)" }}>
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
                   <input
                     type="text"
-                    className="sh-search-input"
-                    placeholder="Search Swap ID, Rider, Battery, Vehicle..."
-                    value={searchQuery}
-                    onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+                    className="re-input-search"
+                    placeholder="Search Swap ID, rider, vehicle, battery..."
+                    value={search}
+                    onChange={(e) => {
+                      setSearch(e.target.value);
+                      setPage(1);
+                    }}
                   />
                 </div>
-                <select className="sh-select" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}>
-                  <option value="">All Statuses</option>
+
+                <select
+                  className="re-select"
+                  value={paymentFilter}
+                  onChange={(e) => {
+                    setPaymentFilter(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="all">All Payment Modes</option>
+                  <option value="paid">Paid Immediately</option>
+                  <option value="pay_later">Pay Later (At Return)</option>
+                </select>
+
+                <select
+                  className="re-select"
+                  value={statusFilter}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="all">All Statuses</option>
                   <option value="Completed">Completed</option>
                   <option value="Ongoing">Ongoing</option>
                   <option value="Failed">Failed</option>
                 </select>
-                <select className="sh-select" value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setCurrentPage(1); }}>
-                  <option value="">All Types</option>
-                  <option value="Automated">Automated</option>
-                  <option value="Manual">Manual Hub</option>
-                </select>
-                <select className="sh-select" value={locationFilter} onChange={(e) => { setLocationFilter(e.target.value); setCurrentPage(1); }}>
-                  <option value="">All Locations</option>
-                  <option value="Gotri">Gotri Station</option>
-                  <option value="Manjalpur">Manjalpur Hub</option>
-                  <option value="KPGU">KPGU Station</option>
-                  <option value="Aatapi">Aatapi Hub</option>
-                </select>
-                <button className="sh-reset-btn" onClick={resetFilters}>
-                  Reset Filters
+
+                <button type="button" className="re-btn" onClick={exportCsv}>
+                  Export CSV
                 </button>
               </div>
-            </div>
 
-            {/* Table */}
-            <div className="sh-tcard">
-              <div style={{ overflowX: 'auto' }}>
-                <table className="sh-dt">
+              <div className="re-table-wrap">
+                <table className="re-table">
                   <thead>
                     <tr>
                       <th>Swap ID</th>
-                      <th>Rider &amp; Vehicle</th>
-                      <th>Old Battery (Return)</th>
-                      <th>New Battery (Issued)</th>
-                      <th>Station / Zone</th>
-                      <th>Swap Type</th>
-                      <th>Duration</th>
-                      <th>Fee &amp; Payment</th>
-                      <th>Timestamp</th>
+                      <th>Rider Name</th>
+                      <th>Vehicle</th>
+                      <th>Battery Removed</th>
+                      <th>Battery Added</th>
+                      <th>Zone</th>
+                      <th>Amount</th>
+                      <th>Payment Mode</th>
                       <th>Status</th>
-                      <th style={{ textAlign: 'center' }}>Action</th>
+                      <th>Date &amp; Time</th>
                     </tr>
                   </thead>
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan={11} style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
-                          Loading swap records from database...
+                        <td colSpan={10} style={{ textAlign: "center", padding: 36, color: "#64748B", fontWeight: 600 }}>
+                          Loading battery swap records...
                         </td>
                       </tr>
-                    ) : paginatedSwaps.length === 0 ? (
+                    ) : paged.length === 0 ? (
                       <tr>
-                        <td colSpan={11} style={{ textAlign: 'center', padding: '40px', color: '#64748B' }}>
-                          No swap history found matching filters for {selectedZone}.
+                        <td colSpan={10} style={{ textAlign: "center", padding: 36, color: "#94A3B8", fontWeight: 600 }}>
+                          No battery swap records found in {activeZone}.
                         </td>
                       </tr>
                     ) : (
-                      paginatedSwaps.map((item) => (
-                        <tr key={item.id}>
-                          <td>
-                            <strong style={{ color: '#2A195C', fontFamily: 'monospace' }}>
-                              {item.swap_id || `SWP-${item.id}`}
-                            </strong>
-                          </td>
-                          <td>
-                            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                              <span style={{ fontWeight: 700, color: '#0F172A' }}>{item.rider_name || 'Rider'}</span>
-                              <span style={{ fontSize: '11px', color: '#64748B' }}>
-                                {item.vehicle_number} &bull; {item.rider_mobile || '-'}
+                      paged.map((s, idx) => {
+                        const isPayLater = String(s.payment_mode || "").toLowerCase().includes("later");
+                        return (
+                          <tr key={s.id || idx}>
+                            <td style={{ fontFamily: "monospace", fontWeight: 800, color: "#2A195C" }}>
+                              {s.swap_id || `SWP-${s.id}`}
+                            </td>
+                            <td>
+                              <div style={{ fontWeight: 700, color: "#0F172A" }}>{s.rider_name || "Rider"}</div>
+                              <div style={{ fontSize: 11, color: "#64748B" }}>{s.rider_mobile || "—"}</div>
+                            </td>
+                            <td>
+                              <span className="re-badge-capsule">{s.vehicle_number || "—"}</span>
+                            </td>
+                            <td style={{ color: "#DC2626", fontWeight: 700 }}>{s.old_battery_id || "—"}</td>
+                            <td style={{ color: "#059669", fontWeight: 700 }}>{s.new_battery_id || "—"}</td>
+                            <td>{s.zone || activeZone}</td>
+                            <td style={{ fontWeight: 800 }}>₹{parseFloat(s.amount || 0).toLocaleString("en-IN")}</td>
+                            <td>
+                              <span
+                                style={{
+                                  padding: "3px 9px",
+                                  borderRadius: 999,
+                                  fontSize: 11,
+                                  fontWeight: 700,
+                                  background: isPayLater ? "#FFF7ED" : "#ECFDF5",
+                                  color: isPayLater ? "#D97706" : "#059669",
+                                  border: isPayLater ? "1px solid #FDE68A" : "1px solid #A7F3D0",
+                                }}
+                              >
+                                {s.payment_mode || "UPI"}
                               </span>
-                            </div>
-                          </td>
-                          <td>
-                            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                              <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{item.old_battery_id || '-'}</span>
-                              <span style={{ fontSize: '11px', color: '#DC2626', fontWeight: 700 }}>
-                                SoC: {item.old_battery_soc ?? 0}%
+                            </td>
+                            <td>
+                              <span
+                                style={{
+                                  padding: "3px 9px",
+                                  borderRadius: 999,
+                                  fontSize: 11,
+                                  fontWeight: 700,
+                                  background: "#ECFDF5",
+                                  color: "#059669",
+                                }}
+                              >
+                                {s.status || "Completed"}
                               </span>
-                            </div>
-                          </td>
-                          <td>
-                            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                              <span style={{ fontFamily: 'monospace', fontWeight: 600, color: '#2A195C' }}>
-                                {item.new_battery_id || '-'}
-                              </span>
-                              <span style={{ fontSize: '11px', color: '#16A34A', fontWeight: 700 }}>
-                                SoC: {item.new_battery_soc ?? 100}%
-                              </span>
-                            </div>
-                          </td>
-                          <td>
-                            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                              <span style={{ fontWeight: 600 }}>{item.station || 'Depot'}</span>
-                              <span style={{ fontSize: '11px', color: '#64748B' }}>{item.zone || selectedZone}</span>
-                            </div>
-                          </td>
-                          <td>
-                            <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                              {item.swap_type || 'Manual Hub'}
-                            </span>
-                          </td>
-                          <td>{item.duration || '1m 20s'}</td>
-                          <td>
-                            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                              <span style={{ fontWeight: 700, color: '#0F172A' }}>₹{item.amount || 150}</span>
-                              <span style={{ fontSize: '10.5px', color: '#64748B' }}>
-                                {item.payment_mode || 'UPI / ICICI'}
-                              </span>
-                            </div>
-                          </td>
-                          <td style={{ color: '#64748B', fontSize: '11.5px', whiteSpace: 'nowrap' }}>
-                            {formatDate(item.created_at)}
-                          </td>
-                          <td>
-                            <span className={`status-badge badge-${(item.status || 'completed').toLowerCase()}`}>
-                              {item.status || 'Completed'}
-                            </span>
-                          </td>
-                          <td style={{ textAlign: 'center' }}>
-                            <button
-                              className="action-btn"
-                              title="View Swap Details"
-                              onClick={() => setSelectedDetail(item)}
-                            >
-                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                                <circle cx="12" cy="12" r="3" />
-                              </svg>
-                            </button>
-                          </td>
-                        </tr>
-                      ))
+                            </td>
+                            <td>
+                              {s.created_at
+                                ? new Date(s.created_at).toLocaleString("en-IN", {
+                                    day: "2-digit",
+                                    month: "short",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })
+                                : "—"}
+                            </td>
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
               </div>
 
-              {/* Table Footer / Pagination */}
-              <div className="sh-tcard-ft">
-                <span className="sh-tcard-ft-lbl">
-                  Showing {(currentPage - 1) * pageSize + 1} to {Math.min(currentPage * pageSize, filteredSwaps.length)} of {filteredSwaps.length} logs
+              <div className="re-card-ft">
+                <span className="re-card-ft-lbl">
+                  Showing <strong>{filtered.length === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, filtered.length)}</strong> of <strong>{filtered.length}</strong> swaps
                 </span>
-                <div className="sh-pg">
-                  <button className="sh-pgb" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>&lt;</button>
-                  {Array.from({ length: totalPages }).map((_, i) => (
-                    <button key={i} className={`sh-pgb ${currentPage === i + 1 ? 'cur' : ''}`} onClick={() => setCurrentPage(i + 1)}>
-                      {i + 1}
-                    </button>
-                  ))}
-                  <button className="sh-pgb" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}>&gt;</button>
+                <div className="re-pg">
+                  <button type="button" className="re-pgb" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+                    Prev
+                  </button>
+                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    const startP = Math.max(1, Math.min(page - 2, totalPages - 4));
+                    const pNum = startP + i;
+                    if (pNum > totalPages) return null;
+                    return (
+                      <button
+                        key={pNum}
+                        type="button"
+                        className={`re-pgb${page === pNum ? " cur" : ""}`}
+                        onClick={() => setPage(pNum)}
+                      >
+                        {pNum}
+                      </button>
+                    );
+                  })}
+                  <button type="button" className="re-pgb" disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>
+                    Next
+                  </button>
                 </div>
               </div>
             </div>
-
-            {/* Swap Details Modal */}
-            {selectedDetail && (
-              <div style={{
-                position: 'fixed',
-                inset: 0,
-                background: 'rgba(15, 23, 42, 0.6)',
-                backdropFilter: 'blur(3px)',
-                zIndex: 9999,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '20px'
-              }}>
-                <div style={{
-                  background: '#FFFFFF',
-                  borderRadius: '16px',
-                  width: '100%',
-                  maxWidth: '560px',
-                  padding: '24px',
-                  boxShadow: '0 20px 40px rgba(0,0,0,0.25)',
-                  border: '1px solid #E2E8F0'
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px', marginBottom: '16px' }}>
-                    <div>
-                      <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0F172A' }}>
-                        Swap Log: {selectedDetail.swap_id || `SWP-${selectedDetail.id}`}
-                      </h3>
-                      <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748B' }}>
-                        Recorded on {formatDate(selectedDetail.created_at)}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => setSelectedDetail(null)}
-                      style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#94A3B8' }}
-                    >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                      </svg>
-                    </button>
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', fontSize: '13px' }}>
-                    <div>
-                      <label style={{ fontSize: '11px', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Rider</label>
-                      <div style={{ fontWeight: 700, color: '#0F172A' }}>{selectedDetail.rider_name}</div>
-                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>{selectedDetail.rider_mobile}</div>
-                    </div>
-
-                    <div>
-                      <label style={{ fontSize: '11px', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Vehicle</label>
-                      <div style={{ fontWeight: 700, color: '#0F172A' }}>{selectedDetail.vehicle_number}</div>
-                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>Assigned Fleet Unit</div>
-                    </div>
-
-                    <div style={{ background: '#FEF2F2', padding: '10px', borderRadius: '8px', border: '1px solid #FECACA' }}>
-                      <label style={{ fontSize: '10.5px', color: '#DC2626', fontWeight: 700, textTransform: 'uppercase' }}>Old Battery (Return)</label>
-                      <div style={{ fontWeight: 800, color: '#991B1B' }}>{selectedDetail.old_battery_id}</div>
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: '#DC2626' }}>Returned SoC: {selectedDetail.old_battery_soc}%</div>
-                    </div>
-
-                    <div style={{ background: '#F0FDF4', padding: '10px', borderRadius: '8px', border: '1px solid #BBF7D0' }}>
-                      <label style={{ fontSize: '10.5px', color: '#16A34A', fontWeight: 700, textTransform: 'uppercase' }}>New Battery (Issued)</label>
-                      <div style={{ fontWeight: 800, color: '#166534' }}>{selectedDetail.new_battery_id}</div>
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: '#16A34A' }}>Fresh SoC: {selectedDetail.new_battery_soc}%</div>
-                    </div>
-
-                    <div>
-                      <label style={{ fontSize: '11px', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Station &amp; Zone</label>
-                      <div style={{ fontWeight: 600, color: '#0F172A' }}>{selectedDetail.station || 'Depot'}</div>
-                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>{selectedDetail.zone}</div>
-                    </div>
-
-                    <div>
-                      <label style={{ fontSize: '11px', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Operator &amp; Type</label>
-                      <div style={{ fontWeight: 600, color: '#0F172A' }}>{selectedDetail.operator || 'Operator'}</div>
-                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>{selectedDetail.swap_type} &bull; {selectedDetail.duration}</div>
-                    </div>
-
-                    <div>
-                      <label style={{ fontSize: '11px', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Payment &amp; Ref</label>
-                      <div style={{ fontWeight: 700, color: '#0F172A' }}>₹{selectedDetail.amount} ({selectedDetail.payment_mode})</div>
-                      <div style={{ fontSize: '11px', color: '#64748B', fontFamily: 'monospace' }}>Ref: {selectedDetail.payment_ref || 'ICICI-UPI'}</div>
-                    </div>
-
-                    <div>
-                      <label style={{ fontSize: '11px', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Status</label>
-                      <div>
-                        <span className={`status-badge badge-${(selectedDetail.status || 'completed').toLowerCase()}`}>
-                          {selectedDetail.status}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {selectedDetail.notes && (
-                    <div style={{ marginTop: '14px', padding: '10px', background: '#F8FAFC', borderRadius: '8px', fontSize: '12px', color: '#475569' }}>
-                      <strong>Notes: </strong>{selectedDetail.notes}
-                    </div>
-                  )}
-
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '18px' }}>
-                    <button
-                      onClick={() => setSelectedDetail(null)}
-                      style={{ padding: '8px 20px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#fff', color: '#334155', fontWeight: 600, cursor: 'pointer', fontSize: '13px' }}
-                    >
-                      Close
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
           </div>
         </div>
       </div>
-
-      {toast.show && (
-        <div className="sh-toast">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-            <polyline points="22 4 12 14.01 9 11.01" />
-          </svg>
-          <span>{toast.msg}</span>
-        </div>
-      )}
     </>
   );
 }

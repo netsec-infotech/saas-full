@@ -24,6 +24,7 @@ app.use('/assets', express.static(path.join(__dirname, '../../frontend/public/as
 app.use('/assets', express.static(path.join(__dirname, '../../frontend/public')));
 // Multi-path static uploads resolution (VPS, root, local dev)
 const candidateUploadDirs = [
+  path.join(__dirname, 'uploads'),
   path.join(__dirname, '../uploads'),
   path.join(__dirname, '../public/uploads'),
   path.join(process.cwd(), 'uploads'),

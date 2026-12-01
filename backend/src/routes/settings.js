@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db');
+const { delByPattern } = require('../redis');
 
 // Default initial settings for all system categories
 const DEFAULT_SETTINGS = {
@@ -133,6 +134,7 @@ const DEFAULT_SETTINGS = {
     prefs_promotions: { email: false, sms: false, inapp: true }
   },
   battery_swapping: {
+    swap_price: 150,
     soc_swap_threshold: 20,
     soc_alert_threshold: 15,
     max_cycles_limit: 500,
@@ -747,6 +749,23 @@ router.get('/:category', async (req, res) => {
     res.status(404).json({ status: 'error', message: `Settings category '${category}' not found` });
   } catch (err) {
     console.error(`Error fetching settings for ${category}:`, err);
+    res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
+// POST /api/settings/clear-cache — Flush Redis application caches
+router.post('/clear-cache', async (req, res) => {
+  try {
+    await Promise.all([
+      delByPattern('vehicles:*'),
+      delByPattern('renters:*'),
+      delByPattern('stats:*'),
+      delByPattern('batteries:*'),
+      delByPattern('zones:*'),
+      delByPattern('*')
+    ]).catch(() => {});
+    res.json({ status: 'success', message: 'Redis cache cleared successfully' });
+  } catch (err) {
     res.status(500).json({ status: 'error', message: err.message });
   }
 });

@@ -672,8 +672,8 @@ const ICircle = () => <SV s={12}><circle cx="12" cy="12" r="10" /></SV>;
 const STEPS = [
   { n: 1, label: 'KYC Verification', stat: 'In Progress', active: true },
   { n: 2, label: 'Rental Details', stat: 'Pending', active: false },
-  { n: 3, label: 'Payment & Charges', stat: 'Pending', active: false },
-  { n: 4, label: 'Documents', stat: 'Pending', active: false },
+  { n: 3, label: 'Documents', stat: 'Pending', active: false },
+  { n: 4, label: 'Payment & Charges', stat: 'Pending', active: false },
   { n: 5, label: 'Review & Confirm', stat: 'Pending', active: false },
 ];
 
@@ -1007,16 +1007,13 @@ function ManualForm({
           />
         </div>
         <div className="nr-fld">
-          <label>Father / Guardian Name<span className="req"> *</span></label>
-          <input autoComplete="off" className={`nr-inp ${(formData.fatherName || '').trim().length >= 2 ? 'is-valid' : touched.fatherName ? 'is-invalid' : ''}`}
-            placeholder="Enter father / guardian name"
+          <label>Father / Guardian Name</label>
+          <input autoComplete="off" className={`nr-inp ${(formData.fatherName || '').trim().length >= 2 ? 'is-valid' : ''}`}
+            placeholder="Enter father / guardian name (optional)"
             value={formData.fatherName || ''}
             onBlur={() => markTouched('fatherName')}
             onChange={e => handleChange('fatherName', e.target.value)}
           />
-          {touched.fatherName && (formData.fatherName || '').trim().length < 2 && (
-            <div className="nr-err-msg">⚠️ Father / guardian name is required.</div>
-          )}
         </div>
       </div>
 
@@ -1128,17 +1125,14 @@ function ManualForm({
           )}
         </div>
         <div className="nr-fld">
-          <label>Pincode<span className="req"> *</span></label>
-          <input autoComplete="off" className={`nr-inp ${(formData.pincode || '').replace(/\D/g, '').length === 6 ? 'is-valid' : touched.pincode ? 'is-invalid' : ''}`}
-            placeholder="Enter 6 digit pincode"
+          <label>Pincode</label>
+          <input autoComplete="off" className={`nr-inp ${(formData.pincode || '').replace(/\D/g, '').length === 6 ? 'is-valid' : ''}`}
+            placeholder="Enter 6 digit pincode (optional)"
             maxLength={6}
             value={formData.pincode || ''}
             onBlur={() => markTouched('pincode')}
             onChange={e => handleChange('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
           />
-          {touched.pincode && (formData.pincode || '').replace(/\D/g, '').length < 6 && (
-            <div className="nr-err-msg">⚠️ 6-digit pincode is required.</div>
-          )}
         </div>
       </div>
 
@@ -1219,19 +1213,16 @@ function ManualForm({
           )}
         </div>
         <div className="nr-fld">
-          <label>Pincode<span className="req"> *</span></label>
+          <label>Pincode</label>
           <input autoComplete="off" 
-            className={`nr-inp ${(sameAsPresent ? (formData.pincode || '') : (formData.permPincode || '')).replace(/\D/g, '').length === 6 ? 'is-valid' : (!sameAsPresent && touched.permPincode) ? 'is-invalid' : ''}`}
-            placeholder="Enter 6 digit pincode"
+            className={`nr-inp ${(sameAsPresent ? (formData.pincode || '') : (formData.permPincode || '')).replace(/\D/g, '').length === 6 ? 'is-valid' : ''}`}
+            placeholder="Enter 6 digit pincode (optional)"
             maxLength={6}
             value={sameAsPresent ? (formData.pincode || '') : (formData.permPincode || '')}
             disabled={sameAsPresent}
             onBlur={() => markTouched('permPincode')}
             onChange={e => handleChange('permPincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
           />
-          {!sameAsPresent && touched.permPincode && (formData.permPincode || '').replace(/\D/g, '').length < 6 && (
-            <div className="nr-err-msg">⚠️ 6-digit permanent pincode is required.</div>
-          )}
         </div>
       </div>
 
@@ -1283,7 +1274,7 @@ function ManualForm({
 
       <div className="nr-form-note">
         <span style={{ color: '#2563EB', display: 'flex', flexShrink: 0 }}><IInfo s={14} /></span>
-        <span className="nr-form-note-t">Documents can be uploaded in Step 4. All required (*) fields must be filled to unlock Step 2.</span>
+        <span className="nr-form-note-t">Documents can be uploaded in Step 3. All required (*) fields must be filled to unlock Step 2.</span>
       </div>
     </div>
   );
@@ -1293,8 +1284,8 @@ function ManualForm({
 const PROG = [
   { n: 1, label: 'KYC Verification', sub: 'In Progress', active: true },
   { n: 2, label: 'Rental Details', sub: 'Pending', active: false },
-  { n: 3, label: 'Payment & Charges', sub: 'Pending', active: false },
-  { n: 4, label: 'Documents', sub: 'Pending', active: false },
+  { n: 3, label: 'Documents', sub: 'Pending', active: false },
+  { n: 4, label: 'Payment & Charges', sub: 'Pending', active: false },
   { n: 5, label: 'Review & Confirm', sub: 'Pending', active: false },
 ];
 
@@ -1551,20 +1542,17 @@ export default function NewRiderPage() {
     { label: 'Date of Birth (16+ yrs)', ok: Boolean(formData.dob) && age >= 16 },
     { label: 'Gender', ok: Boolean(formData.gender) },
     { label: '10-digit Mobile Number', ok: (formData.mobile || '').replace(/\D/g, '').length === 10 && !mobileRegistered },
-    { label: 'Father / Guardian Name', ok: (formData.fatherName || '').trim().length >= 2 },
     { label: 'Reference Name', ok: (formData.refName || '').trim().length >= 2 },
     { label: 'Reference Mobile', ok: (formData.refNumber || '').replace(/\D/g, '').length === 10 },
     { label: 'Emergency Contact (Optional)', ok: !(formData.altMobile) || (formData.altMobile || '').replace(/\D/g, '').length === 10 },
     { label: 'Present Address', ok: (formData.address1 || '').trim().length >= 3 },
     { label: 'City & State', ok: (formData.city || '').trim().length >= 2 && Boolean(formData.state) },
-    { label: '6-digit Pincode', ok: (formData.pincode || '').replace(/\D/g, '').length === 6 },
     {
       label: 'Permanent Address',
       ok: Boolean(formData.sameAsPresent) || (
         (formData.permAddress1 || '').trim().length >= 3 &&
         (formData.permCity || '').trim().length >= 2 &&
-        Boolean(formData.permState) &&
-        (formData.permPincode || '').replace(/\D/g, '').length === 6
+        Boolean(formData.permState)
       )
     },
     {

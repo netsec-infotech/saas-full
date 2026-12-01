@@ -996,14 +996,15 @@ function RiderAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string | n
   );
 }
 
-function formatRenterDateTime(dateStr?: string | null, isStartDate = true) {
-  if (!dateStr || dateStr === '—' || String(dateStr).startsWith('0000')) {
+function formatRenterDateTime(dateStr?: string | null, isStartDate = true, fallbackDateStr?: string | null) {
+  const effectiveStr = (!dateStr || dateStr === '—' || String(dateStr).startsWith('0000')) ? fallbackDateStr : dateStr;
+  if (!effectiveStr || effectiveStr === '—' || String(effectiveStr).startsWith('0000')) {
     return { main: '—', sub: isStartDate ? 'BOOKING DATE' : 'SCHEDULED RETURN', isTime: false };
   }
   try {
-    const d = new Date(dateStr);
+    const d = new Date(effectiveStr);
     if (isNaN(d.getTime())) {
-      return { main: dateStr, sub: '', isTime: false };
+      return { main: effectiveStr, sub: '', isTime: false };
     }
     const day = String(d.getDate()).padStart(2, '0');
     const month = d.toLocaleDateString('en-GB', { month: 'short' });
@@ -1011,14 +1012,17 @@ function formatRenterDateTime(dateStr?: string | null, isStartDate = true) {
     const main = `${day} ${month} ${year}`;
 
     const iso = d.toISOString();
-    const isMidnight = iso.endsWith('00:00:00.000Z') || iso.endsWith('18:30:00.000Z');
+    const isMidnight =
+      (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0) ||
+      iso.endsWith('00:00:00.000Z') ||
+      iso.endsWith('18:30:00.000Z');
     if (isMidnight) {
-      return { main, sub: isStartDate ? 'BOOKING DATE' : 'SCHEDULED RETURN', isTime: false };
+      return { main, sub: '', isTime: false };
     }
     const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
     return { main, sub: `• ${timeStr}`, isTime: true };
   } catch (_) {
-    return { main: dateStr || '—', sub: '', isTime: false };
+    return { main: effectiveStr || '—', sub: '', isTime: false };
   }
 }
 
@@ -1296,8 +1300,7 @@ export default function RentersPage() {
     document.body.removeChild(a);
   };
 
-  const fetchRenters = () => {
-    setLoading(true);
+  const fetchRenters = (silent = false) => {
     const rawZone = (selectedZone && selectedZone !== 'All Zones') 
       ? selectedZone 
       : (zoneFilter && zoneFilter !== 'All Zones' ? zoneFilter : '');
@@ -1307,6 +1310,30 @@ export default function RentersPage() {
       rawZone.toLowerCase().includes('platform wide') ||
       rawZone.toLowerCase() === 'all';
     const cleanZone = isAllZones ? '' : rawZone;
+    const cacheKey = `evegah_renters_v1_${cleanZone || 'all'}_${page}_${pageSize}_${statusFilter}_${packageFilter}_${modeFilter}_${search}`;
+
+    if (typeof window !== 'undefined' && !silent) {
+      try {
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed.data)) {
+            setRenters(parsed.data);
+            if (parsed.pagination) setPagination(parsed.pagination);
+            if (parsed.summary) setSummary(parsed.summary);
+            setLoading(false);
+          } else {
+            setLoading(true);
+          }
+        } else {
+          setLoading(true);
+        }
+      } catch (_) {
+        setLoading(true);
+      }
+    } else if (!silent) {
+      setLoading(true);
+    }
 
     const queryParams = new URLSearchParams({
       page: page.toString(),
@@ -1324,19 +1351,44 @@ export default function RentersPage() {
           setRenters(Array.isArray(res.data) ? res.data : []);
           if (res.pagination) setPagination(res.pagination);
           if (res.summary) setSummary(res.summary);
-        } else {
+          if (typeof window !== 'undefined') {
+            try {
+              sessionStorage.setItem(cacheKey, JSON.stringify({ data: res.data, pagination: res.pagination, summary: res.summary }));
+            } catch (_) {}
+          }
+        } else if (!silent) {
           setRenters([]);
         }
       })
       .catch((err) => {
         console.error('Error loading renters:', err);
-        setRenters([]);
+        if (!silent) setRenters([]);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   };
 
   useEffect(() => {
-    fetchRenters();
+    fetchRenters(false);
+    const silentSync = () => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      fetchRenters(true);
+    };
+    const poll = setInterval(silentSync, 15000);
+    window.addEventListener('focus', silentSync);
+    document.addEventListener('visibilitychange', silentSync);
+    let bc: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      bc = new BroadcastChannel('evegah_live_sync');
+      bc.onmessage = () => silentSync();
+    }
+    return () => {
+      clearInterval(poll);
+      window.removeEventListener('focus', silentSync);
+      document.removeEventListener('visibilitychange', silentSync);
+      if (bc) bc.close();
+    };
   }, [search, statusFilter, packageFilter, modeFilter, page, pageSize, selectedZone, zoneFilter]);
 
   const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1712,19 +1764,21 @@ export default function RentersPage() {
                     </select>
                   </div>
 
-                  <div className="re-filter-group">
-                    <span className="re-filter-lbl">Zone</span>
-                    <select
-                      className="re-select"
-                      value={zoneFilter}
-                      onChange={(e) => setZoneFilter(e.target.value)}
-                    >
-                      <option value="All Zones">All Zones</option>
-                      {zonesList.map(z => (
-                        <option key={z} value={z}>{z}</option>
-                      ))}
-                    </select>
-                  </div>
+                  {(!selectedZone || selectedZone === 'All Zones') && (
+                    <div className="re-filter-group">
+                      <span className="re-filter-lbl">Zone</span>
+                      <select
+                        className="re-select"
+                        value={zoneFilter}
+                        onChange={(e) => setZoneFilter(e.target.value)}
+                      >
+                        <option value="All Zones">All Zones</option>
+                        {zonesList.map(z => (
+                          <option key={z} value={z}>{z}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
                   <button
                     className="re-btn"
@@ -1767,7 +1821,7 @@ export default function RentersPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {loading ? (
+                    {loading && renters.length === 0 ? (
                       Array.from({ length: 6 }).map((_, sIdx) => (
                         <tr key={`skel-${sIdx}`}>
                           {Array.from({ length: 11 }).map((_, cIdx) => (
@@ -1809,8 +1863,8 @@ export default function RentersPage() {
                       </tr>
                     ) : (
                       renters.map((r, idx) => {
-                        const start = formatRenterDateTime(r.rental_start_date, true);
-                        const end = formatRenterDateTime(r.return_date, false);
+                        const start = formatRenterDateTime(r.rental_start_date, true, (r as any).created_at);
+                        const end = formatRenterDateTime(r.return_date, false, (r as any).created_at || r.rental_start_date);
                         const displayName = getDisplayName(r, idx);
                         const displayMobile = r.mobile || '+91 98765 43210';
                         const isSelected = selectedMobiles.includes(r.mobile);

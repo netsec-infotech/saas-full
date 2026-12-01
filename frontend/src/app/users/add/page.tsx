@@ -116,7 +116,7 @@ function AddUserPageContent() {
   const [assignedDashboard, setAssignedDashboard] = useState('Auto-Detect from Role');
   const [zone, setZone] = useState('Select zone or scope');
   const [status, setStatus] = useState<'Active' | 'Inactive'>('Active');
-  const [password, setPassword] = useState('G7r!pLk9@#X2s');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [sendEmail, setSendEmail] = useState(true);
   
@@ -177,6 +177,7 @@ function AddUserPageContent() {
             }
             setStatus(u.status === 'Active' ? 'Active' : 'Inactive');
             setAvatarUrl(u.avatar_url || '');
+            setAssignedDashboard(u.assigned_dashboard || 'Auto-Detect from Role');
           }
         } catch (err) {
           console.error('Error fetching user details:', err);
@@ -244,16 +245,24 @@ function AddUserPageContent() {
       return;
     }
 
-    const payload = {
+    if (!editUserId && (!password || password.trim().length < 6)) {
+      alert('Please enter a password of at least 6 characters.');
+      return;
+    }
+
+    const payload: any = {
       name: fullName,
       email,
       mobile: phone,
       role,
       zone,
       status,
-      password,
+      assigned_dashboard: assignedDashboard,
       avatar_url: avatarUrl
     };
+    if (password && password.trim().length > 0) {
+      payload.password = password.trim();
+    }
 
     try {
       const resData: any = editUserId

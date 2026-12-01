@@ -327,8 +327,8 @@ const BatterySVG = () => (
 const STEPS = [
   { n: 1, label: 'KYC Verification', stat: 'Completed', state: 'done' },
   { n: 2, label: 'Rental Details', stat: 'In Progress', state: 'active' },
-  { n: 3, label: 'Payment & Charges', stat: 'Pending', state: 'pend' },
-  { n: 4, label: 'Documents', stat: 'Pending', state: 'pend' },
+  { n: 3, label: 'Documents', stat: 'Pending', state: 'pend' },
+  { n: 4, label: 'Payment & Charges', stat: 'Pending', state: 'pend' },
   { n: 5, label: 'Review & Confirm', stat: 'Pending', state: 'pend' },
 ];
 
@@ -581,6 +581,15 @@ export default function RentalDetailsPage() {
   // Zone Pricing & Rental Packages
   const [packagesList, setPackagesList] = useState<any[]>([]);
   const [selectedPackage, setSelectedPackage] = useState<any>(null);
+  const [backendPrice, setBackendPrice] = useState<{
+    baseRent: number;
+    extraTimeCharge: number;
+    subtotal: number;
+    deposit: number;
+    totalPayable: number;
+    billedHours: number;
+    billedDays: number;
+  } | null>(null);
 
   // Timing
   const todayStr = formatLocalDate(new Date());
@@ -595,6 +604,27 @@ export default function RentalDetailsPage() {
     hours = hours ? hours : 12;
     const strMinutes = minutes < 10 ? '0' + minutes : minutes;
     return `${hours}:${strMinutes} ${ampm}`;
+  };
+
+  const to24Hour = (time12: string) => {
+    const match = (time12 || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+    if (!match) return '12:00';
+    let h = parseInt(match[1], 10);
+    const m = match[2];
+    const ampm = match[3] ? match[3].toUpperCase() : '';
+    if (ampm === 'PM' && h !== 12) h += 12;
+    if (ampm === 'AM' && h === 12) h = 0;
+    return `${h < 10 ? '0' + h : h}:${m}`;
+  };
+
+  const to12Hour = (time24: string) => {
+    const parts = (time24 || '').split(':');
+    if (parts.length < 2) return getCurrentTimeFormatted();
+    let h = parseInt(parts[0], 10);
+    const m = parts[1];
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${m} ${ampm}`;
   };
 
   const [startDate, setStartDate] = useState(todayStr);
@@ -613,8 +643,14 @@ export default function RentalDetailsPage() {
       const raw = localStorage.getItem('evegah_new_ride_rental');
       if (raw) {
         const saved = JSON.parse(raw);
-        if (saved.start_date) setStartDate(saved.start_date);
-        if (saved.start_time) setStartTime(saved.start_time);
+        // Always default to current date & current time for a new rental unless editing today's active flow
+        if (saved.start_date === todayStr && saved.start_time) {
+          setStartDate(saved.start_date);
+          setStartTime(saved.start_time);
+        } else {
+          setStartDate(todayStr);
+          setStartTime(getCurrentTimeFormatted());
+        }
         if (saved.return_date) setReturnDate(saved.return_date);
         if (saved.return_time) setReturnTime(saved.return_time);
         if (saved.total_days) setTotalDays(Number(saved.total_days) || 1);
@@ -748,13 +784,27 @@ export default function RentalDetailsPage() {
             .filter(Boolean)
         ));
 
-        // Combine all models from backend API modelsCatalog, models with vehicles, and assigned models
-        const catalogNames = modelsCatalog.map((m: any) => m.name);
-        const finalModels = Array.from(new Set<string>([
-          ...catalogNames,
-          ...modelsWithVehicles,
-          'Evegah City'
-        ]));
+        // Only show models that are BOTH available in this zone AND configured in zone pricing
+        const zPricing = typeof selectedZone.pricing === 'string'
+          ? JSON.parse(selectedZone.pricing || '{}')
+          : (selectedZone.pricing || {});
+        const isRegVisible = (item: any) => {
+          const vis = (item && (item.visibility || item.channel)) || 'both';
+          return vis === 'both' || vis === 'registration';
+        };
+        const hasAnyZonePricing =
+          (Array.isArray(zPricing.minutePricing) && zPricing.minutePricing.some((m: any) => m.status !== false && isRegVisible(m))) ||
+          (Array.isArray(zPricing.hourlyPricing) && zPricing.hourlyPricing.some((h: any) => h.status !== false && isRegVisible(h))) ||
+          (Array.isArray(zPricing.packages) && zPricing.packages.some((p: any) => isRegVisible(p)));
+
+        const finalModels = hasAnyZonePricing
+          ? modelsWithVehicles.filter((mName: string) => {
+              const hasMin = Array.isArray(zPricing.minutePricing) && zPricing.minutePricing.some((m: any) => m.status !== false && isRegVisible(m) && matchesModel(m.model, mName));
+              const hasHr = Array.isArray(zPricing.hourlyPricing) && zPricing.hourlyPricing.some((h: any) => h.status !== false && isRegVisible(h) && matchesModel(h.model, mName));
+              const hasPkg = Array.isArray(zPricing.packages) && zPricing.packages.some((p: any) => isRegVisible(p) && matchesModel(p.model, mName));
+              return hasMin || hasHr || hasPkg;
+            })
+          : modelsWithVehicles;
 
         setAvailableModels(finalModels);
 
@@ -783,7 +833,7 @@ export default function RentalDetailsPage() {
       })
       .catch(() => {
         setVehiclesList([]);
-        setAvailableModels(['Evegah City']);
+        setAvailableModels([]);
         setLoadingVehicles(false);
       });
 
@@ -855,9 +905,14 @@ export default function RentalDetailsPage() {
       ? (JSON.parse(selectedZone.pricing || '{}'))
       : (selectedZone.pricing || {});
 
+    const isRegVisible = (item: any) => {
+      const vis = (item && (item.visibility || item.channel)) || 'both';
+      return vis === 'both' || vis === 'registration';
+    };
+
     // 1. Minute Pricing extraction
     if (Array.isArray(zPricing.minutePricing) && zPricing.minutePricing.length > 0) {
-      const activeMinute = zPricing.minutePricing.filter((m: any) => m.status !== false && matchesModel(m.model, selectedModelName));
+      const activeMinute = zPricing.minutePricing.filter((m: any) => m.status !== false && isRegVisible(m) && matchesModel(m.model, selectedModelName));
       activeMinute.forEach((m: any, idx: number) => {
         const rate = parseFloat(m.ratePerMinute || 0);
         const unlock = parseFloat(m.unlockFee || 0);
@@ -884,7 +939,7 @@ export default function RentalDetailsPage() {
 
     // 2. Hourly Pricing extraction
     if (Array.isArray(zPricing.hourlyPricing) && zPricing.hourlyPricing.length > 0) {
-      const activeHourly = zPricing.hourlyPricing.filter((h: any) => h.status !== false && matchesModel(h.model, selectedModelName));
+      const activeHourly = zPricing.hourlyPricing.filter((h: any) => h.status !== false && isRegVisible(h) && matchesModel(h.model, selectedModelName));
       activeHourly.forEach((h: any, idx: number) => {
         pkgs.push({
           id: h.id ? `hourly_${h.id}` : `hourly_${idx + 1}`,
@@ -918,7 +973,7 @@ export default function RentalDetailsPage() {
 
     if (allPkgs.length > 0) {
       const applicable = allPkgs.filter((p: any) => {
-        if (!p || Number(p.price) <= 0) return false;
+        if (!p || Number(p.price) <= 0 || !isRegVisible(p)) return false;
         return matchesModel(p.model, selectedModelName);
       });
 
@@ -1014,7 +1069,7 @@ export default function RentalDetailsPage() {
         if (ampm === 'PM' && h !== 12) h += 12;
         if (ampm === 'AM' && h === 12) h = 0;
         const d = new Date(parsedStart);
-        d.setHours(d.getHours() + (Number(selectedPackage.duration_hours) || 1));
+        d.setHours(h + (Number(selectedPackage.duration_hours) || 1), min);
         let resH = d.getHours();
         const resM = d.getMinutes();
         const resAmpm = resH >= 12 ? 'PM' : 'AM';
@@ -1057,6 +1112,39 @@ export default function RentalDetailsPage() {
       }
     }
   }, [startDate, startTime, selectedPackage, selectedZone]);
+
+  // Authoritative backend pricing calculation whenever zone, model, package, or timing changes
+  useEffect(() => {
+    if (!selectedZone || !selectedPackage) {
+      setBackendPrice(null);
+      return;
+    }
+    const apiUrl = getBaseUrl();
+    const startDt = startDate && startTime ? `${startDate} ${to24Hour(startTime)}:00` : null;
+    const retDt = returnDate && returnTime ? `${returnDate} ${to24Hour(returnTime)}:00` : null;
+
+    fetch(`${apiUrl}/zones/calculate-price`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        zone_id: selectedZone.id,
+        zone: selectedZone.name,
+        model: selectedModelName,
+        packageId: selectedPackage.id,
+        packageName: selectedPackage.name,
+        rateType: selectedPackage.rateType,
+        startDateTime: startDt,
+        returnDateTime: retDt,
+      }),
+    })
+      .then(r => r.json())
+      .then(res => {
+        if (res?.status === 'success' && res?.data) {
+          setBackendPrice(res.data);
+        }
+      })
+      .catch(() => {});
+  }, [selectedZone, selectedModelName, selectedPackage, startDate, startTime, returnDate, returnTime]);
 
   
   const handleSaveDraft = async () => {
@@ -1102,16 +1190,27 @@ export default function RentalDetailsPage() {
       alert('Please specify valid start and return dates.');
       return;
     }
+    const startDtCheck = new Date(`${startDate}T${to24Hour(startTime)}:00`);
+    const returnDtCheck = new Date(`${returnDate}T${to24Hour(returnTime)}:00`);
+    if (!isNaN(startDtCheck.getTime()) && !isNaN(returnDtCheck.getTime()) && returnDtCheck <= startDtCheck) {
+      alert('Return date & time must be after the start date & time.');
+      return;
+    }
+    const finalPlanRate = backendPrice ? backendPrice.subtotal : Number(selectedPackage?.price || 0);
+    const finalDeposit = backendPrice ? backendPrice.deposit : Number(selectedPackage?.deposit ?? 0);
     const rentalData = {
       zone_name: selectedZone?.name || 'Gotri Zone',
+      zone_id: selectedZone?.id,
       vehicle_code: selectedVehicleCode,
       vehicle_name: `${selectedModelName} (${selectedVehicleCode})`,
       vehicle_model: selectedModelName,
       battery_id: selectedBatteryId || 'BAT-GT-60V-01',
+      package_id: selectedPackage?.id,
       plan_type: selectedPackage?.name || 'Standard Plan',
       rate_type: selectedPackage?.rateType || 'package',
-      plan_rate: Number(selectedPackage?.price || 0),
-      deposit_amount: Number(selectedPackage?.deposit ?? 0),
+      plan_rate: finalPlanRate,
+      deposit_amount: finalDeposit,
+      duration_hours: backendPrice?.billedHours || selectedPackage?.duration_hours || 1,
       start_date: startDate,
       start_time: startTime,
       return_date: returnDate,
@@ -1119,7 +1218,7 @@ export default function RentalDetailsPage() {
       total_days: totalDays
     };
     localStorage.setItem('evegah_new_ride_rental', JSON.stringify(rentalData));
-    router.push('/new-rider/payment');
+    router.push('/new-rider/documents');
   };
 
   const getVehicleImage = () => {
@@ -1415,7 +1514,7 @@ export default function RentalDetailsPage() {
                       )}
                       <div className="rd-price-box">
                         <div>
-                          <span className="rd-price-amount">₹{(selectedPackage?.price || 0).toFixed(2)}</span>
+                          <span className="rd-price-amount">₹{(backendPrice ? backendPrice.subtotal : (selectedPackage?.price || 0)).toFixed(2)}</span>
                           <span className="rd-price-unit">
                             {selectedPackage?.rateType === 'minute'
                               ? ` / Min (Min ${selectedPackage.minMinutes || 10}m)`
@@ -1483,28 +1582,44 @@ export default function RentalDetailsPage() {
                               }} 
                             />
                           </div>
-                          <div className="nr-inp-wrap" style={{ width: 130 }}>
+                          <div className="nr-inp-wrap" style={{ width: 145 }}>
                             <input 
-                              type="text"
+                              type="time"
                               className="nr-inp" 
-                              value={startTime} 
-                              onChange={(e) => setStartTime(e.target.value)} 
-                              placeholder="10:00 AM"
+                              style={{ paddingRight: 10 }}
+                              value={to24Hour(startTime)} 
+                              onChange={(e) => setStartTime(to12Hour(e.target.value))} 
                             />
-                            <span className="nr-inp-wrap-ic"><IClock s={13} /></span>
                           </div>
                         </div>
                       </div>
                       {/* Return */}
+                      {(() => {
+                        const isPackageLocked =
+                          selectedPackage?.rateType !== 'hourly' &&
+                          selectedPackage?.rateType !== 'minute' &&
+                          !selectedPackage?.isHourly &&
+                          !selectedPackage?.isMinute;
+                        return (
                       <div className="rd-fld">
-                        <label>Expected Return Date &amp; Time<span style={{ color: '#EF4444', marginLeft: 2 }}> *</span></label>
+                        <label>
+                          Expected Return Date &amp; Time<span style={{ color: '#EF4444', marginLeft: 2 }}> *</span>
+                          {isPackageLocked && (
+                            <span style={{ marginLeft: 8, fontSize: 10.5, fontWeight: 700, color: '#4F46E5', background: '#EEF2FF', padding: '2px 7px', borderRadius: 4 }}>
+                              Locked to Package
+                            </span>
+                          )}
+                        </label>
                         <div className="rd-dt-row">
                           <div className="nr-inp-wrap">
                             <input 
                               type="date"
-                              className="nr-inp" 
+                              className="nr-inp"
+                              disabled={isPackageLocked}
+                              style={isPackageLocked ? { background: '#F1F5F9', color: '#475569', cursor: 'not-allowed' } : undefined}
                               value={returnDate} 
                               onChange={(e) => {
+                                if (isPackageLocked) return;
                                 const newReturn = e.target.value;
                                 setReturnDate(newReturn);
                                 if (startDate && newReturn) {
@@ -1514,18 +1629,26 @@ export default function RentalDetailsPage() {
                               }} 
                             />
                           </div>
-                          <div className="nr-inp-wrap" style={{ width: 130 }}>
+                          <div className="nr-inp-wrap" style={{ width: 145 }}>
                             <input 
-                              type="text"
+                              type="time"
                               className="nr-inp" 
-                              value={returnTime} 
-                              onChange={(e) => setReturnTime(e.target.value)} 
-                              placeholder="10:00 AM"
+                              disabled={isPackageLocked}
+                              style={{
+                                paddingRight: 10,
+                                ...(isPackageLocked ? { background: '#F1F5F9', color: '#475569', cursor: 'not-allowed' } : {})
+                              }}
+                              value={to24Hour(returnTime)} 
+                              onChange={(e) => {
+                                if (isPackageLocked) return;
+                                setReturnTime(to12Hour(e.target.value));
+                              }} 
                             />
-                            <span className="nr-inp-wrap-ic"><IClock s={13} /></span>
                           </div>
                         </div>
                       </div>
+                        );
+                      })()}
                       {/* Duration */}
                       <div className="rd-dur-box">
                         <div className="rd-dur-lbl">Total Duration</div>
@@ -1584,7 +1707,7 @@ export default function RentalDetailsPage() {
                     disabled={!selectedVehicleCode || !selectedPackage || !startDate || !returnDate}
                     onClick={handleNextStep}
                   >
-                    Continue to Payment &amp; Charges <IArr s={12} />
+                    Continue to Documents <IArr s={12} />
                   </button>
                 </div>
               </div>
@@ -1596,8 +1719,8 @@ export default function RentalDetailsPage() {
                 vehicleModel={selectedModelName}
                 batteryName={selectedBatteryId || 'No battery allocated'}
                 planName={selectedPackage?.name || 'No Plan Selected'}
-                planPrice={Number(selectedPackage?.price || 0)}
-                depositAmount={Number(selectedPackage?.deposit ?? 0)}
+                planPrice={backendPrice ? backendPrice.subtotal : Number(selectedPackage?.price || 0)}
+                depositAmount={backendPrice ? backendPrice.deposit : Number(selectedPackage?.deposit ?? 0)}
                 durationDays={totalDays}
                 rateType={selectedPackage?.rateType}
                 minMinutes={selectedPackage?.minMinutes}

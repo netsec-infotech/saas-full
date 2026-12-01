@@ -1,217 +1,469 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
+import { api } from '@/lib/api';
+import { Line } from 'react-chartjs-2';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler,
+} from 'chart.js';
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler
+);
 
 const ATTENDANCE_CSS = `
-.att-clock-grid {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 24px;
-  margin-bottom: 32px;
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+.ev-shell {
+  display: flex;
+  min-height: 100vh;
+  background: #F8FAFC;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: #0F172A;
 }
+
+.ev-main {
+  margin-left: 240px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: calc(100% - 240px);
+  min-width: 0;
+}
+
+.ev-body {
+  padding: 20px 24px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 @media (max-width: 1024px) {
-  .att-clock-grid {
-    grid-template-columns: 1fr;
-  }
+  .ev-main { margin-left: 0; width: 100%; }
+  .ev-body { padding: 16px; }
 }
-.att-pillars-grid {
+
+.ar-stats-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 1200px) { .ar-stats-row { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 720px) { .ar-stats-row { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .ar-stats-row { grid-template-columns: 1fr; } }
+
+.ar-stat-card {
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.ar-stat-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ar-stat-info { min-width: 0; flex: 1; }
+.ar-stat-lbl { font-size: 9.5px; color: #64748B; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+.ar-stat-val { font-size: 20px; font-weight: 800; color: #0F172A; line-height: 1.2; margin-bottom: 2px; font-family: 'Outfit', sans-serif; }
+.ar-stat-sub { font-size: 10.5px; color: #64748B; font-weight: 600; }
+
+.att-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.att-seg {
+  display: inline-flex;
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  padding: 4px;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.att-seg-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #64748B;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.att-seg-btn.active {
+  background: #2A195C;
+  color: #FFFFFF;
+}
+
+.att-grid-2 {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
   gap: 16px;
 }
-.att-table-container {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+
+@media (max-width: 960px) {
+  .att-grid-2 { grid-template-columns: 1fr; }
 }
+
+.sa-card {
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sa-card-hdr {
+  padding: 14px 18px;
+  border-bottom: 1px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sa-card-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0F172A;
+  font-family: 'Outfit', sans-serif;
+}
+
+.sa-card-body { padding: 18px; }
+
+.att-clock-face {
+  background: #F8FAFC;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.att-time-big {
+  font-size: 32px;
+  font-weight: 800;
+  color: #0F172A;
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.att-interval-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+@media (max-width: 640px) {
+  .att-interval-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.att-interval-box {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.att-interval-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #64748B; }
+.att-interval-val { font-size: 15px; font-weight: 800; color: #0F172A; margin-top: 4px; }
+
+.att-btn-primary {
+  background: #2A195C;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.att-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.att-btn-danger {
+  background: #DC2626;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.att-btn-secondary {
+  background: #FFFFFF;
+  color: #334155;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 9px;
+  padding: 9px 15px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.emp-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.emp-tbl th {
+  text-align: left;
+  padding: 10px 14px;
+  background: #F8FAFC;
+  color: #64748B;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid #E2E8F0;
+  white-space: nowrap;
+}
+
+.emp-tbl td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #F1F5F9;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.emp-tbl tr:last-child td { border-bottom: none; }
+
+.emp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.att-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #F1F5F9;
+  font-size: 13px;
+}
+
+.att-summary-row:last-child { border-bottom: none; }
 `;
 
 export default function AttendancePage() {
-  // Employee profile
-  const [employeeName, setEmployeeName] = useState('Priyansh Shah');
-  const [employeeId, setEmployeeId] = useState('EVG-EMP-104');
-  const [employeeZone, setEmployeeZone] = useState('Gotri Zone Hub');
-  const [employeeRole, setEmployeeRole] = useState('Hub Operations Staff');
+  const [employeeName, setEmployeeName] = useState('');
+  const [employeeId, setEmployeeId] = useState('EVG-EMP');
+  const [employeeZone, setEmployeeZone] = useState('All Zones');
+  const [employeeRole, setEmployeeRole] = useState('Operations Staff');
 
-  // Clock status
-  const [clockStatus, setClockStatus] = useState<'clocked_in' | 'clocked_out' | 'on_break'>('clocked_in');
+  const [clockStatus, setClockStatus] = useState<'clocked_in' | 'clocked_out' | 'on_break'>('clocked_out');
   const [currentTime, setCurrentTime] = useState('');
   const [currentDate, setCurrentDate] = useState('');
-  const [clockInTime, setClockInTime] = useState('08:32 AM');
+  const [clockInTime, setClockInTime] = useState('--:--');
   const [clockOutTime, setClockOutTime] = useState('--:--');
   const [selectedShift, setSelectedShift] = useState('Morning Shift (08:00 AM – 04:00 PM)');
-  const [elapsedHours, setElapsedHours] = useState('04h 28m');
+  const [elapsedHours, setElapsedHours] = useState('00h 00m');
   const [breakTime, setBreakTime] = useState('00m');
-  const [geofenceVerified, setGeofenceVerified] = useState(true);
 
-  // Active Tab
   const [activeTab, setActiveTab] = useState<'attendance' | 'evaluation' | 'calendar'>('attendance');
+  const [attendanceRecords, setAttendanceRecords] = useState<any[]>([]);
+  const [zoneStats, setZoneStats] = useState<any>(null);
+  const [swapCount, setSwapCount] = useState(0);
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
+  const [loadingAction, setLoadingAction] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [apiSuccess, setApiSuccess] = useState<string | null>(null);
+  const [logSearch, setLogSearch] = useState('');
 
-  // Load name & zone from session
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const name = localStorage.getItem('evegah_user_name');
-      const zone = localStorage.getItem('evegah_user_zone');
-      const role = localStorage.getItem('evegah_user_role_name');
-      if (name) setEmployeeName(name);
-      if (zone) setEmployeeZone(zone);
-      if (role) setEmployeeRole(role);
-    }
-  }, []);
-
-  // Live Digital Clock
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
-      setCurrentTime(now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }));
-      setCurrentDate(now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' }));
+      setCurrentTime(now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }));
+      setCurrentDate(now.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' }));
     };
     updateTime();
     const timer = setInterval(updateTime, 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // Live attendance logs from backend
-  const [attendanceRecords, setAttendanceRecords] = useState<any[]>([]);
-  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
-  const [loadingAction, setLoadingAction] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
-  const [apiSuccess, setApiSuccess] = useState<string | null>(null);
+  const loadAllAttendanceData = useCallback(async (empName: string, zoneVal: string) => {
+    const hasToken = typeof window !== 'undefined' && Boolean(localStorage.getItem('evegah_token'));
+    if (!hasToken || !empName) return;
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-
-  // Load session from localStorage & fetch live attendance
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const name = localStorage.getItem('evegah_user_name');
-      const zone = localStorage.getItem('evegah_user_zone');
-      const role = localStorage.getItem('evegah_user_role_name');
-      const activeName = name || 'Priyansh Shah';
-      if (name) setEmployeeName(name);
-      if (zone) setEmployeeZone(zone);
-      if (role) setEmployeeRole(role);
-
-      fetchCurrentAttendance(activeName);
-      fetchAttendanceLogs(activeName);
-    }
-  }, []);
-
-  const fetchCurrentAttendance = async (empName: string) => {
     try {
-      const res = await fetch(`${apiUrl}/attendance/current?employee_name=${encodeURIComponent(empName)}`);
-      const json = await res.json();
-      if (json.status === 'success' && json.activeSession) {
-        const s = json.activeSession;
+      const [curJson, logsJson, statsRes, swapsRes] = await Promise.all([
+        api.get(`/attendance/current?employee_name=${encodeURIComponent(empName)}`).catch(() => null),
+        api.get(`/attendance/logs?employee_name=${encodeURIComponent(empName)}`).catch(() => null),
+        api.get(`/stats/zone-admin?zone=${encodeURIComponent(zoneVal || 'All Zones')}`).catch(() => null),
+        api.get(`/batteries/swap-history${zoneVal && zoneVal !== 'All Zones' ? `?zone=${encodeURIComponent(zoneVal)}` : ''}`).catch(() => null),
+      ]);
+
+      if (curJson?.status === 'success' && curJson.activeSession) {
+        const s = curJson.activeSession;
         setCurrentSessionId(s.id);
         setClockStatus('clocked_in');
         const inDate = new Date(s.clock_in_time);
-        setClockInTime(inDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }));
-        const diffMins = Math.max(0, Math.round((Date.now() - inDate.getTime()) / (1000 * 60)));
-        const hrs = Math.floor(diffMins / 60).toString().padStart(2, '0');
-        const mins = (diffMins % 60).toString().padStart(2, '0');
-        setElapsedHours(`${hrs}h ${mins}m`);
+        setClockInTime(inDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }));
+        const diffMins = Math.max(0, Math.round((Date.now() - inDate.getTime()) / 60000));
+        setElapsedHours(`${String(Math.floor(diffMins / 60)).padStart(2, '0')}h ${String(diffMins % 60).padStart(2, '0')}m`);
       } else {
         setClockStatus('clocked_out');
         setClockInTime('--:--');
         setClockOutTime('--:--');
+        setElapsedHours('00h 00m');
       }
-    } catch (e) {
-      console.warn('Failed to load current attendance:', e);
-    }
-  };
 
-  const fetchAttendanceLogs = async (empName: string) => {
-    try {
-      const res = await fetch(`${apiUrl}/attendance/logs?employee_name=${encodeURIComponent(empName)}`);
-      const json = await res.json();
-      if (json.status === 'success' && Array.isArray(json.data) && json.data.length > 0) {
-        const formatted = json.data.map((r: any) => {
+      if (logsJson?.status === 'success' && Array.isArray(logsJson.data)) {
+        const formatted = logsJson.data.map((r: any) => {
           const inD = new Date(r.clock_in_time);
           const outD = r.clock_out_time ? new Date(r.clock_out_time) : null;
-          const mins = r.elapsed_minutes || (outD ? Math.round((outD.getTime() - inD.getTime()) / (1000 * 60)) : 0);
-          const hrsStr = mins > 0 ? `${(mins / 60).toFixed(1)} hrs` : '--';
+          const mins = r.elapsed_minutes || (outD ? Math.max(0, Math.round((outD.getTime() - inD.getTime()) / 60000)) : 0);
           return {
-            date: inD.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }),
-            shift: r.shift || 'Morning (08:00 - 16:00)',
-            in: inD.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
-            out: outD ? outD.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }) : '--:--',
-            hours: hrsStr,
-            status: r.status === 'clocked_in' ? 'Present' : 'Present',
-            geofence: `${r.zone || 'Gotri Hub'} (Verified)`,
-            score: '100%',
+            id: r.id,
+            rawDate: r.clock_in_time,
+            date: inD.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+            shift: r.shift || 'Standard Shift',
+            in: inD.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }),
+            out: outD ? outD.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }) : '--:--',
+            minutes: mins,
+            hours: mins > 0 ? `${(mins / 60).toFixed(1)} hrs` : 'Active',
+            status: r.status === 'clocked_in' ? 'On Duty' : 'Completed',
+            zone: r.zone || zoneVal || 'Hub',
           };
         });
         setAttendanceRecords(formatted);
       }
-    } catch (e) {
-      console.warn('Failed to fetch attendance logs:', e);
-    }
-  };
 
-  // Clock Actions connected to Backend
+      if (statsRes?.status === 'success' && statsRes.data) {
+        setZoneStats(statsRes.data);
+      }
+      if (Array.isArray(swapsRes?.data)) {
+        setSwapCount(swapsRes.data.length);
+      }
+    } catch (e) {
+      console.warn('Attendance data load error:', e);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncAndLoad = () => {
+      const name = localStorage.getItem('evegah_user_name') || '';
+      const zone = localStorage.getItem('evegah_active_zone') || localStorage.getItem('evegah_user_zone') || 'All Zones';
+      const role = localStorage.getItem('evegah_user_role_name') || localStorage.getItem('evegah_role') || 'Operations Staff';
+      const email = localStorage.getItem('evegah_user_email') || 'EVG-EMP';
+      setEmployeeName(name);
+      setEmployeeZone(zone);
+      setEmployeeRole(role);
+      setEmployeeId(email);
+      if (name) {
+        loadAllAttendanceData(name, zone);
+      }
+    };
+    syncAndLoad();
+    window.addEventListener('evegah_active_zone_changed', syncAndLoad);
+    return () => window.removeEventListener('evegah_active_zone_changed', syncAndLoad);
+  }, [loadAllAttendanceData]);
+
   const handleClockIn = async () => {
+    if (!employeeName) return;
     setLoadingAction(true);
     setApiError(null);
     setApiSuccess(null);
     try {
-      const res = await fetch(`${apiUrl}/attendance/clock-in`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          employee_id: employeeId,
-          employee_name: employeeName,
-          employee_role: employeeRole,
-          zone: employeeZone,
-          shift: selectedShift,
-          geofence_verified: true,
-        }),
+      const data = await api.post('/attendance/clock-in', {
+        employee_id: employeeId,
+        employee_name: employeeName,
+        employee_role: employeeRole,
+        zone: employeeZone,
+        shift: selectedShift,
+        geofence_verified: true,
       });
-      const data = await res.json();
-      if (res.ok && data.status === 'success') {
+      if (data?.status === 'success') {
         const inDate = new Date(data.data?.clock_in_time || Date.now());
-        setClockInTime(inDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }));
+        setClockInTime(inDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }));
         setClockStatus('clocked_in');
         setElapsedHours('00h 01m');
         setCurrentSessionId(data.data?.id || null);
-        setApiSuccess(data.message || 'Clock-in recorded successfully!');
-        fetchAttendanceLogs(employeeName);
+        setApiSuccess(data.message || 'Clock-in recorded successfully.');
+        loadAllAttendanceData(employeeName, employeeZone);
       } else {
-        setApiError(data.message || 'Failed to clock in');
+        setApiError(data?.message || 'Failed to clock in');
       }
     } catch (err: any) {
-      setApiError('Network error recording clock-in: ' + err.message);
+      setApiError(err?.message || 'Failed to record clock-in.');
     } finally {
       setLoadingAction(false);
     }
   };
 
   const handleClockOut = async () => {
+    if (!employeeName) return;
     setLoadingAction(true);
     setApiError(null);
     setApiSuccess(null);
     try {
-      const res = await fetch(`${apiUrl}/attendance/clock-out`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: currentSessionId,
-          employee_name: employeeName,
-        }),
+      const data = await api.post('/attendance/clock-out', {
+        id: currentSessionId,
+        employee_name: employeeName,
       });
-      const data = await res.json();
-      if (res.ok && data.status === 'success') {
+      if (data?.status === 'success') {
         const outDate = new Date(data.data?.clock_out_time || Date.now());
-        setClockOutTime(outDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }));
+        setClockOutTime(outDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }));
         setClockStatus('clocked_out');
         setCurrentSessionId(null);
-        setApiSuccess('Clock-out recorded successfully! Shift logged.');
-        fetchAttendanceLogs(employeeName);
+        setApiSuccess('Clock-out recorded successfully. Shift logged.');
+        loadAllAttendanceData(employeeName, employeeZone);
       } else {
-        setApiError(data.message || 'Failed to clock out');
+        setApiError(data?.message || 'Failed to clock out');
       }
     } catch (err: any) {
-      setApiError('Network error recording clock-out: ' + err.message);
+      setApiError(err?.message || 'Failed to record clock-out.');
     } finally {
       setLoadingAction(false);
     }
@@ -226,501 +478,431 @@ export default function AttendancePage() {
     }
   };
 
-  // Evaluation Metrics Data
-  const evaluationStats = {
-    grade: 'Grade A+ (Elite Operator)',
-    overallScore: 98.4,
-    attendanceRate: 98.2,
-    punctualityRate: 96.5,
-    daysPresent: 24,
-    daysTotal: 25,
-    daysLate: 1,
-    unplannedLeaves: 0,
-    dispatchesCount: 184,
-    batterySwapsCount: 342,
-    collectionsTotal: 142800,
-    inspectionAccuracy: 99.4,
-    customerRating: 4.9,
-    reviewsCount: 96
+  const rentalsList = useMemo(() => (Array.isArray(zoneStats?.rentals) ? zoneStats.rentals : []), [zoneStats]);
+  const returnsCount = useMemo(
+    () => rentalsList.filter((r: any) => String(r.status || '').toLowerCase().includes('return') || String(r.status || '').toLowerCase() === 'completed').length,
+    [rentalsList]
+  );
+  const totalMinutesLogged = useMemo(
+    () => attendanceRecords.reduce((acc, r) => acc + (Number(r.minutes) || 0), 0),
+    [attendanceRecords]
+  );
+  const totalHoursLogged = (totalMinutesLogged / 60).toFixed(1);
+  const completionRate = rentalsList.length > 0 ? Math.round((returnsCount / rentalsList.length) * 100) : 0;
+
+  const filteredLogs = useMemo(() => {
+    const q = logSearch.trim().toLowerCase();
+    if (!q) return attendanceRecords;
+    return attendanceRecords.filter((r) =>
+      [r.date, r.shift, r.zone, r.status].some((v) => String(v || '').toLowerCase().includes(q))
+    );
+  }, [attendanceRecords, logSearch]);
+
+  const handleExportStatement = () => {
+    if (!filteredLogs.length) return;
+    const rows = [
+      ['Date', 'Shift', 'Clock In', 'Clock Out', 'Duration', 'Zone', 'Status'],
+      ...filteredLogs.map((r) => [
+        `"${r.date}"`,
+        `"${r.shift}"`,
+        `"${r.in}"`,
+        `"${r.out}"`,
+        `"${r.hours}"`,
+        `"${r.zone}"`,
+        `"${r.status}"`,
+      ]),
+    ];
+    const blob = new Blob([rows.map((e) => e.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Attendance_Statement_${(employeeName || 'Employee').replace(/\s+/g, '_')}_${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: ATTENDANCE_CSS }} />
-      <div style={{ display: 'flex', minHeight: '100vh', background: '#F8FAFC', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-        <Sidebar />
+      <div className="ev-shell">
+        <Sidebar activePath="/attendance" />
+        <div className="ev-main">
+          <TopBar
+            title="Attendance & Evaluation"
+            subtitle={`Clock-In Interval, Evaluation & Monthly Statement • ${employeeZone}`}
+          />
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-          <TopBar />
-
-          <main style={{ padding: '24px 32px 60px', flex: 1 }}>
-          {/* Breadcrumb & Navigation */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#64748B' }}>
-              <Link href="/" style={{ color: '#64748B', textDecoration: 'none' }}>Dashboard</Link>
-              <span>/</span>
-              <span style={{ color: '#0F172A', fontWeight: 700 }}>Employee Attendance &amp; Evaluation</span>
-            </div>
-
-            <Link
-              href="/employee-dashboard"
-              style={{
-                fontSize: '12.5px',
-                fontWeight: 700,
-                color: '#4F46E5',
-                background: '#EEF2FF',
-                padding: '6px 14px',
-                borderRadius: '8px',
-                textDecoration: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px'
-              }}
-            >
-              <span>&larr; Return to Operations Dashboard</span>
-            </Link>
-          </div>
-
-          {/* Page Title */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
-            <div>
-              <h1 style={{ fontSize: '26px', fontWeight: 800, color: '#1E1548', margin: '0 0 4px 0', letterSpacing: '-0.02em' }}>
-                Employee Attendance &amp; Performance Evaluation
-              </h1>
-              <p style={{ fontSize: '13.5px', color: '#64748B', margin: 0 }}>
-                Real-time check-in, geolocation geofence tracking, operational KPIs, and performance appraisal scorecard.
-              </p>
-            </div>
-
-            {/* Navigation Tabs */}
-            <div style={{ display: 'flex', background: '#E2E8F0', padding: '4px', borderRadius: '12px' }}>
-              <button
-                type="button"
-                onClick={() => setActiveTab('attendance')}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: '9px',
-                  border: 'none',
-                  background: activeTab === 'attendance' ? '#FFFFFF' : 'transparent',
-                  color: activeTab === 'attendance' ? '#1E1548' : '#64748B',
-                  fontWeight: 700,
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                  boxShadow: activeTab === 'attendance' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
-                }}
-              >
-                🕒 Clock-In Terminal
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('evaluation')}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: '9px',
-                  border: 'none',
-                  background: activeTab === 'evaluation' ? '#FFFFFF' : 'transparent',
-                  color: activeTab === 'evaluation' ? '#1E1548' : '#64748B',
-                  fontWeight: 700,
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                  boxShadow: activeTab === 'evaluation' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
-                }}
-              >
-                ⭐ Evaluation Scorecard
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('calendar')}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: '9px',
-                  border: 'none',
-                  background: activeTab === 'calendar' ? '#FFFFFF' : 'transparent',
-                  color: activeTab === 'calendar' ? '#1E1548' : '#64748B',
-                  fontWeight: 700,
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                  boxShadow: activeTab === 'calendar' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
-                }}
-              >
-                📅 Monthly Log &amp; Statement
-              </button>
-            </div>
-          </div>
-
-          {/* TAB 1: CLOCK-IN TERMINAL */}
-          {activeTab === 'attendance' && (
-            <div className="att-clock-grid">
-              {/* Main Clock Card */}
-              <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '20px', padding: '28px', boxShadow: '0 2px 8px rgba(15,23,42,0.03)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-                  <div>
-                    <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#64748B', letterSpacing: '0.05em' }}>
-                      Digital Punch Terminal
-                    </span>
-                    <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#1E1548', margin: '4px 0 0 0' }}>
-                      {employeeName} &bull; {employeeId}
-                    </h3>
-                  </div>
-
-                  <span
-                    style={{
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      padding: '5px 12px',
-                      borderRadius: '20px',
-                      background: clockStatus === 'clocked_in' ? '#DCFCE7' : clockStatus === 'on_break' ? '#FEF3C7' : '#F1F5F9',
-                      color: clockStatus === 'clocked_in' ? '#16A34A' : clockStatus === 'on_break' ? '#D97706' : '#64748B',
-                      border: `1px solid ${clockStatus === 'clocked_in' ? '#BBF7D0' : clockStatus === 'on_break' ? '#FDE68A' : '#E2E8F0'}`
-                    }}
-                  >
-                    ● {clockStatus === 'clocked_in' ? 'On Duty' : clockStatus === 'on_break' ? 'On Break' : 'Off Duty'}
-                  </span>
+          <div className="ev-body">
+            {/* 5 Zone Admin Style KPI Cards */}
+            <div className="ar-stats-row">
+              <div className="ar-stat-card">
+                <div className="ar-stat-ic" style={{ background: clockStatus === 'clocked_in' ? '#10B981' : '#64748B' }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
                 </div>
-
-                {/* Big Live Digital Clock */}
-                <div style={{ textAlign: 'center', padding: '24px 0 16px', background: '#F8FAFC', borderRadius: '16px', border: '1px solid #E2E8F0', marginBottom: '24px' }}>
-                  <div style={{ fontSize: '42px', fontWeight: 800, color: '#1E1548', fontFamily: 'monospace', letterSpacing: '-0.02em' }}>
-                    {currentTime || '08:32:15 AM'}
-                  </div>
-                  <div style={{ fontSize: '13.5px', color: '#64748B', marginTop: '4px', fontWeight: 500 }}>
-                    {currentDate}
-                  </div>
-
-                  {/* Geolocation Geofence status */}
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '12px', padding: '4px 12px', background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: '20px', fontSize: '11.5px', fontWeight: 600, color: '#059669' }}>
-                    <span>📍</span>
-                    <span>Geofence Verified: Inside {employeeZone} (5m accuracy)</span>
-                  </div>
-                </div>
-
-                {/* Shift Selector */}
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                    Assigned Shift Schedule
-                  </label>
-                  <select
-                    value={selectedShift}
-                    onChange={e => setSelectedShift(e.target.value)}
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.5px solid #E2E8F0', fontSize: '13px', fontWeight: 600, color: '#0F172A', background: '#FFFFFF' }}
-                  >
-                    <option value="Morning Shift (08:00 AM – 04:00 PM)">Morning Shift (08:00 AM – 04:00 PM)</option>
-                    <option value="Evening Shift (02:00 PM – 10:00 PM)">Evening Shift (02:00 PM – 10:00 PM)</option>
-                    <option value="General Shift (09:30 AM – 06:30 PM)">General Shift (09:30 AM – 06:30 PM)</option>
-                  </select>
-                </div>
-
-                {/* Shift Timestamps Summary */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '24px' }}>
-                  <div style={{ background: '#F8FAFC', padding: '12px', borderRadius: '12px', border: '1px solid #E2E8F0', textAlign: 'center' }}>
-                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>Clocked In</div>
-                    <div style={{ fontSize: '16px', fontWeight: 800, color: '#16A34A', marginTop: '2px' }}>{clockInTime}</div>
-                  </div>
-
-                  <div style={{ background: '#F8FAFC', padding: '12px', borderRadius: '12px', border: '1px solid #E2E8F0', textAlign: 'center' }}>
-                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>Elapsed Duty</div>
-                    <div style={{ fontSize: '16px', fontWeight: 800, color: '#1E1548', marginTop: '2px' }}>{elapsedHours}</div>
-                  </div>
-
-                  <div style={{ background: '#F8FAFC', padding: '12px', borderRadius: '12px', border: '1px solid #E2E8F0', textAlign: 'center' }}>
-                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>Break Taken</div>
-                    <div style={{ fontSize: '16px', fontWeight: 800, color: '#D97706', marginTop: '2px' }}>{breakTime}</div>
-                  </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div style={{ display: 'flex', gap: '12px' }}>
-                  {clockStatus === 'clocked_out' ? (
-                    <button
-                      type="button"
-                      onClick={handleClockIn}
-                      style={{
-                        flex: 1,
-                        padding: '14px',
-                        borderRadius: '12px',
-                        border: 'none',
-                        background: '#16A34A',
-                        color: '#FFFFFF',
-                        fontSize: '14px',
-                        fontWeight: 800,
-                        cursor: 'pointer',
-                        boxShadow: '0 4px 14px rgba(22, 163, 74, 0.3)'
-                      }}
-                    >
-                      ▶ Clock In for Shift
-                    </button>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={handleToggleBreak}
-                        style={{
-                          flex: 0.8,
-                          padding: '14px',
-                          borderRadius: '12px',
-                          border: '1.5px solid #F59E0B',
-                          background: clockStatus === 'on_break' ? '#FEF3C7' : '#FFFFFF',
-                          color: '#D97706',
-                          fontSize: '13px',
-                          fontWeight: 700,
-                          cursor: 'pointer'
-                        }}
-                      >
-                        {clockStatus === 'on_break' ? '⏸ End Break' : '☕ Take Break (30m)'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleClockOut}
-                        style={{
-                          flex: 1.2,
-                          padding: '14px',
-                          borderRadius: '12px',
-                          border: 'none',
-                          background: '#DC2626',
-                          color: '#FFFFFF',
-                          fontSize: '14px',
-                          fontWeight: 800,
-                          cursor: 'pointer',
-                          boxShadow: '0 4px 14px rgba(220, 38, 38, 0.25)'
-                        }}
-                      >
-                        ⏹ Clock Out &bull; End Shift
-                      </button>
-                    </>
-                  )}
+                <div className="ar-stat-info">
+                  <div className="ar-stat-lbl">SHIFT STATUS</div>
+                  <div className="ar-stat-val">{clockStatus === 'clocked_in' ? 'On Duty' : clockStatus === 'on_break' ? 'On Break' : 'Off Duty'}</div>
+                  <div className="ar-stat-sub">Elapsed: {elapsedHours}</div>
                 </div>
               </div>
 
-              {/* Shift Punctuality & Evaluation Preview */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {/* Employee Evaluation Score Header Card */}
-                <div style={{ background: 'linear-gradient(135deg, #1E1548 0%, #312E81 100%)', borderRadius: '20px', padding: '22px', color: '#FFFFFF', boxShadow: '0 4px 14px rgba(30, 21, 72, 0.2)' }}>
-                  <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
-                    Evaluation Grade
-                  </div>
-                  <div style={{ fontSize: '24px', fontWeight: 800, color: '#4ADE80', margin: '4px 0 6px 0' }}>
-                    {evaluationStats.grade}
-                  </div>
-                  <p style={{ fontSize: '12.5px', color: 'rgba(255,255,255,0.8)', margin: 0 }}>
-                    Rated among top 5% hub operators across all zones this month.
-                  </p>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '16px', paddingTop: '14px', borderTop: '1px solid rgba(255,255,255,0.15)' }}>
-                    <div>
-                      <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.7)' }}>Punctuality Rate</div>
-                      <div style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF' }}>{evaluationStats.punctualityRate}%</div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.7)' }}>Rider Rating</div>
-                      <div style={{ fontSize: '18px', fontWeight: 800, color: '#FBBF24' }}>{evaluationStats.customerRating} ★</div>
-                    </div>
-                  </div>
+              <div className="ar-stat-card">
+                <div className="ar-stat-ic" style={{ background: '#2A195C' }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                  </svg>
                 </div>
+                <div className="ar-stat-info">
+                  <div className="ar-stat-lbl">SHIFTS LOGGED</div>
+                  <div className="ar-stat-val">{attendanceRecords.length}</div>
+                  <div className="ar-stat-sub">{totalHoursLogged} hrs total</div>
+                </div>
+              </div>
 
-                {/* Today's Operational Execution */}
-                <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '16px', padding: '20px' }}>
-                  <h4 style={{ fontSize: '14px', fontWeight: 800, color: '#1E1548', margin: '0 0 14px 0' }}>
-                    Operations Executed Today
-                  </h4>
+              <div className="ar-stat-card">
+                <div className="ar-stat-ic" style={{ background: '#2563EB' }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <circle cx="5.5" cy="17.5" r="3.5" />
+                    <circle cx="18.5" cy="17.5" r="3.5" />
+                    <path d="M5.5 17.5l4-8h4l2.5 8" />
+                  </svg>
+                </div>
+                <div className="ar-stat-info">
+                  <div className="ar-stat-lbl">RIDES DISPATCHED</div>
+                  <div className="ar-stat-val">{rentalsList.length}</div>
+                  <div className="ar-stat-sub">{returnsCount} returned</div>
+                </div>
+              </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-                      <span style={{ color: '#64748B' }}>🛵 Rides Dispatched:</span>
-                      <strong style={{ color: '#1E1548' }}>12 Rides</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-                      <span style={{ color: '#64748B' }}>🔋 Battery Swaps Logged:</span>
-                      <strong style={{ color: '#16A34A' }}>24 Swaps</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-                      <span style={{ color: '#64748B' }}>🏁 Vehicle Returns Handled:</span>
-                      <strong style={{ color: '#2563EB' }}>9 Units</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-                      <span style={{ color: '#64748B' }}>💳 Dues Collected:</span>
-                      <strong style={{ color: '#059669' }}>₹16,500</strong>
-                    </div>
-                  </div>
+              <div className="ar-stat-card">
+                <div className="ar-stat-ic" style={{ background: '#059669' }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <rect x="2" y="7" width="16" height="10" rx="2" />
+                    <path d="M22 11v2" />
+                  </svg>
+                </div>
+                <div className="ar-stat-info">
+                  <div className="ar-stat-lbl">BATTERY SWAPS</div>
+                  <div className="ar-stat-val">{swapCount}</div>
+                  <div className="ar-stat-sub">Zone swaps</div>
+                </div>
+              </div>
+
+              <div className="ar-stat-card">
+                <div className="ar-stat-ic" style={{ background: '#F97316' }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                  </svg>
+                </div>
+                <div className="ar-stat-info">
+                  <div className="ar-stat-lbl">COMPLETION RATE</div>
+                  <div className="ar-stat-val">{completionRate}%</div>
+                  <div className="ar-stat-sub">Zone operations</div>
                 </div>
               </div>
             </div>
-          )}
 
-          {/* TAB 2: COMPREHENSIVE EVALUATION SCORECARD */}
-          {activeTab === 'evaluation' && (
-            <div>
-              {/* Top Score Banner */}
-              <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '20px', padding: '28px', marginBottom: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
-                  <div>
-                    <span style={{ fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '14px', background: '#DCFCE7', color: '#16A34A' }}>
-                      Official Performance Appraisal &bull; September 2026
-                    </span>
-                    <h2 style={{ fontSize: '24px', fontWeight: 800, color: '#1E1548', margin: '6px 0 4px 0' }}>
-                      {employeeName} — Operations Scorecard
-                    </h2>
-                    <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>
-                      Evaluated continuously across biometric attendance, dispatch TAT, swap speed, inspection accuracy, and customer satisfaction.
-                    </p>
-                  </div>
-
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '38px', fontWeight: 900, color: '#16A34A', lineHeight: 1 }}>
-                      {evaluationStats.overallScore}/100
-                    </div>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#475569', marginTop: '4px' }}>
-                      Overall Performance Score
-                    </div>
-                  </div>
-                </div>
-
-                {/* 4 Core Evaluation Pillars */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
-                  {/* Pillar 1: Attendance & Punctuality */}
-                  <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>Attendance &amp; Punctuality</span>
-                      <span style={{ fontSize: '13px', fontWeight: 800, color: '#16A34A' }}>98.2%</span>
-                    </div>
-                    <div style={{ width: '100%', height: '6px', background: '#E2E8F0', borderRadius: '3px', overflow: 'hidden', marginBottom: '10px' }}>
-                      <div style={{ width: '98.2%', height: '100%', background: '#16A34A' }} />
-                    </div>
-                    <div style={{ fontSize: '11px', color: '#64748B' }}>
-                      24/25 Days Present &bull; 1 Grace Late &bull; 0 Absent
-                    </div>
-                  </div>
-
-                  {/* Pillar 2: Dispatch & Swap Output */}
-                  <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>Operations Throughput</span>
-                      <span style={{ fontSize: '13px', fontWeight: 800, color: '#2563EB' }}>99.1%</span>
-                    </div>
-                    <div style={{ width: '100%', height: '6px', background: '#E2E8F0', borderRadius: '3px', overflow: 'hidden', marginBottom: '10px' }}>
-                      <div style={{ width: '99.1%', height: '100%', background: '#2563EB' }} />
-                    </div>
-                    <div style={{ fontSize: '11px', color: '#64748B' }}>
-                      184 Dispatches &bull; 342 Battery Swaps
-                    </div>
-                  </div>
-
-                  {/* Pillar 3: Cash & Deposit Accuracy */}
-                  <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>Collection Accuracy</span>
-                      <span style={{ fontSize: '13px', fontWeight: 800, color: '#059669' }}>100%</span>
-                    </div>
-                    <div style={{ width: '100%', height: '6px', background: '#E2E8F0', borderRadius: '3px', overflow: 'hidden', marginBottom: '10px' }}>
-                      <div style={{ width: '100%', height: '100%', background: '#059669' }} />
-                    </div>
-                    <div style={{ fontSize: '11px', color: '#64748B' }}>
-                      ₹1,42,800 Settled &bull; Zero Discrepancy
-                    </div>
-                  </div>
-
-                  {/* Pillar 4: Rider Satisfaction */}
-                  <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>Rider Satisfaction</span>
-                      <span style={{ fontSize: '13px', fontWeight: 800, color: '#D97706' }}>4.9 ★</span>
-                    </div>
-                    <div style={{ width: '100%', height: '6px', background: '#E2E8F0', borderRadius: '3px', overflow: 'hidden', marginBottom: '10px' }}>
-                      <div style={{ width: '98%', height: '100%', background: '#F59E0B' }} />
-                    </div>
-                    <div style={{ fontSize: '11px', color: '#64748B' }}>
-                      96 Positive Reviews &bull; Zero Grievances
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: MONTHLY LOG & STATEMENT */}
-          {activeTab === 'calendar' && (
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '20px', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
-                <div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#1E1548', margin: '0 0 4px 0' }}>
-                    Biometric &amp; Geofence Attendance Log
-                  </h3>
-                  <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>
-                    Daily timestamps verified via GPS geofence and hub operations check-in.
-                  </p>
-                </div>
-
+            {/* Tabs & Back Link */}
+            <div className="att-tabs-bar">
+              <div className="att-seg">
                 <button
                   type="button"
-                  onClick={() => alert("Downloading Monthly Attendance & Evaluation Statement (PDF)...")}
-                  style={{
-                    padding: '9px 18px',
-                    borderRadius: '10px',
-                    background: '#1E1548',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    fontSize: '12.5px',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px'
-                  }}
+                  className={`att-seg-btn ${activeTab === 'attendance' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('attendance')}
                 >
-                  <span>📥 Download Statement (PDF)</span>
+                  Clock-In Interval
+                </button>
+                <button
+                  type="button"
+                  className={`att-seg-btn ${activeTab === 'evaluation' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('evaluation')}
+                >
+                  Evaluation Dashboard
+                </button>
+                <button
+                  type="button"
+                  className={`att-seg-btn ${activeTab === 'calendar' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('calendar')}
+                >
+                  Monthly Log &amp; Statement
                 </button>
               </div>
 
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
-                  <thead>
-                    <tr style={{ background: '#F8FAFC', borderBottom: '1.5px solid #E2E8F0', color: '#64748B', fontSize: '11.5px', fontWeight: 700, textTransform: 'uppercase' }}>
-                      <th style={{ padding: '12px 16px' }}>Date</th>
-                      <th style={{ padding: '12px 16px' }}>Shift Details</th>
-                      <th style={{ padding: '12px 16px' }}>Clock In</th>
-                      <th style={{ padding: '12px 16px' }}>Clock Out</th>
-                      <th style={{ padding: '12px 16px' }}>Hours</th>
-                      <th style={{ padding: '12px 16px' }}>Geofence Location</th>
-                      <th style={{ padding: '12px 16px' }}>Status</th>
-                      <th style={{ padding: '12px 16px', textAlign: 'right' }}>Score</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {attendanceRecords.map((rec, i) => (
-                      <tr key={i} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                        <td style={{ padding: '12px 16px', fontWeight: 700, color: '#1E1548' }}>{rec.date}</td>
-                        <td style={{ padding: '12px 16px', color: '#475569' }}>{rec.shift}</td>
-                        <td style={{ padding: '12px 16px', color: '#16A34A', fontWeight: 700 }}>{rec.in}</td>
-                        <td style={{ padding: '12px 16px', color: '#64748B' }}>{rec.out}</td>
-                        <td style={{ padding: '12px 16px', fontWeight: 700, color: '#0F172A' }}>{rec.hours}</td>
-                        <td style={{ padding: '12px 16px', color: '#64748B' }}>{rec.geofence}</td>
-                        <td style={{ padding: '12px 16px' }}>
-                          <span
-                            style={{
-                              fontSize: '11px',
-                              fontWeight: 700,
-                              padding: '3px 8px',
-                              borderRadius: '12px',
-                              background: rec.status === 'Present' ? '#DCFCE7' : rec.status === 'Weekly Off' ? '#F1F5F9' : '#FEF3C7',
-                              color: rec.status === 'Present' ? '#16A34A' : rec.status === 'Weekly Off' ? '#64748B' : '#D97706'
-                            }}
-                          >
-                            {rec.status}
-                          </span>
-                        </td>
-                        <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 800, color: '#1E1548' }}>
-                          {rec.score}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <Link href="/employee-dashboard" className="att-btn-secondary">
+                ← Back to Employee Dashboard
+              </Link>
             </div>
-          )}
-        </main>
+
+            {apiError && (
+              <div style={{ padding: '12px 16px', borderRadius: '10px', background: '#FEF2F2', border: '1.5px solid #FECACA', color: '#DC2626', fontSize: '13px', fontWeight: 600 }}>
+                {apiError}
+              </div>
+            )}
+            {apiSuccess && (
+              <div style={{ padding: '12px 16px', borderRadius: '10px', background: '#ECFDF5', border: '1.5px solid #A7F3D0', color: '#059669', fontSize: '13px', fontWeight: 600 }}>
+                {apiSuccess}
+              </div>
+            )}
+
+            {/* TAB 1: CLOCK-IN INTERVAL */}
+            {activeTab === 'attendance' && (
+              <div className="att-grid-2">
+                <div className="sa-card">
+                  <div className="sa-card-hdr">
+                    <span className="sa-card-title">Clock-In Interval Terminal</span>
+                    <span className="emp-badge" style={{ background: clockStatus === 'clocked_in' ? '#ECFDF5' : '#F1F5F9', color: clockStatus === 'clocked_in' ? '#059669' : '#64748B' }}>
+                      {clockStatus === 'clocked_in' ? '● Active Session' : clockStatus === 'on_break' ? '⏸ On Break' : '○ Not Clocked In'}
+                    </span>
+                  </div>
+                  <div className="sa-card-body">
+                    <div className="att-clock-face">
+                      <div>
+                        <div className="att-time-big">{currentTime || '--:--:--'}</div>
+                        <div style={{ fontSize: '12.5px', color: '#64748B', fontWeight: 600, marginTop: '4px' }}>
+                          {currentDate} • {employeeZone}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        {clockStatus === 'clocked_out' ? (
+                          <button type="button" className="att-btn-primary" disabled={loadingAction} onClick={handleClockIn}>
+                            {loadingAction ? 'Clocking In...' : 'Clock In Now'}
+                          </button>
+                        ) : (
+                          <>
+                            <button type="button" className="att-btn-secondary" onClick={handleToggleBreak}>
+                              {clockStatus === 'on_break' ? 'Resume Shift' : 'Take Break'}
+                            </button>
+                            <button type="button" className="att-btn-danger" disabled={loadingAction} onClick={handleClockOut}>
+                              {loadingAction ? 'Clocking Out...' : 'Clock Out'}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '14px' }}>
+                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', marginBottom: '6px' }}>
+                        Assigned Shift
+                      </label>
+                      <select
+                        value={selectedShift}
+                        onChange={(e) => setSelectedShift(e.target.value)}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1.5px solid #CBD5E1', fontSize: '13px', fontWeight: 600 }}
+                      >
+                        <option>Morning Shift (08:00 AM – 04:00 PM)</option>
+                        <option>Afternoon Shift (01:00 PM – 09:00 PM)</option>
+                        <option>Full Day Hub Shift (09:00 AM – 06:00 PM)</option>
+                      </select>
+                    </div>
+
+                    <div className="att-interval-grid">
+                      <div className="att-interval-box">
+                        <div className="att-interval-lbl">Clock In</div>
+                        <div className="att-interval-val">{clockInTime}</div>
+                      </div>
+                      <div className="att-interval-box">
+                        <div className="att-interval-lbl">Clock Out</div>
+                        <div className="att-interval-val">{clockOutTime}</div>
+                      </div>
+                      <div className="att-interval-box">
+                        <div className="att-interval-lbl">Elapsed Interval</div>
+                        <div className="att-interval-val" style={{ color: '#2A195C' }}>{elapsedHours}</div>
+                      </div>
+                      <div className="att-interval-box">
+                        <div className="att-interval-lbl">Break Time</div>
+                        <div className="att-interval-val">{breakTime}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="sa-card">
+                  <div className="sa-card-hdr">
+                    <span className="sa-card-title">Operator Profile &amp; Shift Summary</span>
+                  </div>
+                  <div className="sa-card-body">
+                    <div className="att-summary-row">
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>Employee Name</span>
+                      <strong>{employeeName || '—'}</strong>
+                    </div>
+                    <div className="att-summary-row">
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>Role</span>
+                      <strong>{employeeRole}</strong>
+                    </div>
+                    <div className="att-summary-row">
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>Assigned Zone</span>
+                      <strong>{employeeZone}</strong>
+                    </div>
+                    <div className="att-summary-row">
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>Total Shifts Logged</span>
+                      <strong>{attendanceRecords.length}</strong>
+                    </div>
+                    <div className="att-summary-row">
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>Total Hours Worked</span>
+                      <strong style={{ color: '#2A195C' }}>{totalHoursLogged} hrs</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: EVALUATION DASHBOARD */}
+            {activeTab === 'evaluation' && (
+              <div className="att-grid-2">
+                <div className="sa-card">
+                  <div className="sa-card-hdr">
+                    <span className="sa-card-title">Logged Shift Hours Trend</span>
+                    <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>
+                      Recent {Math.min(10, attendanceRecords.length)} shifts
+                    </span>
+                  </div>
+                  <div className="sa-card-body">
+                    {attendanceRecords.length === 0 ? (
+                      <div style={{ height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748B', fontSize: '13px', fontWeight: 600 }}>
+                        No shift logs available to chart yet.
+                      </div>
+                    ) : (
+                      <div style={{ height: '220px', position: 'relative' }}>
+                        <Line
+                          data={{
+                            labels: attendanceRecords.slice(0, 10).reverse().map((r) => r.date),
+                            datasets: [
+                              {
+                                label: 'Hours Worked',
+                                data: attendanceRecords.slice(0, 10).reverse().map((r) => Number(((r.minutes || 0) / 60).toFixed(2))),
+                                borderColor: '#2A195C',
+                                backgroundColor: 'rgba(42, 25, 92, 0.1)',
+                                fill: true,
+                                tension: 0.35,
+                              },
+                            ],
+                          }}
+                          options={{
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: true, position: 'top' } },
+                            scales: { y: { beginAtZero: true } },
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="sa-card">
+                  <div className="sa-card-hdr">
+                    <span className="sa-card-title">Operational Evaluation Metrics</span>
+                  </div>
+                  <div className="sa-card-body">
+                    <div className="att-summary-row">
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>Shifts Completed</span>
+                      <strong>{attendanceRecords.filter((r) => r.status === 'Completed').length}</strong>
+                    </div>
+                    <div className="att-summary-row">
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>Total Hours Worked</span>
+                      <strong>{totalHoursLogged} hrs</strong>
+                    </div>
+                    <div className="att-summary-row">
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>Rides Dispatched ({employeeZone})</span>
+                      <strong>{rentalsList.length}</strong>
+                    </div>
+                    <div className="att-summary-row">
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>Returns Processed</span>
+                      <strong>{returnsCount}</strong>
+                    </div>
+                    <div className="att-summary-row">
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>Battery Swaps</span>
+                      <strong>{swapCount}</strong>
+                    </div>
+                    <div className="att-summary-row">
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>Return Completion Rate</span>
+                      <strong style={{ color: '#059669' }}>{completionRate}%</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: MONTHLY LOG & STATEMENT */}
+            {activeTab === 'calendar' && (
+              <div className="sa-card">
+                <div className="sa-card-hdr">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span className="sa-card-title">Monthly Attendance Log &amp; Statement</span>
+                    <span style={{ background: '#F1F5F9', color: '#334155', padding: '3px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 700 }}>
+                      {filteredLogs.length} Records
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <input
+                      type="text"
+                      value={logSearch}
+                      onChange={(e) => setLogSearch(e.target.value)}
+                      placeholder="Filter by date, shift, zone..."
+                      style={{ padding: '7px 11px', borderRadius: '8px', border: '1.5px solid #CBD5E1', fontSize: '12px', outline: 'none' }}
+                    />
+                    <button type="button" className="att-btn-secondary" onClick={handleExportStatement} disabled={!filteredLogs.length}>
+                      Export CSV Statement
+                    </button>
+                  </div>
+                </div>
+                <div style={{ overflowX: 'auto' }}>
+                  <table className="emp-tbl">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Shift</th>
+                        <th>Clock In</th>
+                        <th>Clock Out</th>
+                        <th>Duration</th>
+                        <th>Zone</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredLogs.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} style={{ textAlign: 'center', padding: '28px', color: '#64748B' }}>
+                            No attendance records found for {employeeName || 'this employee'}.
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredLogs.map((r, idx) => (
+                          <tr key={r.id || idx}>
+                            <td style={{ fontWeight: 700, color: '#0F172A' }}>{r.date}</td>
+                            <td>{r.shift}</td>
+                            <td style={{ fontWeight: 700, color: '#059669' }}>{r.in}</td>
+                            <td style={{ fontWeight: 700, color: '#2A195C' }}>{r.out}</td>
+                            <td style={{ fontWeight: 700 }}>{r.hours}</td>
+                            <td>{r.zone}</td>
+                            <td>
+                              <span
+                                className="emp-badge"
+                                style={{
+                                  background: r.status === 'On Duty' ? '#EFF6FF' : '#ECFDF5',
+                                  color: r.status === 'On Duty' ? '#2563EB' : '#059669',
+                                }}
+                              >
+                                {r.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
-    </div>
     </>
   );
 }

@@ -234,8 +234,8 @@ const IWhatsApp = () => (
 const STEPS = [
   { n: 1, label: 'KYC Verification', stat: 'Completed', state: 'done' },
   { n: 2, label: 'Rental Details', stat: 'Completed', state: 'done' },
-  { n: 3, label: 'Payment & Charges', stat: 'Completed', state: 'done' },
-  { n: 4, label: 'Documents', stat: 'Completed', state: 'done' },
+  { n: 3, label: 'Documents', stat: 'Completed', state: 'done' },
+  { n: 4, label: 'Payment & Charges', stat: 'Completed', state: 'done' },
   { n: 5, label: 'Review & Confirm', stat: 'In Progress', state: 'active' },
 ];
 
@@ -298,7 +298,7 @@ function RightPanel({ rentalData, paymentData }: { rentalData: any; paymentData?
           ))}
           <div className="nr-sum-divider" />
           <div className="nr-sum-total">
-            <span className="nr-sum-total-l">Total Payable (Zero GST)</span>
+            <span className="nr-sum-total-l">Total Payable (Inclusive of GST)</span>
             <span className="nr-sum-total-r">₹{Number(total).toFixed(2)}</span>
           </div>
         </div>
@@ -357,6 +357,8 @@ export default function ReviewPage() {
   const [vehRight, setVehRight] = useState('/City-4.png');
   const [docSignature, setDocSignature] = useState<string | null>(null);
   const [docComments, setDocComments] = useState<string>('');
+  const [sendingWhatsApp, setSendingWhatsApp] = useState(false);
+  const [whatsappSent, setWhatsappSent] = useState(false);
 
   // Modals & confirmation
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -436,11 +438,21 @@ export default function ReviewPage() {
         .join(', ');
 
       const docIdentity = typeof window !== 'undefined' ? localStorage.getItem('evegah_doc_identity') : null;
+      const docAddress = typeof window !== 'undefined' ? localStorage.getItem('evegah_doc_address') : null;
       const docProfile = typeof window !== 'undefined' ? localStorage.getItem('evegah_doc_profile') : null;
       const vehFront = typeof window !== 'undefined' ? localStorage.getItem('evegah_veh_front') : null;
       const vehRear = typeof window !== 'undefined' ? localStorage.getItem('evegah_veh_rear') : null;
       const vehLeft = typeof window !== 'undefined' ? localStorage.getItem('evegah_veh_left') : null;
       const vehRight = typeof window !== 'undefined' ? localStorage.getItem('evegah_veh_right') : null;
+
+      const combinedNotes = [paymentData?.additional_remark, docComments].filter(Boolean).join(' | ') || null;
+      const resolvedPayMode = paymentData.pay_method === 'cash'
+        ? 'Cash'
+        : paymentData.pay_method === 'company_qr'
+        ? 'Online Company QR'
+        : paymentData.pay_method === 'split'
+        ? 'Split (Cash + PayU)'
+        : 'PayU';
 
       const payload = {
         rider_name: riderName,
@@ -455,22 +467,31 @@ export default function ReviewPage() {
         emergency_contact_name: kycData.refName || kycData.fatherName || null,
         emergency_contact_phone: kycData.altMobile || kycData.refNumber || null,
         vehicle_id: rentalData.vehicle_code || rentalData.vehicle_name || 'Evegah City',
+        vehicle_model: rentalData.vehicle_model || '',
         battery_id: rentalData.battery_id || 'BAT-MNZ-001',
+        package_id: rentalData.package_id || '',
         package_name: rentalData.plan_type || 'Daily Plan',
+        rate_type: rentalData.rate_type || '',
+        duration_hours: rentalData.duration_hours || 1,
+        discount: discountNum,
         rental_start_date: rentalData.start_date ? (rentalData.start_time ? `${rentalData.start_date} ${rentalData.start_time}` : rentalData.start_date) : new Date().toISOString().split('T')[0],
-        return_date: rentalData.return_date ? (rentalData.return_time ? `${rentalData.return_date} ${rentalData.return_time}` : `${rentalData.return_date} 08:00 PM`) : null,
+        return_date: rentalData.return_date ? (rentalData.return_time ? `${rentalData.return_date} ${rentalData.return_time}` : rentalData.return_date) : null,
         rent: planRate,
         deposit: depositAmt,
         total: totalAmount,
         zone_name: rentalData.zone_name || 'Assigned Zone',
         pay_method: paymentData.pay_method || 'payu',
-        payment_mode: paymentData.pay_method === 'cash' ? 'Cash' : 'PayU',
+        payment_mode: resolvedPayMode,
         payu_tx_id: paymentData.payu_tx_id || null,
         cash_receipt: paymentData.cash_receipt || null,
+        additional_notes: combinedNotes,
+        send_whatsapp: false,
         avatar_url: docProfile || null,
         documents: {
           identity: docIdentity,
+          address_proof: docAddress,
           profile: docProfile,
+          signature: docSignature,
           veh_front: vehFront,
           veh_rear: vehRear,
           veh_left: vehLeft,
@@ -490,9 +511,11 @@ export default function ReviewPage() {
       }
 
       const bookingId = resJson?.data?.id || resJson?.id || `RIDE-${Date.now().toString().slice(-6)}`;
+      const riderUniqueId = resJson?.data?.rider_id || null;
 
       setSuccessBooking({
         id: bookingId,
+        rider_id: riderUniqueId,
         name: riderName,
         mobile: mobileNumber,
         vehicle: payload.vehicle_id,
@@ -507,7 +530,9 @@ export default function ReviewPage() {
         localStorage.removeItem('evegah_new_ride_rental');
         localStorage.removeItem('evegah_new_ride_payment');
         localStorage.removeItem('evegah_doc_identity');
+        localStorage.removeItem('evegah_doc_address');
         localStorage.removeItem('evegah_doc_profile');
+        localStorage.removeItem('evegah_doc_comments');
         localStorage.removeItem('evegah_veh_front');
         localStorage.removeItem('evegah_veh_rear');
         localStorage.removeItem('evegah_veh_left');
@@ -727,7 +752,7 @@ export default function ReviewPage() {
                         </div>
                       ))}
                       <div className="rv-total-row">
-                        <span className="rv-total-l">Total Payable (Zero GST)</span>
+                        <span className="rv-total-l">Total Payable (Inclusive of GST)</span>
                         <span className="rv-total-v">₹{totalAmount.toFixed(2)}</span>
                       </div>
                     </div>
@@ -886,7 +911,7 @@ export default function ReviewPage() {
                 {/* Footer */}
                 <div className="nr-footer-actions">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Link href="/new-rider/documents" className="nr-prev-btn"><ILeft /> Previous</Link>
+                    <Link href="/new-rider/payment" className="nr-prev-btn"><ILeft /> Previous</Link>
                     <button
                       type="button"
                       onClick={handleSaveDraft}
@@ -1019,7 +1044,7 @@ export default function ReviewPage() {
                   <div className="preview-field" style={{ gridColumn: 'span 2' }}>
                     <div className="preview-label">Total Amount Payable</div>
                     <div className="preview-val" style={{ fontSize: 16, color: '#2A195C', fontWeight: 800 }}>
-                      ₹{totalAmount.toFixed(2)} (Zero GST)
+                      ₹{totalAmount.toFixed(2)} (Inclusive of GST)
                     </div>
                   </div>
                 </div>
@@ -1109,7 +1134,7 @@ export default function ReviewPage() {
                 Booking Registered Successfully!
               </h2>
               <p style={{ fontSize: 13.5, color: '#6B7280', margin: '0 0 20px', lineHeight: 1.5 }}>
-                Ride <strong>{successBooking.id}</strong> has been created. A digital booking receipt has been dispatched to rider on WhatsApp.
+                Ride <strong>{successBooking.id}</strong>{successBooking.rider_id ? <> (Rider ID: <strong>{successBooking.rider_id}</strong>)</> : null} has been created. Choose an option below to download or send the receipt.
               </p>
 
               <div style={{
@@ -1130,23 +1155,53 @@ export default function ReviewPage() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: '#64748B' }}>Total Amount Paid:</span>
-                  <span style={{ fontWeight: 800, color: '#16A34A' }}>₹{Number(successBooking.amount).toFixed(2)} (Zero GST)</span>
+                  <span style={{ fontWeight: 800, color: '#16A34A' }}>₹{Number(successBooking.amount).toFixed(2)} (Inclusive of GST)</span>
                 </div>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <a
-                  href={`https://wa.me/91${cleanMobile}?text=${whatsappReceiptText}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                    padding: '12px', background: '#25D366', color: '#FFF', borderRadius: 10,
-                    fontSize: 14, fontWeight: 700, textDecoration: 'none'
-                  }}
-                >
-                  <IWhatsApp /> Open Booking Receipt in WhatsApp Web
-                </a>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <a
+                    href={`${(process.env.NEXT_PUBLIC_API_URL || 'https://api.evegah.cloud/api').replace(/\/$/, '')}/receipts/${encodeURIComponent(successBooking.id)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                      padding: '12px', background: '#F1F5F9', color: '#0F172A', borderRadius: 10,
+                      border: '1px solid #CBD5E1', fontSize: 13.5, fontWeight: 700, textDecoration: 'none'
+                    }}
+                  >
+                    📄 Download Receipt
+                  </a>
+                  <button
+                    type="button"
+                    disabled={sendingWhatsApp || whatsappSent}
+                    onClick={async () => {
+                      setSendingWhatsApp(true);
+                      try {
+                        await api.post(`/rides/${encodeURIComponent(successBooking.id)}/send-whatsapp`, {
+                          mobile: successBooking.mobile,
+                          name: successBooking.name,
+                          plan: successBooking.plan,
+                          amount: successBooking.amount,
+                          invoice_no: successBooking.rider_id || successBooking.id
+                        });
+                        setWhatsappSent(true);
+                      } catch (err: any) {
+                        alert(err?.message || 'Failed to send WhatsApp receipt.');
+                      } finally {
+                        setSendingWhatsApp(false);
+                      }
+                    }}
+                    style={{
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                      padding: '12px', background: whatsappSent ? '#16A34A' : '#25D366', color: '#FFF', borderRadius: 10,
+                      border: 'none', fontSize: 13.5, fontWeight: 700, cursor: sendingWhatsApp ? 'wait' : 'pointer'
+                    }}
+                  >
+                    <IWhatsApp /> {sendingWhatsApp ? 'Sending...' : whatsappSent ? 'Sent on WhatsApp ✓' : 'Send WhatsApp'}
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => router.push('/renters')}

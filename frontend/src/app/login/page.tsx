@@ -1034,7 +1034,7 @@ export default function LoginPage() {
                 <div className="help-right">
                   <div>
                     <div className="help-email">support@evegah.com</div>
-                    <div className="help-phone">+91 98765 43210</div>
+                    <div className="help-phone">8980966376 / 18008898791</div>
                   </div>
                   <svg className="help-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <polyline points="9 18 15 12 9 6" />

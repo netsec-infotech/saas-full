@@ -25,6 +25,7 @@ const db = require('../db');
     await db.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS mobile VARCHAR(50)");
     await db.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT DEFAULT ''");
     await db.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login TIMESTAMP DEFAULT CURRENT_TIMESTAMP");
+    await db.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_dashboard VARCHAR(150) DEFAULT 'Auto-Detect from Role'");
   } catch (e) {
     console.error('Users DB initialization warning:', e.message);
   }
@@ -55,7 +56,7 @@ router.post('/login', async (req, res) => {
 
     // Query user by email OR mobile from PostgreSQL
     const userResult = await db.query(
-      `SELECT id, name, email, role, zone, status, password, mobile, avatar_url 
+      `SELECT id, name, email, role, zone, status, password, mobile, avatar_url, assigned_dashboard 
        FROM users 
        WHERE LOWER(email) = $1 OR mobile = $1 OR ($2 != '' AND RIGHT(REPLACE(REPLACE(mobile, ' ', ''), '+91', ''), 10) = $2)`,
       [cleanId, digitsOnly.length >= 10 ? digitsOnly.slice(-10) : '']
@@ -154,6 +155,10 @@ router.post('/login', async (req, res) => {
       defaultDashboard = 'Finance & Accounts';
     }
 
+    if (user.assigned_dashboard && user.assigned_dashboard !== 'Auto-Detect from Role') {
+      defaultDashboard = user.assigned_dashboard;
+    }
+
     const userPayload = {
       id: user.id,
       name: user.name,
@@ -161,6 +166,7 @@ router.post('/login', async (req, res) => {
       role: user.role,
       evegahRole,
       defaultDashboard,
+      assigned_dashboard: user.assigned_dashboard || 'Auto-Detect from Role',
       franchise_id: user.franchise_id || null,
       zone: user.zone || 'Multiple Zones',
       mobile: user.mobile || '',
@@ -268,13 +274,10 @@ router.get('/', optionalAuthenticate, async (req, res) => {
     query += ' ORDER BY created_at DESC';
 
     const result = await db.query(query, params);
-    if (result.rows.length === 0) {
-      return res.json({ status: 'success', data: MOCK_USERS });
-    }
     res.json({ status: 'success', data: result.rows });
   } catch (err) {
-    console.error('Error fetching users, returning seed users:', err.message);
-    res.json({ status: 'success', data: MOCK_USERS });
+    console.error('Error fetching users:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch users' });
   }
 });
 
@@ -283,7 +286,7 @@ router.get('/:id', optionalAuthenticate, async (req, res) => {
   try {
     const { id } = req.params;
     const result = await db.query(
-      'SELECT id, name, email, role, mobile, zone, status, last_login, avatar_url, created_at FROM users WHERE id = $1',
+      'SELECT id, name, email, role, mobile, zone, status, assigned_dashboard, last_login, avatar_url, created_at FROM users WHERE id = $1',
       [id]
     );
 
@@ -301,7 +304,7 @@ router.get('/:id', optionalAuthenticate, async (req, res) => {
 // POST /api/users - Create a new user (Admin/SuperAdmin only)
 router.post('/', adminAuth, async (req, res) => {
   try {
-    const { name, email, role, mobile, zone, status, password, avatar_url } = req.body;
+    const { name, email, role, mobile, zone, status, password, avatar_url, assigned_dashboard } = req.body;
 
     if (!name || !email) {
       return res.status(400).json({ status: 'error', message: 'Name and email are required fields' });
@@ -312,13 +315,16 @@ router.post('/', adminAuth, async (req, res) => {
       return res.status(400).json({ status: 'error', message: 'Email already registered' });
     }
 
+    if (!password || String(password).trim().length < 6) {
+      return res.status(400).json({ status: 'error', message: 'Password (minimum 6 characters) is required when creating a user' });
+    }
     const { hashPassword } = require('../utils/passwords');
-    const hashedPassword = await hashPassword(password || 'temp123');
+    const hashedPassword = await hashPassword(String(password).trim());
 
     const result = await db.query(`
-      INSERT INTO users (name, email, role, mobile, zone, status, password, avatar_url)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-      RETURNING id, name, email, role, mobile, zone, status, avatar_url, created_at
+      INSERT INTO users (name, email, role, mobile, zone, status, password, avatar_url, assigned_dashboard)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      RETURNING id, name, email, role, mobile, zone, status, assigned_dashboard, avatar_url, created_at
     `, [
       name,
       email,
@@ -327,7 +333,8 @@ router.post('/', adminAuth, async (req, res) => {
       zone || '',
       status || 'Active',
       hashedPassword,
-      avatar_url || null
+      avatar_url || null,
+      assigned_dashboard || 'Auto-Detect from Role'
     ]);
 
     // increment users_count in roles table for this role
@@ -349,7 +356,7 @@ router.post('/', adminAuth, async (req, res) => {
 router.put('/:id', adminAuth, async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, email, role, mobile, zone, status, password, avatar_url } = req.body;
+    const { name, email, role, mobile, zone, status, password, avatar_url, assigned_dashboard } = req.body;
 
     // Check if user exists
     const userCheck = await db.query('SELECT role FROM users WHERE id = $1', [id]);
@@ -361,20 +368,21 @@ router.put('/:id', adminAuth, async (req, res) => {
 
     let updateQuery = `
       UPDATE users 
-      SET name = $1, email = $2, role = $3, mobile = $4, zone = $5, status = $6, avatar_url = $7
+      SET name = $1, email = $2, role = $3, mobile = $4, zone = $5, status = $6, avatar_url = $7,
+          assigned_dashboard = COALESCE($8, assigned_dashboard)
     `;
-    const params = [name, email, role, mobile, zone, status, avatar_url];
-    let pIdx = 8;
+    const params = [name, email, role, mobile, zone, status, avatar_url, assigned_dashboard !== undefined ? assigned_dashboard : null];
+    let pIdx = 9;
 
-    if (password) {
+    if (password && String(password).trim().length > 0) {
       const { hashPassword } = require('../utils/passwords');
-      const hashedPassword = await hashPassword(password);
+      const hashedPassword = await hashPassword(String(password).trim());
       updateQuery += `, password = $${pIdx}`;
       params.push(hashedPassword);
       pIdx++;
     }
 
-    updateQuery += ` WHERE id = $${pIdx} RETURNING id, name, email, role, mobile, zone, status, avatar_url, created_at`;
+    updateQuery += ` WHERE id = $${pIdx} RETURNING id, name, email, role, mobile, zone, status, assigned_dashboard, avatar_url, created_at`;
     params.push(id);
 
     const result = await db.query(updateQuery, params);

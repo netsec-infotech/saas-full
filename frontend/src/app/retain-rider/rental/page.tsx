@@ -596,7 +596,7 @@ export default function RetainRiderRentalPage() {
   useEffect(() => {
     if (!activeZoneName) return;
     const apiUrl = getBaseUrl();
-    fetch(`${apiUrl}/zones/pricing?zone=${encodeURIComponent(activeZoneName)}`)
+    fetch(`${apiUrl}/zones/pricing?zone=${encodeURIComponent(activeZoneName)}&channel=registration`)
       .then(r => r.json())
       .then(res => {
         let pkgs = [];
@@ -1038,15 +1038,31 @@ export default function RetainRiderRentalPage() {
                       </div>
 
                       {/* Drop */}
+                      {(() => {
+                        const isPkgLocked =
+                          selectedPackage?.rate_type !== 'hourly' &&
+                          selectedPackage?.rate_type !== 'minute' &&
+                          !selectedPackage?.is_hourly &&
+                          !selectedPackage?.is_minute;
+                        return (
                       <div className="rd-fld">
-                        <label>Planned Drop Date &amp; Time <span className="req">*</span></label>
+                        <label>
+                          Planned Drop Date &amp; Time <span className="req">*</span>
+                          {isPkgLocked && (
+                            <span style={{ marginLeft: 8, fontSize: 10.5, fontWeight: 700, color: '#4F46E5', background: '#EEF2FF', padding: '2px 7px', borderRadius: 4 }}>
+                              Locked to Package
+                            </span>
+                          )}
+                        </label>
                         <div className="rd-dt-row">
                           <div className="nr-inp-wrap">
                             <input
                               type="date"
                               className="nr-inp"
+                              disabled={isPkgLocked}
+                              style={isPkgLocked ? { background: '#F1F5F9', color: '#475569', cursor: 'not-allowed' } : undefined}
                               value={returnDate}
-                              onChange={e => setReturnDate(e.target.value)}
+                              onChange={e => { if (!isPkgLocked) setReturnDate(e.target.value); }}
                             />
                             <span className="nr-inp-wrap-ic"><ICal s={14} /></span>
                           </div>
@@ -1054,13 +1070,17 @@ export default function RetainRiderRentalPage() {
                             <input
                               type="text"
                               className="nr-inp"
+                              disabled={isPkgLocked}
+                              style={isPkgLocked ? { background: '#F1F5F9', color: '#475569', cursor: 'not-allowed' } : undefined}
                               value={returnTime}
-                              onChange={e => setReturnTime(e.target.value)}
+                              onChange={e => { if (!isPkgLocked) setReturnTime(e.target.value); }}
                             />
                             <span className="nr-inp-wrap-ic"><IClock s={13} /></span>
                           </div>
                         </div>
                       </div>
+                        );
+                      })()}
 
                       {/* Duration */}
                       <div className="rd-dur-box">

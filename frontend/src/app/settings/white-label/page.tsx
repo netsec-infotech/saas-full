@@ -270,7 +270,7 @@ export default function WhiteLabelManagement() {
   const [platformName, setPlatformName] = useState('Evegah');
   const [tagline, setTagline] = useState('Smart. Green. Reliable.');
   const [supportEmail, setSupportEmail] = useState('support@evegah.com');
-  const [supportPhone, setSupportPhone] = useState('+91 98765 43210');
+  const [supportPhone, setSupportPhone] = useState('8980966376 / 18008898791');
   
   const [primaryColor, setPrimaryColor] = useState('#6C38FF');
   const [secondaryColor, setSecondaryColor] = useState('#00B67A');

@@ -272,7 +272,7 @@ export default function RetainRiderReviewPage() {
         deposit: deposit,
         total: totalPayable,
         zone_name: rental?.pickup_zone || 'Gotri Zone',
-        return_date: rental?.return_date ? (rental.return_time ? `${rental.return_date} ${rental.return_time}` : `${rental.return_date} 08:00 PM`) : null,
+        return_date: rental?.return_date ? (rental.return_time ? `${rental.return_date} ${rental.return_time}` : rental.return_date) : null,
         payment_method: payMethod === 'cash' ? 'Cash' : 'PayU',
         cash_voucher_number: voucherToUse,
         payu_tx_id: payment?.payu_tx_id || null,

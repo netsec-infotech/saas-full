@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   async rewrites() {
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+    const rawApiUrl = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || '';
+    const backendUrl = rawApiUrl.startsWith('http') ? rawApiUrl : 'http://localhost:5000/api';
     const backendBase = backendUrl.replace(/\/api\/?$/, '');
     return [
       {

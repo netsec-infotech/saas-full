@@ -1192,15 +1192,7 @@ function formatCleanRiderId(rawId: any, index?: number): string {
   return `EVR-${str.slice(0, 8).toUpperCase()}`;
 }
 
-/* ── Default Extension Packages ── */
-const DEFAULT_EXTENSION_PACKAGES = [
-  { id: 'daily_lite', name: 'Daily Lite', days: 1, fare: 350, badge: 'Popular' },
-  { id: 'daily_commuter', name: 'Daily Commuter', days: 1, fare: 450 },
-  { id: 'weekly_pro', name: 'Weekly Pro', days: 7, fare: 1800, badge: 'Best Value' },
-  { id: 'weekly_std', name: 'Weekly Standard', days: 7, fare: 1600 },
-  { id: 'monthly_pkg', name: 'Monthly Package', days: 30, fare: 5000, badge: 'Save 20%' },
-  { id: 'commercial_pkg', name: 'Commercial Delivery', days: 30, fare: 6500 },
-];
+/* ── Extension packages are loaded strictly from backend zone pricing API ── */
 
 const PHOTO_ANGLES = [
   { id: 'Front', label: 'Front View', hint: 'Headlamp & Fender' },
@@ -1254,8 +1246,8 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
   const [loading, setLoading] = useState(false);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
-  // Dynamic Zone Pricing & Packages
-  const [packagesList, setPackagesList] = useState(DEFAULT_EXTENSION_PACKAGES);
+  // Dynamic Zone Pricing & Packages (loaded strictly from backend)
+  const [packagesList, setPackagesList] = useState<any[]>([]);
 
   // Return Inspection States
   const [inspectionPhotos, setInspectionPhotos] = useState<Record<string, string>>({});
@@ -1392,7 +1384,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
 
   // Extend Ride States
   const [extendMode, setExtendMode] = useState<'package' | 'hourly'>('package');
-  const [selectedPackage, setSelectedPackage] = useState(DEFAULT_EXTENSION_PACKAGES[0]);
+  const [selectedPackage, setSelectedPackage] = useState<any>(null);
   const [extendHours, setExtendHours] = useState(2);
   const [extendDays, setExtendDays] = useState(1);
   const [extendPayMethod, setExtendPayMethod] = useState<'payu' | 'upi' | 'cash' | 'split'>('payu');
@@ -1442,16 +1434,44 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
 
   const [zoneRates, setZoneRates] = useState<{ perDayRate: number; perHourRate: number }>({ perDayRate: 350, perHourRate: 45 });
 
-  // Fetch Zone Pricing & Real Packages dynamically from Backend API
-  const fetchZonePricing = async (hubName?: string) => {
+  // Fetch Zone Pricing & Real Packages dynamically from Backend API (filtered to booked model)
+  const fetchZonePricing = async (hubName?: string, bookedModel?: string, vehicleCode?: string) => {
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
       const targetZone = hubName || selectedZone || 'Gotri Zone';
-      const res = await fetch(`${apiUrl}/zones/pricing?zone=${encodeURIComponent(targetZone)}`);
+      let resolvedModel = bookedModel || '';
+
+      if (!resolvedModel && vehicleCode) {
+        try {
+          const vRes = await fetch(`${apiUrl}/vehicles?search=${encodeURIComponent(vehicleCode)}&limit=10`);
+          const vJson = await vRes.json();
+          const vRows = Array.isArray(vJson) ? vJson : (vJson.data || []);
+          const exact = vRows.find((v: any) => String(v.code || v.vehicle_id || '').toLowerCase() === String(vehicleCode).toLowerCase()) || vRows[0];
+          if (exact) resolvedModel = exact.evegah_model_name || exact.vehicle_model || '';
+        } catch (_) {}
+      }
+
+      const normalizeM = (s: string) => String(s || '').toLowerCase().replace(/^evegah\s+/i, '').trim();
+      const targetNorm = normalizeM(resolvedModel);
+
+      const res = await fetch(`${apiUrl}/zones/pricing?zone=${encodeURIComponent(targetZone)}&channel=registration`);
       const json = await res.json();
       const zData = json?.data;
       if (zData && Array.isArray(zData.packages) && zData.packages.length > 0) {
-        const mappedPkgs = zData.packages.map((p: any) => ({
+        let filtered = zData.packages;
+        if (targetNorm) {
+          const modelMatched = zData.packages.filter((p: any) => {
+            const pm = normalizeM(p.model || '');
+            const pn = normalizeM(p.name || '');
+            return (pm && (pm === targetNorm || pm.includes(targetNorm) || targetNorm.includes(pm))) ||
+                   (!pm && pn.includes(targetNorm));
+          });
+          if (modelMatched.length > 0) {
+            filtered = modelMatched;
+          }
+        }
+
+        const mappedPkgs = filtered.map((p: any) => ({
           id: String(p.id || p.name),
           name: p.name || 'Rental Package',
           days: Number(p.duration_days || p.duration) || 1,
@@ -1462,10 +1482,12 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
         setSelectedPackage(mappedPkgs[0]);
 
         if (Array.isArray(zData.hourlyPricing) && zData.hourlyPricing.length > 0) {
-          const firstHourly = zData.hourlyPricing[0];
+          const matchedHourly = targetNorm
+            ? (zData.hourlyPricing.find((h: any) => normalizeM(h.model || '') === targetNorm) || zData.hourlyPricing[0])
+            : zData.hourlyPricing[0];
           setZoneRates({
             perDayRate: mappedPkgs[0]?.fare || 350,
-            perHourRate: Number(firstHourly.basePrice) || 45
+            perHourRate: Number(matchedHourly.basePrice) || 45
           });
         }
         return;
@@ -1485,8 +1507,14 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
         }));
         setPackagesList(mapped);
         setSelectedPackage(mapped[0]);
+      } else {
+        setPackagesList([]);
+        setSelectedPackage(null);
       }
-    } catch (_) {}
+    } catch (_) {
+      setPackagesList([]);
+      setSelectedPackage(null);
+    }
   };
 
   // Fetch active rides directly from backend
@@ -1517,13 +1545,21 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
           seenIds.add(idKey);
           combined.push({
             name: r.customer_name || 'Rider',
-            id: r.reservation_id || `EVR-${String(r.id).slice(0, 6)}`,
+            id: r.rider_id || r.reservation_id || `EVR-${String(r.id).slice(0, 6)}`,
+            ride_id: r.reservation_id || `EVR-${String(r.id).slice(0, 6)}`,
             mobile: r.mobile || '',
             vehicle_id: r.vehicle_number || 'EVM102501',
+            vehicle_model: r.vehicle_model || r.evegah_model_name || 'Evegah EV',
             battery_id: r.battery_id || 'BAT-0098',
             plan: r.package_type || 'Daily Lite',
-            start_date: r.pickup_datetime || r.created_at ? new Date(r.pickup_datetime || r.created_at).toLocaleDateString('en-IN') : 'Today',
+            start_date: r.pickup_datetime || r.created_at ? new Date(r.pickup_datetime || r.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Today',
+            return_date: r.drop_datetime ? new Date(r.drop_datetime).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—',
+            actual_return_date: r.actual_return_datetime ? new Date(r.actual_return_datetime).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : null,
+            rent_amount: Number(r.fare || r.total_amount || 0),
             deposit_amount: (r.deposit !== undefined && r.deposit !== null) ? Number(r.deposit) : 0,
+            total_amount: Number(r.total_payable || (Number(r.fare || 0) + Number(r.deposit || 0))),
+            discount_amount: Number(r.discount || 0),
+            amount_paid: r.payment_status === 'Paid' ? Number(r.total_payable || (Number(r.fare || 0) + Number(r.deposit || 0))) : 0,
             zone: r.drop_zone || r.pickup_zone || 'Gotri Hub',
             avatar: r.avatar_url || r.avatar || r.profile_picture || null,
             raw: r
@@ -1538,13 +1574,21 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
           seenIds.add(cleanMob);
           combined.push({
             name: r.rider_name || 'Rider',
-            id: formatCleanRiderId(r.id, idx),
+            id: r.rider_id || formatCleanRiderId(r.id, idx),
+            ride_id: r.ride_id || r.rider_id || formatCleanRiderId(r.id, idx),
             mobile: r.mobile || '',
             vehicle_id: r.vehicle_id || 'EVM1024001',
+            vehicle_model: r.vehicle_model || r.evegah_model_name || 'Evegah EV',
             battery_id: r.battery_id || 'BAT-0098',
             plan: r.package_name || 'Daily Package',
-            start_date: r.rental_start_date ? new Date(r.rental_start_date).toLocaleDateString('en-IN') : 'Today',
+            start_date: r.rental_start_date ? new Date(r.rental_start_date).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Today',
+            return_date: r.return_date ? new Date(r.return_date).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—',
+            actual_return_date: r.actual_return_date ? new Date(r.actual_return_date).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : null,
+            rent_amount: Number(r.rent || 0),
             deposit_amount: (r.deposit !== undefined && r.deposit !== null) ? Number(r.deposit) : 0,
+            total_amount: Number(r.total || (Number(r.rent || 0) + Number(r.deposit || 0))),
+            discount_amount: Number(r.discount || 0),
+            amount_paid: Number(r.total || (Number(r.rent || 0) + Number(r.deposit || 0))),
             zone: r.zone || 'Gotri Hub',
             avatar: r.avatar_url || r.avatar || r.profile_picture || null,
             raw: r
@@ -1606,8 +1650,9 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
     return (matchesQ && matchesZone) || (q.length > 0 && matchesQ);
   });
 
-  // Calculate return deductions & refund (purely driven by 26-point inspection penalties)
-  const deductions = total26Penalty;
+  // Calculate return deductions & refund (26-point inspection penalties + Pay Later battery swap charges)
+  const pendingSwapDue = Number(selectedRider?.pending_swap_charges || 0);
+  const deductions = total26Penalty + pendingSwapDue;
 
   const currentDeposit = (selectedRider?.deposit_amount !== undefined && selectedRider?.deposit_amount !== null) ? Number(selectedRider.deposit_amount) : Number(selectedRider?.deposit ?? 0);
   const netRefund = Math.max(0, currentDeposit - deductions);
@@ -1622,13 +1667,13 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
     setFinalRemarks('');
   };
 
-  // Calculate extension fare based on live zone pricing
+  // Calculate extension fare based on live zone pricing (no hardcoded fallback)
   const getExtensionFare = () => {
     if (extendMode === 'package') {
-      return selectedPackage?.fare || 350;
+      return Number(selectedPackage?.fare || 0);
     }
-    const dayRate = zoneRates.perDayRate || 350;
-    const hourRate = zoneRates.perHourRate || 45;
+    const dayRate = zoneRates.perDayRate || 0;
+    const hourRate = zoneRates.perHourRate || 0;
     if (extendDays > 0) return extendDays * dayRate + (extendHours > 0 ? extendHours * hourRate : 0);
     return extendHours * hourRate;
   };
@@ -1799,6 +1844,10 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
   };
 
   const handleExtendRide = async () => {
+    if (extendMode === 'package' && !selectedPackage) {
+      alert('No extension package is selected or configured for this vehicle/zone.');
+      return;
+    }
     if ((extendPayMethod === 'payu' || extendPayMethod === 'split') && !payuVerified) {
       alert('Please wait for customer to complete PayU payment.');
       return;
@@ -1809,7 +1858,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
         rider_name: selectedRider?.name,
         mobile: selectedRider?.mobile,
         vehicle_id: selectedRider?.vehicle_id,
-        extension_days: extendMode === 'package' ? selectedPackage.days : extendDays,
+        extension_days: extendMode === 'package' ? (selectedPackage?.days || 1) : extendDays,
         extension_hours: extendMode === 'hourly' ? extendHours : 0,
         additional_fare: extensionFare,
         payment_method: extendPayMethod,
@@ -1828,7 +1877,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
       }
 
       setActionSuccess(
-        `Ride extended successfully by ${extendMode === 'package' ? selectedPackage.name : `${extendDays} Days`}! ${extendPayMethod === 'cash' ? `Cash Voucher ${cashVoucher} issued.` : 'WhatsApp receipt sent.'}`
+        `Ride extended successfully by ${extendMode === 'package' ? (selectedPackage?.name || 'Package') : `${extendDays} Days`}! ${extendPayMethod === 'cash' ? `Cash Voucher ${cashVoucher} issued.` : 'WhatsApp receipt sent.'}`
       );
     } catch {
       setActionSuccess(`Ride extension processed!`);
@@ -1920,7 +1969,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                   onClick={() => {
                     setMainTab('extend');
                     setActionSuccess(null);
-                    if (selectedRider) fetchZonePricing(selectedRider.zone);
+                    if (selectedRider) fetchZonePricing(selectedRider.zone, selectedRider.raw?.vehicle_model || selectedRider.raw?.evegah_model_name, selectedRider.vehicle_id);
                   }}
                 >
                   <IClock /> Extend Ride
@@ -1948,17 +1997,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
               </div>
             </div>
 
-            {/* ── Action Success Alert ── */}
-            {actionSuccess && (
-              <div style={{
-                background: '#F0FDF4', border: '1.5px solid #86EFAC', borderRadius: 12,
-                padding: '13px 18px', marginBottom: 18, display: 'flex', alignItems: 'center', gap: 10,
-                color: '#14532D', fontSize: 13, fontWeight: 700, boxShadow: '0 2px 8px rgba(22, 163, 74, 0.08)'
-              }}>
-                <ICheckCircle />
-                <span>{actionSuccess}</span>
-              </div>
-            )}
+            {/* Confirmation alert is rendered at the bottom of the action section / fixed bottom */}
 
             {/* ── 4-Step Interactive Stepper (Return Flow) ── */}
             {mainTab === 'return' && (
@@ -2110,7 +2149,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                                 if (mainTab === 'return') {
                                   setActiveStep(2);
                                 } else if (mainTab === 'extend') {
-                                  fetchZonePricing(r.zone);
+                                  fetchZonePricing(r.zone, r.raw?.vehicle_model || r.raw?.evegah_model_name, r.vehicle_id);
                                 } else if (mainTab === 'exchange') {
                                   fetchAvailableInventory();
                                 }
@@ -2130,58 +2169,6 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                     ═══════════════════════════════════════════════════════════════ */}
                 {mainTab === 'return' && selectedRider && activeStep > 1 && (
                   <>
-                    {/* Persistent Selected Rider Hero Banner (Steps 2 & 3) */}
-                    {activeStep < 4 && (
-                      <div className="rr-rider-banner">
-                        <div className="rr-banner-avatar">
-                          <img
-                            src={selectedRider.avatar || '/rohit_avatar.png'}
-                            alt={selectedRider.name}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                            onError={(e: any) => { e.currentTarget.style.display = 'none'; }}
-                          />
-                          <span style={{
-                            position: 'absolute', inset: 0, display: 'flex', alignItems: 'center',
-                            justifyContent: 'center', background: '#2A195C', color: '#fff',
-                            fontWeight: 800, fontSize: 18, zIndex: 0
-                          }}>
-                            {selectedRider.name.slice(0, 2).toUpperCase()}
-                          </span>
-                        </div>
-
-                        <div>
-                          <div className="rr-banner-name">
-                            {selectedRider.name}
-                            <span className="rr-kyc-badge"><ICheck s={10} /> KYC Verified</span>
-                          </div>
-                          <div className="rr-banner-meta">
-                            <span className="rr-banner-pill"><IPhone /> {selectedRider.mobile}</span>
-                            <span className="rr-banner-pill">ID: {selectedRider.id}</span>
-                            <span className="rr-banner-pill"><IScooter /> {selectedRider.vehicle_id}</span>
-                            <span className="rr-banner-pill"><IBattery /> {selectedRider.battery_id}</span>
-                          </div>
-                        </div>
-
-                        <div className="rr-banner-stats">
-                          <div className="rr-stat-block">
-                            <div className="rr-stat-num" style={{ color: '#4ADE80' }}>₹{currentDeposit}</div>
-                            <div className="rr-stat-lbl">Security Deposit</div>
-                          </div>
-                          <div className="rr-stat-block">
-                            <div className="rr-stat-num">{selectedRider.plan}</div>
-                            <div className="rr-stat-lbl">Current Plan</div>
-                          </div>
-                          <button
-                            type="button"
-                            className="rr-change-btn"
-                            onClick={() => { setSelectedRider(null); setActiveStep(1); }}
-                          >
-                            Change Rider
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
                     {/* ──────────────────────────────────────────────────────────
                         STEP 2: REDESIGNED VEHICLE INSPECTION CHECKLIST
                        ────────────────────────────────────────────────────────── */}
@@ -2208,337 +2195,227 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
 
                           <div className="nr-card-body">
 
-                            {/* SECTION 1: 6-Angle Visual Evidence */}
+                            {/* SECTION 1: Comprehensive 26-Point Inspection & Penalty Assessment */}
                             <div className="chk-section-hdr">
                               <div className="chk-section-title">
-                                <ICamera /> 1. Check-In Photo Documentation (6 Angles)
-                              </div>
-                              <span className={`chk-step-pill ${capturedPhotosCount === 6 ? 'good' : ''}`}>
-                                {capturedPhotosCount} / 6 Angles Captured
-                              </span>
-                            </div>
-
-                            <div className="ro-photo-grid">
-                              {PHOTO_ANGLES.map((slot) => {
-                                const photoUrl = inspectionPhotos[slot.id];
-                                return (
-                                  <div
-                                    key={slot.id}
-                                    className={`ro-photo-slot ${photoUrl ? 'captured' : 'empty'}`}
-                                    onClick={() => setActiveCameraSlot({ id: slot.id, title: `Vehicle ${slot.label} Photo` })}
-                                  >
-                                    {photoUrl ? (
-                                      <>
-                                        <img
-                                          src={photoUrl}
-                                          alt={slot.label}
-                                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                                        />
-                                        <button
-                                          type="button"
-                                          className="ro-photo-del"
-                                          title="Remove & Retake"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            setInspectionPhotos(prev => {
-                                              const next = { ...prev };
-                                              delete next[slot.id];
-                                              return next;
-                                            });
-                                          }}
-                                        >
-                                          ×
-                                        </button>
-                                        <div style={{
-                                          position: 'absolute', bottom: 0, left: 0, right: 0,
-                                          background: 'rgba(20, 83, 45, 0.88)', color: '#FFFFFF',
-                                          fontSize: 10, fontWeight: 700, textAlign: 'center', padding: '3px 4px'
-                                        }}>
-                                          ✓ {slot.label}
-                                        </div>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <div className="ro-photo-cam-circle">
-                                          <ICamera />
-                                        </div>
-                                        <div className="ro-photo-lbl">{slot.label}</div>
-                                        <div className="ro-photo-sub">{slot.hint}</div>
-                                      </>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-
-                            {/* SECTION 2: Comprehensive 26-Point Inspection & Penalty Assessment */}
-                            <div className="chk-section-hdr" style={{ marginTop: '20px' }}>
-                              <div className="chk-section-title">
-                                📋 2. E-Scooter Vehicle Return Inspection &amp; Penalty Assessment (26-Point Criteria)
+                                📋 E-Scooter Vehicle Return Inspection &amp; Penalty Assessment (26-Point Criteria)
                               </div>
                               <span className="chk-step-pill" style={{ background: total26Penalty > 0 ? '#FEE2E2' : '#DCFCE7', color: total26Penalty > 0 ? '#DC2626' : '#15803D' }}>
                                 Total Assessment Penalty: ₹{total26Penalty.toFixed(2)}
                               </span>
                             </div>
 
-                            {/* On-Demand Item Selector & Penalty Adder */}
-                            <div style={{ background: '#F8FAFC', border: '1.5px solid #CBD5E1', borderRadius: '12px', padding: '16px 18px', marginBottom: '16px' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-                                <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A' }}>
-                                  {draftItemIndex !== null ? '✏️ Edit Inspection Assessment Item' : '➕ Select & Add Inspection Item / Defect Penalty'}
-                                </div>
-                                <div style={{ fontSize: '11px', color: '#64748B' }}>
-                                  Select an item from the 26 criteria, assign penalty &amp; evidence photo, then click <strong>Add Item</strong>.
-                                </div>
-                              </div>
-
-                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px', marginBottom: '14px' }}>
-                                {/* 1. Dropdown for 26 checklist items */}
-                                <div style={{ gridColumn: 'span 2' }}>
-                                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                                    Inspection Item (from 26-Point Criteria)
-                                  </label>
-                                  <select 
-                                    className="rh-select"
-                                    value={draftInspectionId}
-                                    onChange={(e) => {
-                                      const id = Number(e.target.value);
-                                      setDraftInspectionId(id);
-                                    }}
-                                    style={{ width: '100%', height: '38px', fontSize: '12px', background: '#FFF' }}
-                                  >
-                                    {INSPECTION_CRITERIA_LIST.map(it => (
-                                      <option key={it.id} value={it.id}>
-                                        #{it.id} — {it.item}: {it.criteria.slice(0, 55)}...
-                                      </option>
-                                    ))}
-                                  </select>
-                                </div>
-
-                                {/* 2. Response */}
-                                <div>
-                                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                                    Response
-                                  </label>
-                                  <select
-                                    value={draftResponse}
-                                    onChange={(e) => {
-                                      const resp = e.target.value as 'Pass' | 'Fail';
-                                      setDraftResponse(resp);
-                                      if (resp === 'Pass') setDraftPenalty(0);
-                                      else if (draftPenalty === 0) setDraftPenalty(200);
-                                    }}
-                                    style={{ width: '100%', height: '38px', padding: '6px 10px', borderRadius: '8px', border: '1.5px solid #CBD5E1', fontSize: '12px', fontWeight: 700, background: '#FFF' }}
-                                  >
-                                    <option value="Fail">Fail / Defect</option>
-                                    <option value="Pass">Pass / OK</option>
-                                  </select>
-                                </div>
-
-                                {/* 3. Penalty (₹) */}
-                                <div>
-                                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                                    Penalty (₹)
-                                  </label>
-                                  <input
-                                    type="number"
-                                    min={0}
-                                    value={draftPenalty}
-                                    onChange={(e) => {
-                                      const pVal = Math.max(0, Number(e.target.value));
-                                      setDraftPenalty(pVal);
-                                      if (pVal > 0) setDraftResponse('Fail');
-                                    }}
-                                    style={{ width: '100%', height: '38px', padding: '6px 10px', borderRadius: '8px', border: '1.5px solid #CBD5E1', fontSize: '12px', fontWeight: 800, background: '#FFF' }}
-                                  />
-                                </div>
-
-                                {/* 4. Remarks */}
-                                <div style={{ gridColumn: 'span 2' }}>
-                                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                                    Remarks / Defect Details
-                                  </label>
-                                  <input
-                                    type="text"
-                                    placeholder="e.g. Scratched mirror, bent rim, loose wiring..."
-                                    value={draftRemarks}
-                                    onChange={(e) => setDraftRemarks(e.target.value)}
-                                    style={{ width: '100%', height: '38px', padding: '6px 10px', borderRadius: '8px', border: '1.5px solid #CBD5E1', fontSize: '12px', background: '#FFF' }}
-                                  />
-                                </div>
-
-                                {/* 5. Photo Upload */}
-                                <div style={{ gridColumn: 'span 2' }}>
-                                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                                    Photo / Evidence Upload
-                                  </label>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <input
-                                      type="file"
-                                      accept="image/*"
-                                      onChange={handleDraftImageUpload}
-                                      style={{ fontSize: '12px' }}
-                                    />
-                                    {draftPhotoUrl && (
-                                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        <img 
-                                          src={draftPhotoUrl} 
-                                          alt="Preview" 
-                                          onClick={() => setPreviewModalImg(draftPhotoUrl)}
-                                          style={{ width: 36, height: 36, objectFit: 'cover', borderRadius: 6, border: '1.5px solid #10B981', cursor: 'pointer' }}
-                                          title="Click to view full image"
-                                        />
-                                        <button
-                                          type="button"
-                                          onClick={() => { setDraftPhotoUrl(''); setDraftPhotoName(''); }}
-                                          style={{ background: '#FEE2E2', border: 'none', color: '#DC2626', borderRadius: '4px', padding: '3px 6px', fontSize: '11px', cursor: 'pointer', fontWeight: 700 }}
-                                        >
-                                          Remove
-                                        </button>
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Action Buttons: Add Item & Cancel */}
-                              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                                <button
-                                  type="button"
-                                  onClick={handleCancelDraftInspection}
-                                  style={{
-                                    padding: '7px 16px',
-                                    borderRadius: '8px',
-                                    border: '1.5px solid #CBD5E1',
-                                    background: '#FFF',
-                                    color: '#475569',
-                                    fontSize: '12px',
-                                    fontWeight: 700,
-                                    cursor: 'pointer'
-                                  }}
-                                >
-                                  Cancel
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={handleAddOrUpdateInspectionItem}
-                                  style={{
-                                    padding: '7px 18px',
-                                    borderRadius: '8px',
-                                    border: 'none',
-                                    background: '#2A195C',
-                                    color: '#FFF',
-                                    fontSize: '12px',
-                                    fontWeight: 800,
-                                    cursor: 'pointer',
-                                    boxShadow: '0 2px 6px rgba(42, 25, 92, 0.25)'
-                                  }}
-                                >
-                                  {draftItemIndex !== null ? '✓ Update Inspection Item' : '➕ Add Inspection Item'}
-                                </button>
-                              </div>
-                            </div>
-
-                            {/* Inspection Items Table */}
-                            <div style={{ overflowX: 'auto', border: '1.5px solid #CBD5E1', borderRadius: '12px', marginBottom: '18px', background: '#FFF' }}>
+                            {/* Full 26-Point Table-Based Inspection Checklist */}
+                            <div style={{ overflowX: 'auto', border: '1.5px solid #CBD5E1', borderRadius: '12px', marginBottom: '22px', background: '#FFF' }}>
                               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left' }}>
                                 <thead>
                                   <tr style={{ background: '#1E3A8A', color: '#FFF' }}>
-                                    <th style={{ padding: '10px 12px', borderRight: '1px solid #3B82F6', width: '50px', textAlign: 'center' }}>Sr. No.</th>
-                                    <th style={{ padding: '10px 12px', borderRight: '1px solid #3B82F6', minWidth: '150px' }}>Inspection Item</th>
-                                    <th style={{ padding: '10px 12px', borderRight: '1px solid #3B82F6', minWidth: '220px' }}>Inspection Criteria</th>
-                                    <th style={{ padding: '10px 12px', borderRight: '1px solid #3B82F6', width: '90px', textAlign: 'center' }}>Response</th>
-                                    <th style={{ padding: '10px 12px', borderRight: '1px solid #3B82F6', width: '100px' }}>Penalty (₹)</th>
-                                    <th style={{ padding: '10px 12px', borderRight: '1px solid #3B82F6', minWidth: '180px' }}>Remarks / Defect Details</th>
-                                    <th style={{ padding: '10px 12px', borderRight: '1px solid #3B82F6', minWidth: '130px', textAlign: 'center' }}>Photo / Evidence</th>
-                                    <th style={{ padding: '10px 12px', width: '110px', textAlign: 'center' }}>Actions</th>
+                                    <th style={{ padding: '10px 10px', borderRight: '1px solid #3B82F6', width: '48px', textAlign: 'center' }}>Sr.</th>
+                                    <th style={{ padding: '10px 12px', borderRight: '1px solid #3B82F6', minWidth: '170px' }}>Inspection Item</th>
+                                    <th style={{ padding: '10px 12px', borderRight: '1px solid #3B82F6', minWidth: '210px' }}>Criteria</th>
+                                    <th style={{ padding: '10px 10px', borderRight: '1px solid #3B82F6', width: '130px', textAlign: 'center' }}>Status</th>
+                                    <th style={{ padding: '10px 10px', borderRight: '1px solid #3B82F6', width: '100px' }}>Penalty (₹)</th>
+                                    <th style={{ padding: '10px 10px', minWidth: '180px' }}>Remarks / Details</th>
                                   </tr>
                                 </thead>
                                 <tbody>
-                                  {addedInspectionItems.length === 0 ? (
-                                    <tr>
-                                      <td colSpan={8} style={{ textAlign: 'center', padding: '30px', color: '#64748B', fontWeight: 600 }}>
-                                        No inspection defect / penalty items added yet. All 26 checklist items are deemed OK / Passed. Use the selector above to log any defective parts, damages or penalties.
-                                      </td>
-                                    </tr>
-                                  ) : (
-                                    addedInspectionItems.map((it, idx) => (
-                                      <tr key={it.id || idx} style={{ background: idx % 2 === 0 ? '#FFF' : '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-                                        <td style={{ padding: '8px 12px', fontWeight: 700, color: '#475569', textAlign: 'center' }}>
-                                          {it.id}
-                                        </td>
-                                        <td style={{ padding: '8px 12px', fontWeight: 700, color: '#0F172A' }}>
-                                          {it.item}
-                                        </td>
-                                        <td style={{ padding: '8px 12px', color: '#475569', fontSize: '11.5px' }}>
-                                          {it.criteria}
-                                        </td>
-                                        <td style={{ padding: '8px 12px', textAlign: 'center' }}>
-                                          <span style={{
-                                            padding: '3px 8px',
-                                            borderRadius: '6px',
-                                            fontSize: '11px',
-                                            fontWeight: 800,
-                                            background: it.response === 'Pass' ? '#DCFCE7' : '#FEE2E2',
-                                            color: it.response === 'Pass' ? '#15803D' : '#DC2626'
-                                          }}>
-                                            {it.response}
-                                          </span>
-                                        </td>
-                                        <td style={{ padding: '8px 12px', fontWeight: 800, color: it.penalty > 0 ? '#DC2626' : '#15803D' }}>
-                                          ₹{Number(it.penalty || 0).toFixed(2)}
-                                        </td>
-                                        <td style={{ padding: '8px 12px', color: '#334155' }}>
-                                          {it.remarks || '-'}
-                                        </td>
-                                        <td style={{ padding: '8px 12px', textAlign: 'center' }}>
-                                          {it.photoUrl ? (
-                                            <img
-                                              src={it.photoUrl}
-                                              alt="Defect"
-                                              onClick={() => setPreviewModalImg(it.photoUrl)}
-                                              style={{ width: 34, height: 34, objectFit: 'cover', borderRadius: 6, border: '1px solid #CBD5E1', cursor: 'pointer', display: 'inline-block' }}
-                                              title="Click to view full photo"
-                                            />
-                                          ) : (
-                                            <span style={{ color: '#94A3B8', fontSize: '11px' }}>None</span>
-                                          )}
-                                        </td>
-                                        <td style={{ padding: '8px 12px', textAlign: 'center' }}>
-                                          <div style={{ display: 'inline-flex', gap: '6px' }}>
+                                  {INSPECTION_CRITERIA_LIST.map((meta, idx) => {
+                                    const existing = addedInspectionItems.find(a => a.id === meta.id);
+                                    const isFail = existing?.response === 'Fail';
+                                    const rowPenalty = existing?.penalty || 0;
+                                    const rowRemarks = existing?.remarks || '';
+                                    const rowPhoto = existing?.photoUrl || '';
+
+                                    const upsertRow = (patch: Partial<{ response: 'Pass' | 'Fail'; penalty: number; remarks: string; photoUrl: string }>) => {
+                                      setAddedInspectionItems(prev => {
+                                        const cur = prev.find(a => a.id === meta.id) || {
+                                          id: meta.id,
+                                          item: meta.item,
+                                          criteria: meta.criteria,
+                                          response: 'Pass' as const,
+                                          penalty: 0,
+                                          remarks: '',
+                                          photoUrl: ''
+                                        };
+                                        const next = { ...cur, ...patch };
+                                        if (next.response === 'Pass' && !next.remarks && !next.photoUrl && (!next.penalty || next.penalty === 0)) {
+                                          return prev.filter(a => a.id !== meta.id);
+                                        }
+                                        const exists = prev.some(a => a.id === meta.id);
+                                        return exists ? prev.map(a => (a.id === meta.id ? next : a)) : [...prev, next];
+                                      });
+                                    };
+
+                                    return (
+                                      <tr key={meta.id} style={{ background: isFail ? '#FEF2F2' : (idx % 2 === 0 ? '#FFF' : '#F8FAFC'), borderBottom: '1px solid #E2E8F0' }}>
+                                        <td style={{ padding: '8px 10px', fontWeight: 700, color: '#475569', textAlign: 'center' }}>{meta.id}</td>
+                                        <td style={{ padding: '8px 12px', fontWeight: 700, color: '#0F172A' }}>{meta.item}</td>
+                                        <td style={{ padding: '8px 12px', color: '#475569', fontSize: '11.5px' }}>{meta.criteria}</td>
+                                        <td style={{ padding: '8px 10px', textAlign: 'center' }}>
+                                          <div style={{ display: 'inline-flex', gap: 4, background: '#F1F5F9', padding: 3, borderRadius: 8 }}>
                                             <button
                                               type="button"
-                                              onClick={() => handleEditInspectionRow(idx)}
-                                              style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1D4ED8', padding: '3px 7px', borderRadius: '5px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
-                                              title="Edit item"
+                                              onClick={() => upsertRow({ response: 'Pass', penalty: 0 })}
+                                              style={{
+                                                padding: '4px 8px', borderRadius: 6, border: 'none', fontSize: 11, fontWeight: 700, cursor: 'pointer',
+                                                background: !isFail ? '#16A34A' : 'transparent', color: !isFail ? '#FFF' : '#64748B'
+                                              }}
                                             >
-                                              ✏️
+                                              OK
                                             </button>
                                             <button
                                               type="button"
-                                              onClick={() => handleDeleteInspectionRow(idx)}
-                                              style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#DC2626', padding: '3px 7px', borderRadius: '5px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
-                                              title="Delete item"
+                                              onClick={() => upsertRow({ response: 'Fail', penalty: rowPenalty > 0 ? rowPenalty : 200 })}
+                                              style={{
+                                                padding: '4px 8px', borderRadius: 6, border: 'none', fontSize: 11, fontWeight: 700, cursor: 'pointer',
+                                                background: isFail ? '#DC2626' : 'transparent', color: isFail ? '#FFF' : '#64748B'
+                                              }}
                                             >
-                                              🗑️
+                                              Defect
                                             </button>
                                           </div>
                                         </td>
+                                        <td style={{ padding: '8px 10px' }}>
+                                          <input
+                                            type="number"
+                                            min={0}
+                                            value={rowPenalty}
+                                            onChange={(e) => {
+                                              const val = Math.max(0, Number(e.target.value));
+                                              upsertRow({ penalty: val, response: val > 0 ? 'Fail' : (existing?.response || 'Pass') });
+                                            }}
+                                            style={{ width: '80px', padding: '5px 8px', borderRadius: 6, border: '1px solid #CBD5E1', fontSize: 12, fontWeight: 700, background: '#FFF' }}
+                                          />
+                                        </td>
+                                        <td style={{ padding: '8px 10px' }}>
+                                          <input
+                                            type="text"
+                                            placeholder="Optional remark..."
+                                            value={rowRemarks}
+                                            onChange={(e) => upsertRow({ remarks: e.target.value })}
+                                            style={{ width: '100%', padding: '5px 8px', borderRadius: 6, border: '1px solid #CBD5E1', fontSize: 11.5, background: '#FFF' }}
+                                          />
+                                        </td>
                                       </tr>
-                                    ))
-                                  )}
+                                    );
+                                  })}
 
                                   {/* TOTAL PENALTY Row */}
                                   <tr style={{ background: '#1E3A8A', color: '#FFF', fontWeight: 800, fontSize: '13px' }}>
                                     <td colSpan={4} style={{ padding: '12px 16px', textAlign: 'right', letterSpacing: '0.05em' }}>
                                       TOTAL PENALTY
                                     </td>
-                                    <td colSpan={4} style={{ padding: '12px 16px', fontSize: '15px', color: '#FEF08A' }}>
+                                    <td colSpan={2} style={{ padding: '12px 16px', fontSize: '15px', color: '#FEF08A' }}>
                                       ₹{total26Penalty.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                     </td>
                                   </tr>
                                 </tbody>
                               </table>
+                            </div>
+
+                            {/* SECTION 2: Unified Check-In Photo Documentation (Moved Below Checklist) */}
+                            <div className="chk-section-hdr" style={{ marginTop: '20px' }}>
+                              <div className="chk-section-title">
+                                📸 Check-In Photo Documentation
+                              </div>
+                              <span className={`chk-step-pill ${Object.keys(inspectionPhotos).length > 0 ? 'good' : ''}`}>
+                                {Object.keys(inspectionPhotos).length} Photo{Object.keys(inspectionPhotos).length === 1 ? '' : 's'} Attached
+                              </span>
+                            </div>
+
+                            <div style={{ background: '#F8FAFC', border: '1.5px dashed #CBD5E1', borderRadius: '14px', padding: '18px 20px', marginBottom: '22px' }}>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
+                                <div style={{ fontSize: 12.5, color: '#475569', fontWeight: 600 }}>
+                                  Capture or upload multiple vehicle inspection photos in one place.
+                                </div>
+                                <div style={{ display: 'flex', gap: 10 }}>
+                                  <button
+                                    type="button"
+                                    onClick={() => setActiveCameraSlot({ id: `photo_${Date.now()}`, title: 'Capture Check-In Photo' })}
+                                    style={{
+                                      display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px',
+                                      borderRadius: 10, border: 'none', background: '#2A195C', color: '#FFF',
+                                      fontSize: 12.5, fontWeight: 700, cursor: 'pointer'
+                                    }}
+                                  >
+                                    <ICamera /> Camera
+                                  </button>
+                                  <label
+                                    style={{
+                                      display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px',
+                                      borderRadius: 10, border: '1.5px solid #2A195C', background: '#FFF', color: '#2A195C',
+                                      fontSize: 12.5, fontWeight: 700, cursor: 'pointer'
+                                    }}
+                                  >
+                                    📤 Upload Photos
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      multiple
+                                      style={{ display: 'none' }}
+                                      onChange={(e) => {
+                                        const files = Array.from(e.target.files || []);
+                                        files.forEach((f, idx) => {
+                                          const reader = new FileReader();
+                                          reader.onloadend = () => {
+                                            const key = `upload_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+                                            setInspectionPhotos(prev => ({ ...prev, [key]: reader.result as string }));
+                                          };
+                                          reader.readAsDataURL(f);
+                                        });
+                                        e.target.value = '';
+                                      }}
+                                    />
+                                  </label>
+                                </div>
+                              </div>
+
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
+                                {['Front', 'Rear', 'Left Side', 'Right Side', 'Dashboard / Meter', 'Damage / Additional Evidence'].map(lbl => (
+                                  <span key={lbl} style={{ fontSize: 11, fontWeight: 600, color: '#475569', background: '#FFF', border: '1px solid #E2E8F0', padding: '3px 9px', borderRadius: 20 }}>
+                                    Suggested: {lbl}
+                                  </span>
+                                ))}
+                              </div>
+
+                              {Object.keys(inspectionPhotos).length === 0 ? (
+                                <div style={{ textAlign: 'center', padding: '20px', color: '#94A3B8', fontSize: 12, fontWeight: 600 }}>
+                                  No photos uploaded yet. Use Camera or Upload Photos above to attach check-in evidence.
+                                </div>
+                              ) : (
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 12 }}>
+                                  {Object.entries(inspectionPhotos).map(([key, url], idx) => (
+                                    <div key={key} style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1.5px solid #CBD5E1', background: '#FFF' }}>
+                                      <img
+                                        src={url}
+                                        alt={`Check-in ${idx + 1}`}
+                                        onClick={() => setPreviewModalImg(url)}
+                                        style={{ width: '100%', height: 96, objectFit: 'cover', cursor: 'pointer', display: 'block' }}
+                                      />
+                                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 6px', background: '#F8FAFC', borderTop: '1px solid #E2E8F0' }}>
+                                        <button
+                                          type="button"
+                                          onClick={() => setActiveCameraSlot({ id: key, title: `Retake Photo #${idx + 1}` })}
+                                          style={{ background: 'none', border: 'none', color: '#2563EB', fontSize: 10.5, fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                                        >
+                                          Retake
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setInspectionPhotos(prev => {
+                                            const next = { ...prev };
+                                            delete next[key];
+                                            return next;
+                                          })}
+                                          style={{ background: 'none', border: 'none', color: '#DC2626', fontSize: 10.5, fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                                        >
+                                          Remove
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                             </div>
 
                             {/* Final Assessment Summary Box (Image 2) */}
@@ -3063,54 +2940,6 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                     ═══════════════════════════════════════════════════════════════ */}
                 {mainTab === 'extend' && selectedRider && (
                   <div>
-                    {/* Active Ride Banner */}
-                    <div className="rr-rider-banner">
-                      <div className="rr-banner-avatar">
-                        <img
-                          src={selectedRider.avatar || '/rohit_avatar.png'}
-                          alt={selectedRider.name}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          onError={(e: any) => { e.currentTarget.style.display = 'none'; }}
-                        />
-                        <span style={{
-                          position: 'absolute', inset: 0, display: 'flex', alignItems: 'center',
-                          justifyContent: 'center', background: '#2A195C', color: '#fff',
-                          fontWeight: 800, fontSize: 18, zIndex: 0
-                        }}>
-                          {selectedRider.name.slice(0, 2).toUpperCase()}
-                        </span>
-                      </div>
-                      <div>
-                        <div className="rr-banner-name">
-                          {selectedRider.name}
-                          <span className="rr-kyc-badge">Ongoing Ride</span>
-                        </div>
-                        <div className="rr-banner-meta">
-                          <span className="rr-banner-pill"><IPhone /> {selectedRider.mobile}</span>
-                          <span className="rr-banner-pill">ID: {selectedRider.id}</span>
-                          <span className="rr-banner-pill"><IScooter /> {selectedRider.vehicle_id}</span>
-                          <span className="rr-banner-pill"><IBattery /> {selectedRider.battery_id}</span>
-                        </div>
-                      </div>
-                      <div className="rr-banner-stats">
-                        <div className="rr-stat-block">
-                          <div className="rr-stat-num">{selectedRider.plan}</div>
-                          <div className="rr-stat-lbl">Current Plan</div>
-                        </div>
-                        <div className="rr-stat-block">
-                          <div className="rr-stat-num" style={{ color: '#4ADE80' }}>₹{currentDeposit}</div>
-                          <div className="rr-stat-lbl">Security Deposit</div>
-                        </div>
-                        <button
-                          type="button"
-                          className="rr-change-btn"
-                          onClick={() => setSelectedRider(null)}
-                        >
-                          Change Rider
-                        </button>
-                      </div>
-                    </div>
-
                     {/* Extension Plan Selector Card */}
                     <div className="nr-card">
                       <div className="nr-card-hdr">
@@ -3150,20 +2979,26 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                             <div style={{ fontSize: 12.5, fontWeight: 800, color: '#334155', marginBottom: 10 }}>
                               Available Packages for Extension (Dynamic Zone Pricing)
                             </div>
-                            <div className="ext-pkg-grid">
-                              {packagesList.map(pkg => (
-                                <div
-                                  key={pkg.id}
-                                  className={`ext-pkg-card ${selectedPackage.id === pkg.id ? 'selected' : ''}`}
-                                  onClick={() => setSelectedPackage(pkg)}
-                                >
-                                  {pkg.badge && <span className="ext-pkg-badge">{pkg.badge}</span>}
-                                  <div className="ext-pkg-title">{pkg.name}</div>
-                                  <div className="ext-pkg-days">+{pkg.days} Day{pkg.days > 1 ? 's' : ''} Extension</div>
-                                  <div className="ext-pkg-price">₹{pkg.fare}</div>
-                                </div>
-                              ))}
-                            </div>
+                            {packagesList.length === 0 ? (
+                              <div style={{ padding: '22px', textAlign: 'center', background: '#F8FAFC', border: '1px dashed #CBD5E1', borderRadius: 12, color: '#64748B', fontSize: 12.5, fontWeight: 600 }}>
+                                No extension packages configured for {selectedRider?.vehicle_model || 'this vehicle model'} in {selectedRider?.zone || 'this zone'}. Please configure pricing in Zone Management or switch to Custom Duration.
+                              </div>
+                            ) : (
+                              <div className="ext-pkg-grid">
+                                {packagesList.map(pkg => (
+                                  <div
+                                    key={pkg.id}
+                                    className={`ext-pkg-card ${selectedPackage?.id === pkg.id ? 'selected' : ''}`}
+                                    onClick={() => setSelectedPackage(pkg)}
+                                  >
+                                    {pkg.badge && <span className="ext-pkg-badge">{pkg.badge}</span>}
+                                    <div className="ext-pkg-title">{pkg.name}</div>
+                                    <div className="ext-pkg-days">+{pkg.days} Day{pkg.days > 1 ? 's' : ''} Extension</div>
+                                    <div className="ext-pkg-price">₹{pkg.fare}</div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </>
                         ) : (
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 16 }}>
@@ -3361,6 +3196,17 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                               ? (payuVerified ? 'Confirm Extension & Send WhatsApp' : 'Waiting for PayU Payment...')
                               : 'Confirm Extension & Send WhatsApp'}
                           </button>
+
+                          {actionSuccess && (
+                            <div style={{
+                              background: '#F0FDF4', border: '1.5px solid #86EFAC', borderRadius: 12,
+                              padding: '13px 18px', marginTop: 10, display: 'flex', alignItems: 'center', gap: 10,
+                              color: '#14532D', fontSize: 13, fontWeight: 700, boxShadow: '0 2px 8px rgba(22, 163, 74, 0.08)'
+                            }}>
+                              <ICheckCircle />
+                              <span>{actionSuccess}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -3372,51 +3218,6 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                     ═══════════════════════════════════════════════════════════════ */}
                 {mainTab === 'exchange' && selectedRider && (
                   <div>
-                    {/* Current Vehicle Banner */}
-                    <div className="rr-rider-banner">
-                      <div className="rr-banner-avatar">
-                        <img
-                          src={selectedRider.avatar || '/rohit_avatar.png'}
-                          alt={selectedRider.name}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          onError={(e: any) => { e.currentTarget.style.display = 'none'; }}
-                        />
-                        <span style={{
-                          position: 'absolute', inset: 0, display: 'flex', alignItems: 'center',
-                          justifyContent: 'center', background: '#2A195C', color: '#fff',
-                          fontWeight: 800, fontSize: 18, zIndex: 0
-                        }}>
-                          {selectedRider.name.slice(0, 2).toUpperCase()}
-                        </span>
-                      </div>
-                      <div>
-                        <div className="rr-banner-name">
-                          {selectedRider.name}
-                          <span className="rr-kyc-badge">Ongoing Ride</span>
-                        </div>
-                        <div className="rr-banner-meta">
-                          <span className="rr-banner-pill"><IPhone /> {selectedRider.mobile}</span>
-                          <span className="rr-banner-pill">ID: {selectedRider.id}</span>
-                          <span className="rr-banner-pill" style={{ background: 'rgba(239,68,68,0.25)', borderColor: 'rgba(252,165,165,0.4)' }}>
-                            Outgoing: {selectedRider.vehicle_id} • {selectedRider.battery_id}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="rr-banner-stats">
-                        <div className="rr-stat-block">
-                          <div className="rr-stat-num" style={{ color: '#4ADE80' }}>₹0.00</div>
-                          <div className="rr-stat-lbl">Exchange Fee</div>
-                        </div>
-                        <button
-                          type="button"
-                          className="rr-change-btn"
-                          onClick={() => setSelectedRider(null)}
-                        >
-                          Change Rider
-                        </button>
-                      </div>
-                    </div>
-
                     {/* Replacement Vehicle & Battery Selection */}
                     <div className="nr-card">
                       <div className="nr-card-hdr">
@@ -3536,75 +3337,102 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
               <div className="nr-rp">
 
                 {/* Active Rider Summary Card */}
-                {selectedRider && (
-                  <div className="nr-rp-card">
-                    <div className="nr-rp-hdr">
-                      <span style={{ color: '#2A195C', display: 'flex' }}><IReceipt /></span>
-                      <div className="nr-rp-title">Live Settlement Summary</div>
-                    </div>
-                    <div className="nr-rp-body">
-                      <div className="nr-rp-avatar-row">
-                        <div className="nr-rp-avatar">
-                          <img
-                            src={selectedRider.avatar || '/rohit_avatar.png'}
-                            alt={selectedRider.name}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                            onError={(e: any) => { e.currentTarget.style.display = 'none'; }}
-                          />
-                          <span style={{
-                            position: 'absolute', inset: 0, display: 'flex', alignItems: 'center',
-                            justifyContent: 'center', background: '#2A195C', color: '#fff',
-                            fontWeight: 800, fontSize: 13, zIndex: 0
-                          }}>
-                            {selectedRider.name.slice(0, 2).toUpperCase()}
-                          </span>
-                        </div>
-                        <div>
-                          <div className="nr-rp-name">{selectedRider.name}</div>
-                          <div className="nr-rp-sub">{selectedRider.mobile}</div>
-                        </div>
-                      </div>
+                {selectedRider && (() => {
+                  const baseRent = Number(selectedRider.rent_amount || 0);
+                  const addCharges = mainTab === 'extend' ? Number(extensionFare || 0) : 0;
+                  const penaltiesTotal = mainTab === 'return' ? Number(deductions || 0) : 0;
+                  const discountTotal = Number(selectedRider.discount_amount || 0);
+                  const totalAmt = Math.max(0, baseRent + addCharges + penaltiesTotal - discountTotal);
+                  const paidAmt = Number(selectedRider.amount_paid || baseRent);
+                  const pendingAmt = Math.max(0, totalAmt - paidAmt);
 
-                      <div className="nr-rp-row">
-                        <span className="nr-rp-label">Rider ID</span>
-                        <span className="nr-rp-val" style={{ fontFamily: 'monospace' }}>{selectedRider.id}</span>
+                  return (
+                    <div className="nr-rp-card">
+                      <div className="nr-rp-hdr" style={{ justifyContent: 'space-between' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span style={{ color: '#2A195C', display: 'flex' }}><IReceipt /></span>
+                          <div className="nr-rp-title">Live Settlement Summary</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => { setSelectedRider(null); setActiveStep(1); }}
+                          style={{
+                            padding: '4px 10px', borderRadius: 6, border: '1px solid #CBD5E1',
+                            background: '#FFF', color: '#334155', fontSize: 11, fontWeight: 700, cursor: 'pointer'
+                          }}
+                        >
+                          Change Rider
+                        </button>
                       </div>
-                      <div className="nr-rp-row">
-                        <span className="nr-rp-label">Vehicle</span>
-                        <span className="nr-rp-val">{selectedRider.vehicle_id}</span>
-                      </div>
-                      <div className="nr-rp-row">
-                        <span className="nr-rp-label">Battery</span>
-                        <span className="nr-rp-val">{selectedRider.battery_id}</span>
-                      </div>
-                      <div className="nr-rp-row">
-                        <span className="nr-rp-label">Hub Zone</span>
-                        <span className="nr-rp-val">{selectedRider.zone}</span>
-                      </div>
-                      <div className="nr-rp-row">
-                        <span className="nr-rp-label">Deposit Held</span>
-                        <span className="nr-rp-val" style={{ color: '#15803D' }}>₹{currentDeposit.toFixed(2)}</span>
-                      </div>
-
-                      {mainTab === 'return' && (
-                        <>
-                          <div className="nr-rp-row">
-                            <span className="nr-rp-label">Deductions</span>
-                            <span className="nr-rp-val" style={{ color: deductions > 0 ? '#DC2626' : '#64748B' }}>
-                              -₹{deductions.toFixed(2)}
+                      <div className="nr-rp-body">
+                        <div className="nr-rp-avatar-row">
+                          <div className="nr-rp-avatar">
+                            {selectedRider.avatar && (
+                              <img
+                                src={selectedRider.avatar}
+                                alt={selectedRider.name}
+                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                onError={(e: any) => { e.currentTarget.style.display = 'none'; }}
+                              />
+                            )}
+                            <span style={{
+                              position: 'absolute', inset: 0, display: 'flex', alignItems: 'center',
+                              justifyContent: 'center', background: '#2A195C', color: '#fff',
+                              fontWeight: 800, fontSize: 13, zIndex: 0
+                            }}>
+                              {selectedRider.name.slice(0, 2).toUpperCase()}
                             </span>
                           </div>
-                          <div className="nr-rp-row" style={{ background: '#F5F3FF', borderColor: '#C7D2FE' }}>
-                            <span className="nr-rp-label" style={{ color: '#2A195C', fontWeight: 700 }}>Admin Refund</span>
-                            <span className="nr-rp-val" style={{ color: '#2A195C', fontSize: 13.5 }}>
+                          <div>
+                            <div className="nr-rp-name">{selectedRider.name}</div>
+                            <div className="nr-rp-sub">{selectedRider.mobile}</div>
+                          </div>
+                        </div>
+
+                        {[
+                          { l: 'Rider ID', v: selectedRider.id, mono: true },
+                          { l: 'Ride ID', v: selectedRider.ride_id || selectedRider.id, mono: true },
+                          { l: 'Vehicle Model', v: selectedRider.vehicle_model || 'Evegah EV', bold: true },
+                          { l: 'Vehicle Number', v: selectedRider.vehicle_id },
+                          { l: 'Zone', v: selectedRider.zone },
+                          { l: 'Rental Start Time', v: selectedRider.start_date || '—' },
+                          { l: 'Scheduled Return', v: selectedRider.return_date || '—' },
+                          ...(selectedRider.actual_return_date ? [{ l: 'Actual Return', v: selectedRider.actual_return_date }] : []),
+                          { l: 'Rental Duration', v: selectedRider.plan || '—' },
+                          { l: 'Base Rental Amount', v: `₹${baseRent.toFixed(2)}` },
+                          { l: 'Additional Charges', v: `₹${addCharges.toFixed(2)}` },
+                          { l: 'Penalties', v: `₹${penaltiesTotal.toFixed(2)}`, color: penaltiesTotal > 0 ? '#DC2626' : '#64748B' },
+                          { l: 'Discounts / Coupons', v: `-₹${discountTotal.toFixed(2)}`, color: discountTotal > 0 ? '#16A34A' : '#64748B' },
+                          { l: 'Deposit Held', v: `₹${currentDeposit.toFixed(2)}`, color: '#15803D' },
+                          { l: 'Total Amount', v: `₹${totalAmt.toFixed(2)}`, bold: true },
+                          { l: 'Amount Paid', v: `₹${paidAmt.toFixed(2)}`, color: '#15803D' },
+                          { l: 'Pending Amount', v: `₹${pendingAmt.toFixed(2)}`, color: pendingAmt > 0 ? '#DC2626' : '#15803D', bold: true },
+                        ].map((row: any) => (
+                          <div key={row.l} className="nr-rp-row">
+                            <span className="nr-rp-label">{row.l}</span>
+                            <span className="nr-rp-val" style={{
+                              fontFamily: row.mono ? 'monospace' : 'inherit',
+                              color: row.color || '#0F172A',
+                              fontWeight: row.bold ? 800 : 600,
+                              textAlign: 'right'
+                            }}>
+                              {row.v}
+                            </span>
+                          </div>
+                        ))}
+
+                        {mainTab === 'return' && (
+                          <div className="nr-rp-row" style={{ background: '#F5F3FF', borderColor: '#C7D2FE', marginTop: 6 }}>
+                            <span className="nr-rp-label" style={{ color: '#2A195C', fontWeight: 700 }}>Net Deposit Refund</span>
+                            <span className="nr-rp-val" style={{ color: '#2A195C', fontSize: 13.5, fontWeight: 800 }}>
                               ₹{netRefund.toFixed(2)}
                             </span>
                           </div>
-                        </>
-                      )}
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
 
                 {/* Hub Support Card */}
                 <div className="nr-rp-card">
@@ -3688,6 +3516,26 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
             </button>
             <img src={previewModalImg} alt="Evidence" style={{ maxWidth: '80vw', maxHeight: '80vh', objectFit: 'contain', borderRadius: '8px', display: 'block' }} />
           </div>
+        </div>
+      )}
+      {/* Bottom-Anchored Confirmation Toast */}
+      {actionSuccess && (
+        <div style={{
+          position: 'fixed', bottom: 24, right: 24, zIndex: 9999,
+          background: '#F0FDF4', border: '1.5px solid #86EFAC', borderRadius: 12,
+          padding: '13px 18px', display: 'flex', alignItems: 'center', gap: 10,
+          color: '#14532D', fontSize: 13, fontWeight: 700, boxShadow: '0 8px 24px rgba(0, 0, 0, 0.14)',
+          maxWidth: 460
+        }}>
+          <ICheckCircle />
+          <span style={{ flex: 1 }}>{actionSuccess}</span>
+          <button
+            type="button"
+            onClick={() => setActionSuccess(null)}
+            style={{ background: 'none', border: 'none', color: '#14532D', fontWeight: 800, cursor: 'pointer', fontSize: 14 }}
+          >
+            ✕
+          </button>
         </div>
       )}
     </>

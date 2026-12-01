@@ -314,18 +314,31 @@ export default function VehicleListPage() {
     };
   }, []);
 
-  const fetchVehicles = () => {
+  const fetchVehicles = (silent = false) => {
+    const cacheKey = 'evegah_vehicles_v1';
+    if (typeof window !== 'undefined' && !silent) {
+      try {
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setVehiclesList(parsed);
+          }
+        }
+      } catch (_) {}
+    }
+
     const resolveVehicleImage = (v: any) => {
-      const img = v.vehicle_image || v.model_main_image;
-      if (img && typeof img === 'string' && !img.startsWith('blob:') && !img.includes('evegah.cloud/')) {
-        const s = img.trim();
+      const m = (v.evegah_model_name || v.vehicle_model || v.model || '').toLowerCase().trim();
+      const matched = modelsList.find((x: any) => (x.name || '').toLowerCase().trim() === m || (m && (x.name || '').toLowerCase().includes(m)));
+      if (matched?.main_image && !String(matched.main_image).startsWith('blob:')) {
+        const s = String(matched.main_image).trim();
         if (s.startsWith('data:') || s.startsWith('http://') || s.startsWith('https://')) return s;
         return s.startsWith('/') ? s : `/${s}`;
       }
-      const m = (v.evegah_model_name || v.vehicle_model || v.model || '').toLowerCase();
-      const matched = modelsList.find((x: any) => (x.name || '').toLowerCase() === m || m.includes((x.name || '').toLowerCase()));
-      if (matched?.main_image) {
-        const s = String(matched.main_image).trim();
+      const img = v.model_main_image || v.vehicle_image;
+      if (img && typeof img === 'string' && !img.startsWith('blob:') && !img.includes('evegah.cloud/')) {
+        const s = img.trim();
         if (s.startsWith('data:') || s.startsWith('http://') || s.startsWith('https://')) return s;
         return s.startsWith('/') ? s : `/${s}`;
       }
@@ -360,13 +373,56 @@ export default function VehicleListPage() {
             totalKm: v.total_km_covered || '0'
           }));
           setVehiclesList(mapped);
+          if (typeof window !== 'undefined') {
+            try {
+              sessionStorage.setItem(cacheKey, JSON.stringify(mapped));
+            } catch (_) {}
+          }
         }
       })
-      .catch(err => console.error('Failed to fetch vehicles:', err));
+      .catch(err => {
+        if (!silent) console.warn('Vehicles fetch notice:', err?.message || err);
+      });
   };
 
+  // Step 1: Load table immediately on mount (independent of modelsList)
   useEffect(() => {
-    fetchVehicles();
+    fetchVehicles(false);
+    const silentSync = () => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      fetchVehicles(true);
+    };
+    const poll = setInterval(silentSync, 15000);
+    window.addEventListener('focus', silentSync);
+    document.addEventListener('visibilitychange', silentSync);
+    let bc: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      bc = new BroadcastChannel('evegah_live_sync');
+      bc.onmessage = () => silentSync();
+    }
+    return () => {
+      clearInterval(poll);
+      window.removeEventListener('focus', silentSync);
+      document.removeEventListener('visibilitychange', silentSync);
+      if (bc) bc.close();
+    };
+  }, []);
+
+  // Step 2: Progressively upgrade vehicle thumbnails once modelsList finishes loading
+  useEffect(() => {
+    if (!modelsList || modelsList.length === 0) return;
+    setVehiclesList(prev =>
+      prev.map(v => {
+        const m = (v.type || v.vehicleModel || '').toLowerCase().trim();
+        const matched = modelsList.find((x: any) => (x.name || '').toLowerCase().trim() === m || (m && (x.name || '').toLowerCase().includes(m)));
+        if (matched?.main_image && !String(matched.main_image).startsWith('blob:')) {
+          const s = String(matched.main_image).trim();
+          const nextImg = (s.startsWith('data:') || s.startsWith('http://') || s.startsWith('https://')) ? s : (s.startsWith('/') ? s : `/${s}`);
+          return { ...v, imgSrc: nextImg };
+        }
+        return v;
+      })
+    );
   }, [modelsList]);
 
   const handleDeleteVehicle = (code: string) => {
@@ -517,15 +573,17 @@ export default function VehicleListPage() {
                 />
               </div>
               <div className="vl-filter-grp">
-                <select 
-                  className="vl-select"
-                  value={selectedZone}
-                  onChange={(e) => setSelectedZone(e.target.value)}
-                >
-                  {zonesList.map(z => (
-                    <option key={z} value={z}>{z}</option>
-                  ))}
-                </select>
+                {(!selectedZone || selectedZone === 'All Zones') && (
+                  <select 
+                    className="vl-select"
+                    value={selectedZone}
+                    onChange={(e) => setSelectedZone(e.target.value)}
+                  >
+                    {zonesList.map(z => (
+                      <option key={z} value={z}>{z}</option>
+                    ))}
+                  </select>
+                )}
 
                 <select 
                   className="vl-select"

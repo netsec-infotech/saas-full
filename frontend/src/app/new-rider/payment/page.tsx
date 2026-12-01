@@ -523,8 +523,8 @@ const IWalletIcon = () => (
 const STEPS = [
   { n: 1, label: 'KYC Verification', stat: 'Completed', state: 'done' },
   { n: 2, label: 'Rental Details', stat: 'Completed', state: 'done' },
-  { n: 3, label: 'Payment & Charges', stat: 'In Progress', state: 'active' },
-  { n: 4, label: 'Documents', stat: 'Pending', state: 'pend' },
+  { n: 3, label: 'Documents', stat: 'Completed', state: 'done' },
+  { n: 4, label: 'Payment & Charges', stat: 'In Progress', state: 'active' },
   { n: 5, label: 'Review & Confirm', stat: 'Pending', state: 'pend' },
 ];
 
@@ -551,10 +551,11 @@ const IPhonePeIcon = () => (
   </svg>
 );
 
-type PayMethod = 'payu' | 'split' | 'cash';
+type PayMethod = 'payu' | 'company_qr' | 'split' | 'cash';
 
 const PAY_TABS: { id: PayMethod; label: string; icon: React.ReactNode }[] = [
   { id: 'payu', label: 'PayU (Primary Gateway)', icon: <IPayuIcon /> },
+  { id: 'company_qr', label: 'Online Company QR', icon: <IUPIIcon /> },
   { id: 'split', label: 'Split Payment (Cash + PayU)', icon: <ISplitIcon /> },
   { id: 'cash', label: 'Cash Only', icon: <ICashIcon /> },
 ];
@@ -599,6 +600,11 @@ function MethodDetail({
   isCheckingPayU,
   splitQrString,
   splitMerchantTranId,
+  companyQrUtr,
+  setCompanyQrUtr,
+  companyQrConfirmed,
+  setCompanyQrConfirmed,
+  onGeneratePayU,
 }: {
   method: PayMethod;
   totalPayable: number;
@@ -615,6 +621,11 @@ function MethodDetail({
   isCheckingPayU?: boolean;
   splitQrString?: string;
   splitMerchantTranId?: string;
+  companyQrUtr?: string;
+  setCompanyQrUtr?: (v: string) => void;
+  companyQrConfirmed?: boolean;
+  setCompanyQrConfirmed?: (v: boolean) => void;
+  onGeneratePayU?: () => void;
 }) {
   if (method === 'payu') return (
     <>
@@ -622,45 +633,74 @@ function MethodDetail({
         <div className="payu-badge">
           <span style={{ display: 'flex', alignItems: 'center' }}><IPayuIcon /></span> PAYU INDIA (PRIMARY GATEWAY)
         </div>
-        <div className="icici-qr-frame">
-          {payuQrString ? (
-            <QRCodeSVG
-              value={payuQrString}
-              size={164}
-              level="M"
-              includeMargin={false}
-            />
-          ) : (
-            <div style={{ width: 164, height: 164, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF', fontSize: 12, fontWeight: 600 }}>
-              Generating PayU QR...
+        {payuQrString ? (
+          <>
+            <div className="icici-qr-frame">
+              <QRCodeSVG
+                value={payuQrString}
+                size={164}
+                level="M"
+                includeMargin={false}
+              />
             </div>
-          )}
-        </div>
-        <div className="payu-vpa-txt">PayU Smart Dynamic UPI QR</div>
-        <div style={{ fontSize: 14.5, fontWeight: 800, color: '#111827', marginTop: 4 }}>
-          Scan to Pay: ₹{totalPayable.toFixed(2)}
-        </div>
-        <div className="payu-ref-txt">
-          Payee: Evegah | Txn ID: {payuTxId || 'EVG-GENERATING...'}
-        </div>
-        <div style={{ fontSize: 11, color: '#6B7280', marginTop: 4 }}>
+            <div className="payu-vpa-txt">PayU Smart Dynamic UPI QR</div>
+            <div style={{ fontSize: 14.5, fontWeight: 800, color: '#111827', marginTop: 4 }}>
+              Scan to Pay: ₹{totalPayable.toFixed(2)}
+            </div>
+            <div className="payu-ref-txt">
+              Payee: Evegah | Txn ID: {payuTxId}
+            </div>
+          </>
+        ) : (
+          <div style={{ padding: '18px 12px' }}>
+            <div style={{ fontSize: 14.5, fontWeight: 800, color: '#111827', marginBottom: 6 }}>
+              Amount to Pay: ₹{totalPayable.toFixed(2)}
+            </div>
+            <div style={{ fontSize: 12, color: '#64748B', marginBottom: 14, lineHeight: 1.5 }}>
+              Click below to generate a PayU payment link &amp; dynamic QR code. No transaction is created until you click Pay Now.
+            </div>
+            {!payuVerified && onGeneratePayU && (
+              <button
+                type="button"
+                onClick={onGeneratePayU}
+                disabled={isCheckingPayU || totalPayable <= 0}
+                style={{
+                  padding: '10px 20px',
+                  borderRadius: 10,
+                  border: 'none',
+                  background: '#2A195C',
+                  color: '#FFF',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  cursor: isCheckingPayU ? 'wait' : 'pointer',
+                  boxShadow: '0 4px 12px rgba(42,25,92,0.2)'
+                }}
+              >
+                {isCheckingPayU ? 'Initiating PayU...' : `Pay Now / Generate Payment (₹${totalPayable.toFixed(2)})`}
+              </button>
+            )}
+          </div>
+        )}
+        <div style={{ fontSize: 11, color: '#6B7280', marginTop: 8 }}>
           Works with Google Pay, PhonePe, Paytm, BHIM, Cards, NetBanking &amp; UPI
         </div>
 
-        <div className="icici-status-box">
-          {payuVerified ? (
-            <div className="icici-verified-badge" style={{ borderColor: '#059669', color: '#047857' }}>
-              <span style={{ display: 'flex', alignItems: 'center' }}><ICheck s={13} /></span> Payment Verified via PayU
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', width: '100%' }}>
-              <div className="icici-pulse-badge" style={{ background: '#F0FDF4', borderColor: '#BBF7D0', color: '#047857' }}>
-                <span className="payu-pulse-dot" />
-                <span>{isCheckingPayU ? 'Verifying with PayU...' : 'Awaiting customer PayU payment...'}</span>
+        {(payuTxId || payuVerified) && (
+          <div className="icici-status-box">
+            {payuVerified ? (
+              <div className="icici-verified-badge" style={{ borderColor: '#059669', color: '#047857' }}>
+                <span style={{ display: 'flex', alignItems: 'center' }}><ICheck s={13} /></span> Payment Verified via PayU
               </div>
-            </div>
-          )}
-        </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', width: '100%' }}>
+                <div className="icici-pulse-badge" style={{ background: '#F0FDF4', borderColor: '#BBF7D0', color: '#047857' }}>
+                  <span className="payu-pulse-dot" />
+                  <span>{isCheckingPayU ? 'Verifying with PayU...' : 'Awaiting customer PayU payment...'}</span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
       {payuVerified && (
         <div className="pm-ok-banner">
@@ -779,12 +819,51 @@ function MethodDetail({
     </>
   );
 
+  if (method === 'company_qr') return (
+    <div className="icici-qr-card" style={{ textAlign: 'center', marginBottom: 16 }}>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#EFF6FF', color: '#1D4ED8', padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 700, marginBottom: 12 }}>
+        EVEGAH ICICI COMPANY QR
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
+        <img
+          src="/evegah-icici-qr.jpg"
+          alt="Evegah ICICI Bank QR Code"
+          style={{ width: 220, height: 'auto', borderRadius: 12, border: '1px solid #CBD5E1', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
+        />
+      </div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>
+        Amount to Pay: ₹{totalPayable.toFixed(2)} <span style={{ fontSize: 11, fontWeight: 600, color: '#16A34A' }}>(Inclusive of GST)</span>
+      </div>
+      <div style={{ fontSize: 11.5, color: '#475569', marginTop: 4 }}>
+        Merchant: <strong>evegah mobile</strong> (8980966677) • A/C: 000305022706 • IFSC: ICIC0000003
+      </div>
+      <div className="pm-fld" style={{ textAlign: 'left', marginTop: 14 }}>
+        <label>UTR / UPI Reference Number <span className="opt">(Optional)</span></label>
+        <input
+          className="nr-inp"
+          placeholder="Enter 12-digit UTR or UPI reference"
+          value={companyQrUtr || ''}
+          onChange={(e) => setCompanyQrUtr && setCompanyQrUtr(e.target.value)}
+        />
+      </div>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 12.5, fontWeight: 600, color: '#0F172A', cursor: 'pointer', justifyContent: 'center' }}>
+        <input
+          type="checkbox"
+          checked={Boolean(companyQrConfirmed)}
+          onChange={(e) => setCompanyQrConfirmed && setCompanyQrConfirmed(e.target.checked)}
+          style={{ width: 16, height: 16, accentColor: '#2A195C' }}
+        />
+        I confirm ₹{totalPayable.toFixed(2)} has been received via Online Company QR
+      </label>
+    </div>
+  );
+
   if (method === 'cash') return (
     <>
       <div style={{ background: '#F8FAFC', border: '1.5px solid #E2E8F0', borderRadius: 10, padding: '14px', marginBottom: 14 }}>
         <div style={{ fontSize: 12, color: '#64748B' }}>Total Cash to be collected</div>
         <div style={{ fontSize: 20, fontWeight: 800, color: '#111827', marginTop: 2 }}>₹{totalPayable.toFixed(2)}</div>
-        <div style={{ fontSize: 11, color: '#16A34A', marginTop: 4, fontWeight: 600 }}>Zero taxes or GST applicable</div>
+        <div style={{ fontSize: 11, color: '#16A34A', marginTop: 4, fontWeight: 600 }}>Price is inclusive of GST</div>
       </div>
       <div className="pm-fld">
         <label>Collected By<span className="req"> *</span></label>
@@ -862,7 +941,7 @@ function RightPanel({ rentalData, discount, totalPayable }: { rentalData: any; d
         </div>
         <div className="nr-imp-body">
           {[
-            'Zero GST & zero hidden taxes applied. All rates are net.',
+            'Price is inclusive of GST. No hidden charges.',
             'Security Deposit is 100% refundable upon vehicle return.',
             'PayU Dynamic UPI QR payments reflect automatically upon server confirmation.',
             'Instant payment receipt is generated and dispatched via WhatsApp.',
@@ -906,6 +985,11 @@ export default function PaymentPage() {
   const [cashAmount, setCashAmount] = useState<number>(0);
   const [staffCollector, setStaffCollector] = useState('Staff Collector (Desk)');
   const [cashReceipt, setCashReceipt] = useState('');
+
+  // Company QR & Additional Remark fields
+  const [companyQrUtr, setCompanyQrUtr] = useState('');
+  const [companyQrConfirmed, setCompanyQrConfirmed] = useState(true);
+  const [additionalRemark, setAdditionalRemark] = useState('');
 
   // PayU (Primary Gateway) fields
   const [payuQrString, setPayuQrString] = useState('');
@@ -952,12 +1036,14 @@ export default function PaymentPage() {
       setRentalData(rData);
       setKycData(kData);
       if (pData && Object.keys(pData).length > 0) {
-        if (pData.payment_mode) setPayMethod(pData.payment_mode);
+        if (pData.pay_method || pData.payment_mode) setPayMethod(pData.pay_method || pData.payment_mode);
         if (pData.cash_amount !== undefined) setCashAmount(pData.cash_amount);
         if (pData.staff_collector) setStaffCollector(pData.staff_collector);
         if (pData.cash_receipt) setCashReceipt(pData.cash_receipt);
         if (pData.payu_tx_id) setPayuTxId(pData.payu_tx_id);
         if (pData.payu_verified) setPayuVerified(pData.payu_verified);
+        if (pData.company_qr_utr) setCompanyQrUtr(pData.company_qr_utr);
+        if (pData.additional_remark) setAdditionalRemark(pData.additional_remark);
       }
     } catch (e) {}
   }, []);
@@ -986,110 +1072,12 @@ export default function PaymentPage() {
   const clampedCash = Math.min(totalPayable, Math.max(0, cashAmount));
   const onlineAmount = Math.max(0, totalPayable - clampedCash);
 
-  // Single authoritative PayU Initiation + Official S2S Dynamic QR for full PayU
+  // PayU payment is initiated ONLY on explicit user click (Pay Now / Generate Payment) to prevent abandoned transactions.
   useEffect(() => {
-    if (payMethod !== 'payu' || totalPayable <= 0) return;
-    setPayuVerified(false);
-    setPayuQrString('');
-    let isMounted = true;
-
-    api.post('/payments/payu/initiate', {
-      amount: totalPayable,
-      rider_name: kycData?.fullName || 'Rider',
-      mobile: kycData?.mobile || '',
-      email: kycData?.email || '',
-      notes: `EV Ride ${rentalData?.vehicle_code || 'Rental'}`,
-      purpose: 'ride'
-    })
-      .then((res: any) => {
-        if (!isMounted) return;
-        const data = res?.data || res;
-        const txId = data?.txnid || data?.tx_id || '';
-        const chkUrl = data?.checkout_url || '';
-        const qrStr = data?.qrString || data?.upi_string || '';
-        setPayuTxId(txId);
-        setPayuCheckoutUrl(chkUrl);
-        if (qrStr) {
-          setPayuQrString(qrStr);
-          return null;
-        }
-        return api.post('/payments/payu/qr', {
-          txnid: txId,
-          amount: totalPayable,
-          rider_name: kycData?.fullName || 'Rider',
-          mobile: kycData?.mobile || '',
-          email: kycData?.email || '',
-          notes: `PayU EV Ride ${rentalData?.vehicle_code || 'Rental'}`,
-          purpose: 'ride'
-        });
-      })
-      .then((qrRes: any) => {
-        if (!isMounted || !qrRes) return;
-        const qrData = qrRes?.data || qrRes;
-        const qrStr = qrData?.qrString || qrData?.upi_string || '';
-        if (qrStr) setPayuQrString(qrStr);
-      })
-      .catch((err) => {
-        console.error('PayU initiation error:', err);
-      });
-
-    return () => { isMounted = false; };
-  }, [payMethod, totalPayable, kycData?.fullName, kycData?.mobile, kycData?.email, rentalData?.vehicle_code]);
-
-  // Single authoritative PayU Initiation + Official S2S Dynamic QR for Split Online portion
-  useEffect(() => {
-    if (payMethod !== 'split' || onlineAmount <= 0) {
-      setSplitQrString('');
-      setSplitMerchantTranId('');
-      setSplitCheckoutUrl('');
-      return;
+    if (payMethod !== 'payu' && payMethod !== 'split') {
+      setPayuVerified(false);
     }
-    setPayuVerified(false);
-    setSplitQrString('');
-    let isMounted = true;
-
-    api.post('/payments/payu/initiate', {
-      amount: onlineAmount,
-      rider_name: kycData?.fullName || 'Rider',
-      mobile: kycData?.mobile || '',
-      email: kycData?.email || '',
-      notes: `Split Online PayU - ${rentalData?.vehicle_code || 'Rental'}`,
-      purpose: 'ride'
-    })
-      .then((res: any) => {
-        if (!isMounted) return;
-        const data = res?.data || res;
-        const txId = data?.txnid || data?.tx_id || '';
-        const chkUrl = data?.checkout_url || '';
-        const qrStr = data?.qrString || data?.upi_string || '';
-        setSplitMerchantTranId(txId);
-        setSplitCheckoutUrl(chkUrl);
-        if (qrStr) {
-          setSplitQrString(qrStr);
-          return null;
-        }
-        return api.post('/payments/payu/qr', {
-          txnid: txId,
-          amount: onlineAmount,
-          rider_name: kycData?.fullName || 'Rider',
-          mobile: kycData?.mobile || '',
-          email: kycData?.email || '',
-          notes: `Split PayU QR - ${rentalData?.vehicle_code || 'Rental'}`,
-          purpose: 'ride'
-        });
-      })
-      .then((qrRes: any) => {
-        if (!isMounted || !qrRes) return;
-        const qrData = qrRes?.data || qrRes;
-        const qrStr = qrData?.qrString || qrData?.upi_string || '';
-        if (qrStr) setSplitQrString(qrStr);
-      })
-      .catch((err) => {
-        console.error('Split PayU QR generation error:', err);
-      });
-
-    return () => { isMounted = false; };
-  }, [payMethod, onlineAmount, kycData?.fullName, kycData?.mobile, kycData?.email, rentalData?.vehicle_code]);
+  }, [payMethod]);
 
   // Listen for PayU callback postMessage from popup/iframe and verify with backend
   useEffect(() => {
@@ -1222,13 +1210,15 @@ export default function PaymentPage() {
         return;
       }
 
+      const idempotencyKey = `payu_${payMethod}_${kycData?.mobile || 'anon'}_${rentalData?.vehicle_code || 'ev'}_${targetAmount.toFixed(2)}`;
       const res: any = await api.post('/payments/payu/initiate', {
         amount: targetAmount,
         rider_name: kycData?.fullName || 'Rider',
         mobile: kycData?.mobile || '',
         email: kycData?.email || '',
         notes: `EV Ride ${rentalData?.vehicle_code || 'Rental'}`,
-        purpose: 'ride'
+        purpose: 'ride',
+        idempotency_key: idempotencyKey
       });
       const data = res?.data || res;
       const txId = data?.txnid || data?.tx_id || '';
@@ -1304,6 +1294,7 @@ export default function PaymentPage() {
 
   const canContinue = () => {
     if (payMethod === 'payu') return payuVerified;
+    if (payMethod === 'company_qr') return companyQrConfirmed;
     if (payMethod === 'split') return onlineAmount === 0 || payuVerified;
     if (payMethod === 'cash') return true;
     return false;
@@ -1314,6 +1305,7 @@ export default function PaymentPage() {
     setSavingDraft(true);
     const paymentData = {
       pay_method: payMethod,
+      payment_mode: payMethod === 'company_qr' ? 'Online Company QR' : payMethod,
       coupon: couponApplied ? coupon : '',
       discount,
       deposit,
@@ -1322,13 +1314,15 @@ export default function PaymentPage() {
       subtotal: baseRent,
       total_payable: totalPayable,
       cash_amount: payMethod === 'split' ? clampedCash : (payMethod === 'cash' ? totalPayable : 0),
-      online_amount: payMethod === 'split' ? onlineAmount : (payMethod === 'payu' ? totalPayable : 0),
+      online_amount: payMethod === 'split' ? onlineAmount : ((payMethod === 'payu' || payMethod === 'company_qr') ? totalPayable : 0),
       staff_collector: staffCollector,
       cash_receipt: cashReceipt,
-      payu_tx_id: payMethod === 'split' ? splitMerchantTranId : payuTxId,
+      company_qr_utr: companyQrUtr,
+      additional_remark: additionalRemark,
+      payu_tx_id: payMethod === 'split' ? splitMerchantTranId : (payMethod === 'company_qr' ? (companyQrUtr || `ICICI-QR-${Date.now().toString().slice(-6)}`) : payuTxId),
       payu_verified: payuVerified,
     };
-    const res = await saveDraft(3, 'Payment & Charges', { payment: paymentData });
+    const res = await saveDraft(4, 'Payment & Charges', { payment: paymentData });
     setSavingDraft(false);
     if (res.success && res.draft) {
       setActiveDraft(res.draft);
@@ -1343,6 +1337,7 @@ export default function PaymentPage() {
     if (!canContinue()) return;
     const paymentData = {
       pay_method: payMethod,
+      payment_mode: payMethod === 'company_qr' ? 'Online Company QR' : payMethod,
       coupon: couponApplied ? coupon : '',
       discount,
       deposit,
@@ -1351,17 +1346,19 @@ export default function PaymentPage() {
       subtotal: baseRent,
       total_payable: totalPayable,
       cash_amount: payMethod === 'split' ? clampedCash : (payMethod === 'cash' ? totalPayable : 0),
-      online_amount: payMethod === 'split' ? onlineAmount : (payMethod === 'payu' ? totalPayable : 0),
+      online_amount: payMethod === 'split' ? onlineAmount : ((payMethod === 'payu' || payMethod === 'company_qr') ? totalPayable : 0),
       staff_collector: staffCollector,
       cash_receipt: cashReceipt,
-      payu_tx_id: payMethod === 'split' ? splitMerchantTranId : payuTxId,
+      company_qr_utr: companyQrUtr,
+      additional_remark: additionalRemark,
+      payu_tx_id: payMethod === 'split' ? splitMerchantTranId : (payMethod === 'company_qr' ? (companyQrUtr || `ICICI-QR-${Date.now().toString().slice(-6)}`) : payuTxId),
       payu_verified: payuVerified,
     };
     localStorage.setItem('evegah_new_ride_payment', JSON.stringify(paymentData));
-    router.push('/new-rider/documents');
+    router.push('/new-rider/review');
   };
 
-  // Auto-advance to Step 4: Documents upon verified PayU payment
+  // Auto-advance to Step 5: Review & Confirm upon verified PayU payment
   useEffect(() => {
     if (!payuVerified) return;
     const t = setTimeout(() => {
@@ -1494,18 +1491,16 @@ export default function PaymentPage() {
                   {/* Card Header */}
                   <div className="nr-card-hdr">
                     <div>
-                      <h2>Step 3: Payment &amp; Charges</h2>
-                      <p>Collect payment and review applicable charges (Zero GST).</p>
+                      <h2>Step 4: Payment &amp; Charges</h2>
+                      <p>Collect payment and review applicable charges (Price is inclusive of GST).</p>
                     </div>
                   </div>
 
                   {/* Inner 2-col grid */}
                   <div className="pm-inner">
 
-                    {/* ── LEFT INNER — method + summary ── */}
+                    {/* ── LEFT INNER — Select Payment Method ONLY ── */}
                     <div className="pm-left">
-
-                      {/* 1. Payment Method */}
                       <div className="pm-sec-hd">1. Select Payment Method</div>
                       <div className="pm-tabs">
                         {PAY_TABS.map(t => (
@@ -1523,7 +1518,6 @@ export default function PaymentPage() {
                         ))}
                       </div>
 
-                      {/* Conditional input */}
                       <MethodDetail
                         method={payMethod}
                         totalPayable={totalPayable}
@@ -1540,10 +1534,18 @@ export default function PaymentPage() {
                         isCheckingPayU={isCheckingPayU}
                         splitQrString={splitQrString}
                         splitMerchantTranId={splitMerchantTranId}
+                        companyQrUtr={companyQrUtr}
+                        setCompanyQrUtr={setCompanyQrUtr}
+                        companyQrConfirmed={companyQrConfirmed}
+                        setCompanyQrConfirmed={setCompanyQrConfirmed}
+                        onGeneratePayU={handleInitiatePayUCheckout}
                       />
+                    </div>
 
+                    {/* ── RIGHT INNER — Payment Summary + Coupon + Additional Remark ── */}
+                    <div className="pm-right">
                       {/* 2. Payment Summary */}
-                      <div className="pm-sum-hd" style={{ marginTop: 16 }}>
+                      <div className="pm-sum-hd">
                         2. Payment Summary
                       </div>
                       <div className="pm-sum-row">
@@ -1576,14 +1578,10 @@ export default function PaymentPage() {
                       </div>
 
                       {/* Deposit note */}
-                      <div className="pm-dep-note">
+                      <div className="pm-dep-note" style={{ marginBottom: 20 }}>
                         <span style={{ display: 'flex', flexShrink: 0, marginTop: 1 }}><IShield /></span>
-                        Security deposit of ₹{deposit.toFixed(2)} is 100% refundable after the vehicle is returned in good condition. Zero GST applied.
+                        Security deposit of ₹{deposit.toFixed(2)} is 100% refundable after the vehicle is returned in good condition. Price is inclusive of GST.
                       </div>
-                    </div>
-
-                    {/* ── RIGHT INNER — coupon + breakdown ── */}
-                    <div className="pm-right">
 
                       {/* 3. Apply Coupon */}
                       <div className="pm-sec-hd">3. Apply Coupon (Optional)</div>
@@ -1612,34 +1610,18 @@ export default function PaymentPage() {
                         </div>
                       )}
 
-                      {/* Charges Breakdown */}
-                      <div className="pm-bk-hd">Charges Breakdown</div>
-                      {[
-                        { l: 'Plan', v: `${rentalData?.plan_type || 'Daily Plan'} (${durationDays} Day${durationDays > 1 ? 's' : ''})` },
-                        { l: 'Vehicle', v: vehicleDisplayName },
-                        { l: 'Battery', v: batteryDisplayId },
-                        { l: 'Plan Rate', v: `₹${baseRent.toFixed(2)}` },
-                        { l: 'Expected Duration', v: `${durationDays} Day${durationDays > 1 ? 's' : ''}` },
-                      ].map(r => (
-                        <div key={r.l} className="pm-bk-row">
-                          <span className="pm-bk-label">{r.l}</span>
-                          <span className="pm-bk-val">{r.v}</span>
-                        </div>
-                      ))}
-
-                      {/* Includes */}
-                      <div className="pm-inc-hd">Includes</div>
-                      {[
-                        'Unlimited kms',
-                        'Battery swap included',
-                        'Roadside assistance',
-                        'Maintenance & insurance support',
-                      ].map(inc => (
-                        <div key={inc} className="pm-inc-row">
-                          <span className="pm-inc-ic" style={{ color: '#22C55E' }}><ICheck s={14} /></span>
-                          {inc}
-                        </div>
-                      ))}
+                      {/* 4. Additional Remark / Information */}
+                      <div className="pm-fld" style={{ marginTop: 18 }}>
+                        <label>Additional Remark / Information <span className="opt">(Optional)</span></label>
+                        <textarea
+                          className="nr-inp"
+                          rows={2}
+                          style={{ height: 'auto', padding: '10px 12px', resize: 'vertical' }}
+                          placeholder="Enter any additional payment notes, remarks, or special instructions (will appear on receipt)..."
+                          value={additionalRemark}
+                          onChange={(e) => setAdditionalRemark(e.target.value)}
+                        />
+                      </div>
                     </div>
 
                   </div>{/* end pm-inner */}
@@ -1648,7 +1630,7 @@ export default function PaymentPage() {
                 {/* Footer Actions */}
                 <div className="nr-footer-actions">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Link href="/new-rider/rental" className="nr-prev-btn"><ILeft /> Previous</Link>
+                    <Link href="/new-rider/documents" className="nr-prev-btn"><ILeft /> Previous</Link>
                     <button
                       type="button"
                       onClick={handleSaveDraft}
@@ -1698,7 +1680,7 @@ export default function PaymentPage() {
                       disabled={!canContinue()}
                       onClick={handleNextStep}
                     >
-                      Continue to Documents
+                      Continue to Review &amp; Confirm
                       <IArr s={12} />
                     </button>
                   </div>

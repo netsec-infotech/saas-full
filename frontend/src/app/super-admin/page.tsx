@@ -730,7 +730,9 @@ const CSS = `
 `;
 
 export default function SuperAdminDashboard() {
-  const [selectedRange, setSelectedRange] = useState('01 May 2024 - 31 May 2024');
+  const [selectedRange, setSelectedRange] = useState('All Time Records');
+  const [startDate, setStartDate] = useState<string>('');
+  const [endDate, setEndDate] = useState<string>('');
   const [isDateDropdownOpen, setIsDateDropdownOpen] = useState(false);
   const [saUserName, setSaUserName] = useState('Super Admin');
   const [saUserInitials, setSaUserInitials] = useState('SA');
@@ -768,17 +770,94 @@ export default function SuperAdminDashboard() {
     }
   };
 
-  const fetchBackendStats = async (zoneVal?: string) => {
+  const resolveRangeDates = (range: string): { s: string; e: string } => {
+    const toYMD = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const now = new Date();
+    if (range === 'Today (Live Operations)') {
+      const t = toYMD(now);
+      return { s: t, e: t };
+    }
+    if (range === 'This Week') {
+      const past = new Date(now);
+      past.setDate(past.getDate() - 7);
+      return { s: toYMD(past), e: toYMD(now) };
+    }
+    if (range === 'This Month') {
+      return { s: toYMD(new Date(now.getFullYear(), now.getMonth(), 1)), e: toYMD(new Date(now.getFullYear(), now.getMonth() + 1, 0)) };
+    }
+    if (range === 'This Quarter') {
+      const qStartMonth = Math.floor(now.getMonth() / 3) * 3;
+      return { s: toYMD(new Date(now.getFullYear(), qStartMonth, 1)), e: toYMD(now) };
+    }
+    if (range === 'This Year') {
+      return { s: `${now.getFullYear()}-01-01`, e: `${now.getFullYear()}-12-31` };
+    }
+    if (range === '01 May 2024 - 31 May 2024') {
+      return { s: '2024-05-01', e: '2024-05-31' };
+    }
+    return { s: '', e: '' };
+  };
+
+  const fetchBackendStats = async (zoneVal?: string, sDate?: string, eDate?: string) => {
     try {
       const z = zoneVal !== undefined ? zoneVal : selectedZone;
-      const queryParam = z && z !== 'All Zones' ? `?zone=${encodeURIComponent(z)}` : '';
-      const res = await api.get(`/stats/super-admin${queryParam}`);
+      const s = sDate !== undefined ? sDate : startDate;
+      const e = eDate !== undefined ? eDate : endDate;
+      const params = new URLSearchParams();
+      if (z && z !== 'All Zones') params.set('zone', z);
+      if (s && e) {
+        params.set('startDate', s);
+        params.set('endDate', e);
+      }
+      const qs = params.toString();
+      const res = await api.get(`/stats/super-admin${qs ? `?${qs}` : ''}`);
       if (res.status === 'success' && res.data) {
         setLiveStats(res.data);
       }
     } catch (err) {
       console.warn('Backend stats fetch failed, using live fallbacks:', err);
     }
+  };
+
+  const handleExportReport = () => {
+    const data = liveStats || {};
+    const rows = [
+      ['Evegah Mobility - Super Admin Platform Report'],
+      ['Zone Filter', selectedZone],
+      ['Date Range', selectedRange],
+      ['Generated At', new Date().toLocaleString('en-IN')],
+      [],
+      ['--- PLATFORM KPIs ---'],
+      ['Metric', 'Value'],
+      ['Total Users', data.totalUsers ?? 0],
+      ['Total Franchises', data.totalFranchises ?? 0],
+      ['Active Subscriptions', data.activeSubscriptions ?? 0],
+      ['MRR / Revenue', data.mrr ?? '₹0'],
+      ['Total Vehicles', data.totalVehicles?.value ?? '0 EVs'],
+      ['Total Batteries', data.totalBatteries?.value ?? '0 Batteries'],
+      ['Total IoT Devices', data.totalIoT?.value ?? '0 Connected'],
+      ['CO2 Savings', data.co2Savings?.value ?? '0 kg CO2'],
+      ['Total Swaps', data.totalSwaps?.value ?? '0 Swaps'],
+      [],
+      ['--- REVENUE BY ZONE ---'],
+      ['Zone', 'Bookings', 'Revenue', 'Growth'],
+      ...(data.revenueByZone || []).map((z: any) => [`"${z.zone || ''}"`, z.tenants ?? 0, `"${z.mrr || '₹0'}"`, z.growth || '']),
+      [],
+      ['--- TOP PLANS BY REVENUE ---'],
+      ['Plan Name', 'Revenue'],
+      ...(data.topPlans || []).map((p: any) => [`"${p.name || ''}"`, `"${p.val || '₹0'}"`]),
+      [],
+      ['--- RECENT TRANSACTIONS ---'],
+      ['Title', 'Description', 'Amount', 'Time'],
+      ...(data.recentTransactions || []).map((t: any) => [`"${t.title || ''}"`, `"${t.desc || ''}"`, `"${t.val || '₹0'}"`, `"${t.time || ''}"`])
+    ];
+    const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(r => r.join(',')).join('\n');
+    const link = document.createElement('a');
+    link.setAttribute('href', encodeURI(csvContent));
+    link.setAttribute('download', `SuperAdmin_Report_${selectedZone.replace(/\s+/g, '_')}_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   useEffect(() => {
@@ -832,20 +911,32 @@ export default function SuperAdminDashboard() {
     }
   }, [router]);
 
-  // Reactive listener for zone changes from TopBar
+  // Reactive listener for zone & date changes from TopBar
   useEffect(() => {
-    const handleActiveZone = () => {
-      const activeZone = localStorage.getItem('evegah_selected_zone') || localStorage.getItem('evegah_active_zone') || 'All Zones';
+    const handleFilters = () => {
+      const activeZone = localStorage.getItem('evegah_active_zone') || localStorage.getItem('evegah_selected_zone') || 'All Zones';
+      const s = localStorage.getItem('evegah_filter_start_date') || '';
+      const e = localStorage.getItem('evegah_filter_end_date') || '';
+      const txt = localStorage.getItem('evegah_filter_date_text') || 'All Time Records';
       setSelectedZone(activeZone);
-      fetchBackendStats(activeZone);
+      if (s && e) {
+        setStartDate(s);
+        setEndDate(e);
+        setSelectedRange(txt);
+      }
+      fetchBackendStats(activeZone, s, e);
     };
 
-    handleActiveZone();
-    window.addEventListener('evegah_active_zone_changed', handleActiveZone);
-    window.addEventListener('storage', handleActiveZone);
+    handleFilters();
+    window.addEventListener('evegah_active_zone_changed', handleFilters);
+    window.addEventListener('evegah_zone_changed', handleFilters);
+    window.addEventListener('evegah_date_filter_changed', handleFilters);
+    window.addEventListener('storage', handleFilters);
     return () => {
-      window.removeEventListener('evegah_active_zone_changed', handleActiveZone);
-      window.removeEventListener('storage', handleActiveZone);
+      window.removeEventListener('evegah_active_zone_changed', handleFilters);
+      window.removeEventListener('evegah_zone_changed', handleFilters);
+      window.removeEventListener('evegah_date_filter_changed', handleFilters);
+      window.removeEventListener('storage', handleFilters);
     };
   }, []);
 
@@ -857,7 +948,14 @@ export default function SuperAdminDashboard() {
         <div className="ev-main">
           
           {/* TopBar with filter, profile, and zone selection matching other pages */}
-          <TopBar />
+          <TopBar
+            onDateChange={(s, e, txt) => {
+              setStartDate(s);
+              setEndDate(e);
+              setSelectedRange(txt);
+              fetchBackendStats(selectedZone, s, e);
+            }}
+          />
 
           <div className="ev-body">
             
@@ -897,16 +995,20 @@ export default function SuperAdminDashboard() {
                     {[
                       'Today (Live Operations)',
                       'This Week',
-                      '01 May 2024 - 31 May 2024',
+                      'This Month',
                       'This Quarter',
-                      'This Year'
+                      'This Year',
+                      'All Time Records'
                     ].map((range) => (
                       <button
                         key={range}
                         onClick={() => {
+                          const { s, e } = resolveRangeDates(range);
                           setSelectedRange(range);
+                          setStartDate(s);
+                          setEndDate(e);
                           setIsDateDropdownOpen(false);
-                          fetchBackendStats(selectedZone);
+                          fetchBackendStats(selectedZone, s, e);
                         }}
                         style={{
                           background: selectedRange === range ? '#EEF2FF' : 'transparent',
@@ -927,7 +1029,7 @@ export default function SuperAdminDashboard() {
                 )}
               </div>
 
-              <button className="sa-export-btn" onClick={() => window.print()}>Export Report</button>
+              <button className="sa-export-btn" onClick={handleExportReport}>Export Report</button>
             </div>
 
             {/* KPI Cards Row (5 columns) */}

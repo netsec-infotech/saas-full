@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 const { getCache, setCache, delByPattern } = require('../redis');
+const { calculateRentalPrice } = require('../utils/pricingCalculator');
 
 // Ensure zone schema columns exist
 (async () => {
@@ -249,10 +250,15 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/zones/pricing?zone=Daman%20SF
+// GET /api/zones/pricing?zone=Daman%20SF&channel=registration|rider_app|all
 router.get('/pricing', async (req, res) => {
   try {
-    const { zone, zone_id } = req.query;
+    const { zone, zone_id, channel } = req.query;
+    const isVisibleForChannel = (item) => {
+      const vis = (item && (item.visibility || item.channel)) || 'both';
+      if (!channel || channel === 'all' || vis === 'both') return true;
+      return vis === channel;
+    };
     let query = 'SELECT * FROM zones WHERE 1=1';
     const params = [];
     if (zone_id) {
@@ -280,7 +286,7 @@ router.get('/pricing', async (req, res) => {
     // 1. Map minute pricing options
     if (Array.isArray(pricingObj.minutePricing) && pricingObj.minutePricing.length > 0) {
       pricingObj.minutePricing.forEach((m, idx) => {
-        if (m.status !== false) {
+        if (m.status !== false && isVisibleForChannel(m)) {
           const rate = parseFloat(m.ratePerMinute || 0);
           const unlock = parseFloat(m.unlockFee || 0);
           const minMins = parseInt(m.minMinutes || 10, 10);
@@ -302,6 +308,7 @@ router.get('/pricing', async (req, res) => {
             deposit: parseFloat(m.deposit !== undefined && m.deposit !== null ? m.deposit : 0),
             deposit_amount: parseFloat(m.deposit !== undefined && m.deposit !== null ? m.deposit : 0),
             model: m.model,
+            visibility: m.visibility || m.channel || 'both',
             is_minute: true
           });
         }
@@ -311,7 +318,7 @@ router.get('/pricing', async (req, res) => {
     // 2. Map hourly pricing options
     if (Array.isArray(pricingObj.hourlyPricing) && pricingObj.hourlyPricing.length > 0) {
       pricingObj.hourlyPricing.forEach((h, idx) => {
-        if (h.status !== false) {
+        if (h.status !== false && isVisibleForChannel(h)) {
           packages.push({
             id: h.id ? `hourly_${h.id}` : `hourly_${idx + 1}`,
             name: `${h.model || 'Standard EV'} Hourly (${h.roundingRule || 'Per Hour'})`,
@@ -327,6 +334,7 @@ router.get('/pricing', async (req, res) => {
             deposit_amount: parseFloat(h.deposit !== undefined && h.deposit !== null ? h.deposit : 0),
             model: h.model,
             roundingRule: h.roundingRule,
+            visibility: h.visibility || h.channel || 'both',
             is_hourly: true
           });
         }
@@ -336,6 +344,7 @@ router.get('/pricing', async (req, res) => {
     // 3. Map multi-day / package pricing options
     if (Array.isArray(pricingObj.packages) && pricingObj.packages.length > 0) {
       pricingObj.packages.forEach((p, idx) => {
+        if (!isVisibleForChannel(p)) return;
         const days = parseFloat(p.duration || p.duration_days || 1);
         const hours = p.duration_hours ? parseFloat(p.duration_hours) : (days * 24);
         packages.push({
@@ -350,7 +359,8 @@ router.get('/pricing', async (req, res) => {
           base_fare: parseFloat(p.price || p.base_fare || 0),
           deposit: parseFloat(p.deposit !== undefined && p.deposit !== null ? p.deposit : (pricingObj.securityDeposit || 0)),
           deposit_amount: parseFloat(p.deposit !== undefined && p.deposit !== null ? p.deposit : (pricingObj.securityDeposit || 0)),
-          model: p.model || 'All Models'
+          model: p.model || 'All Models',
+          visibility: p.visibility || p.channel || 'both'
         });
       });
     }
@@ -373,6 +383,86 @@ router.get('/pricing', async (req, res) => {
   } catch (err) {
     console.error('Error fetching zone pricing:', err);
     res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
+// POST /api/zones/calculate-price - Authoritative server-side rental price calculation
+router.post('/calculate-price', async (req, res) => {
+  try {
+    const {
+      zone,
+      zone_id,
+      model,
+      packageId,
+      packageName,
+      rateType,
+      startDateTime,
+      returnDateTime,
+      durationHours,
+      durationDays,
+      durationMinutes,
+      couponCode,
+      lateReturnMinutes,
+    } = req.body || {};
+
+    let query = 'SELECT * FROM zones WHERE 1=1';
+    const params = [];
+    if (zone_id) {
+      params.push(zone_id);
+      query += ' AND id = $' + params.length;
+    } else if (zone) {
+      params.push('%' + String(zone).trim() + '%');
+      query += ' AND name ILIKE $' + params.length;
+    }
+    query += ' LIMIT 1';
+
+    const result = await db.query(query, params);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'Zone not found for pricing calculation' });
+    }
+
+    const z = result.rows[0];
+    const pricingObj = typeof z.pricing === 'string' ? JSON.parse(z.pricing || '{}') : (z.pricing || {});
+
+    // Validate coupon discount on backend if couponCode provided
+    let couponDiscount = Number(req.body.couponDiscount || 0);
+    if (couponCode) {
+      const cRes = await db.query(
+        `SELECT * FROM coupons WHERE LOWER(code) = LOWER($1) AND LOWER(COALESCE(status, 'active')) = 'active' LIMIT 1`,
+        [String(couponCode).trim()]
+      ).catch(() => ({ rows: [] }));
+      if (cRes.rows[0]) {
+        const c = cRes.rows[0];
+        const preCalc = calculateRentalPrice(pricingObj, {
+          model, packageId, packageName, rateType, startDateTime, returnDateTime, durationHours, durationDays, durationMinutes,
+        });
+        if (c.discount_type === 'percent' || c.type === 'percent') {
+          couponDiscount = Math.round((preCalc.subtotal * Number(c.discount_value || c.discount || 0)) / 100);
+          if (c.max_discount_amount) couponDiscount = Math.min(couponDiscount, Number(c.max_discount_amount));
+        } else {
+          couponDiscount = Number(c.discount_value || c.discount || 0);
+        }
+      }
+    }
+
+    const breakdown = calculateRentalPrice(pricingObj, {
+      model,
+      packageId,
+      packageName,
+      rateType,
+      startDateTime,
+      returnDateTime,
+      durationHours,
+      durationDays,
+      durationMinutes,
+      couponDiscount,
+      lateReturnMinutes,
+    });
+
+    return res.json({ status: 'success', data: breakdown });
+  } catch (err) {
+    console.error('Price calculation error:', err);
+    return res.status(500).json({ status: 'error', message: 'Failed to calculate rental price' });
   }
 });
 

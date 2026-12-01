@@ -162,6 +162,10 @@ router.post('/swap', async (req, res) => {
       new_battery_id,
       new_battery_soc,
       amount,
+      is_free,
+      time_in,
+      time_out,
+      technician_name,
       payment_mode,
       payment_ref,
       zone,
@@ -175,6 +179,9 @@ router.post('/swap', async (req, res) => {
     }
 
     const swapId = `SW-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const resolvedAmount = is_free ? 0 : (amount !== undefined && amount !== null && amount !== '' ? parseFloat(amount) : 0);
+    const resolvedOperator = technician_name || operator || 'Station Staff';
+    const timeNote = (time_in || time_out) ? ` [In: ${time_in || '—'}, Out: ${time_out || '—'}]` : '';
 
     const insertSql = `
       INSERT INTO battery_swaps (
@@ -194,16 +201,16 @@ router.post('/swap', async (req, res) => {
       parseInt(old_battery_soc) || 15,
       new_battery_id,
       parseInt(new_battery_soc) || 98,
-      parseFloat(amount) || 150.00,
-      payment_mode || 'UPI',
+      resolvedAmount,
+      is_free ? 'Free' : (payment_mode || 'UPI'),
       payment_ref || '',
       zone || 'Gotri Zone',
       station || `${zone || 'Gotri'} Station`,
-      operator || 'Station Staff',
+      resolvedOperator,
       '42s',
       'Automated',
       'Completed',
-      notes || 'Battery swapped at station'
+      `${notes || 'Battery swapped at station'}${timeNote}`
     ]);
 
     // Update old battery status -> charging
@@ -231,13 +238,25 @@ router.post('/swap', async (req, res) => {
       `, [vehicle_number || null, rider_name || null, new_battery_id]).catch(() => {});
     }
 
-    // Update active rider in renters table if vehicle or rider matches
-    if (vehicle_number || rider_name) {
-      await db.query(`
-        UPDATE renters SET 
-          battery_id = $1 
-        WHERE (vehicle_id = $2 OR rider_name ILIKE $3) AND status ILIKE '%active%'
-      `, [new_battery_id, vehicle_number || '', rider_name || '']).catch(() => {});
+    // Update active rider in renters table if vehicle or rider matches (and accumulate Pay Later charges)
+    const isPayLater = String(payment_mode || '').toLowerCase().includes('later') || req.body.pay_later === true;
+    const swapAmt = parseFloat(amount) || 0;
+    if (vehicle_number || rider_name || req.body.renter_id) {
+      await db.query(`ALTER TABLE renters ADD COLUMN IF NOT EXISTS pending_swap_charges NUMERIC DEFAULT 0`).catch(() => {});
+      if (isPayLater && swapAmt > 0) {
+        await db.query(`
+          UPDATE renters SET 
+            battery_id = $1,
+            pending_swap_charges = COALESCE(pending_swap_charges, 0) + $2
+          WHERE (id::text = $3 OR vehicle_id = $4 OR rider_name ILIKE $5) AND status ILIKE '%active%'
+        `, [new_battery_id, swapAmt, String(req.body.renter_id || ''), vehicle_number || '', rider_name || '']).catch(() => {});
+      } else {
+        await db.query(`
+          UPDATE renters SET 
+            battery_id = $1 
+          WHERE (id::text = $2 OR vehicle_id = $3 OR rider_name ILIKE $4) AND status ILIKE '%active%'
+        `, [new_battery_id, String(req.body.renter_id || ''), vehicle_number || '', rider_name || '']).catch(() => {});
+      }
     }
 
     try {

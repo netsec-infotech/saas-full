@@ -889,6 +889,39 @@ export default function PaymentHistoryPage() {
                                     Verify
                                   </button>
                                 )}
+                                <a
+                                  href={`${(process.env.NEXT_PUBLIC_API_URL || '/api').replace(/\/$/, '')}/receipts/${encodeURIComponent(r.tx_id || r.reference_id)}?type=transaction`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="action-copy-btn"
+                                  style={{ background: '#ECFDF5', color: '#15803D', borderColor: '#BBF7D0', textDecoration: 'none' }}
+                                  title="View / Print / Download Transaction Receipt"
+                                >
+                                  📄 Receipt
+                                </a>
+                                <button
+                                  type="button"
+                                  className="action-copy-btn"
+                                  style={{ background: '#EFF6FF', color: '#1D4ED8', borderColor: '#BFDBFE' }}
+                                  onClick={async () => {
+                                    if (!r.mobile) { alert('No mobile number on this transaction'); return; }
+                                    try {
+                                      await api.post(`/rides/${encodeURIComponent(r.tx_id || r.id)}/send-whatsapp`, {
+                                        mobile: r.mobile,
+                                        name: r.rider_name,
+                                        invoice_no: r.tx_id,
+                                        plan: r.purpose || 'Payment Transaction',
+                                        amount: r.amount
+                                      });
+                                      alert(`Receipt sent via WhatsApp to ${r.mobile}`);
+                                    } catch (e: any) {
+                                      alert(e?.message || 'WhatsApp dispatch failed. Check WhatsApp API configuration.');
+                                    }
+                                  }}
+                                  title="Send Receipt on WhatsApp"
+                                >
+                                  💬 WA
+                                </button>
                                 <button
                                   className="action-copy-btn"
                                   onClick={() => copyToClipboard(r.reference_id || r.tx_id)}

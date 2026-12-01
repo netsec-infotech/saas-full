@@ -177,9 +177,12 @@ function PricingForm() {
   const [newHourlyGracePeriod, setNewHourlyGracePeriod] = useState('0');
   const [newHourlyRoundingRule, setNewRoundingRule] = useState('Per 15 Minutes');
   const [newHourlyDeposit, setNewHourlyDeposit] = useState('');
+  const [newHourlyVisibility, setNewHourlyVisibility] = useState<'both' | 'registration' | 'rider_app'>('both');
 
   // Package inline form states
   const [newPkgDeposit, setNewPkgDeposit] = useState('');
+  const [newPkgVisibility, setNewPkgVisibility] = useState<'both' | 'registration' | 'rider_app'>('both');
+  const [newMinuteVisibility, setNewMinuteVisibility] = useState<'both' | 'registration' | 'rider_app'>('both');
 
   const handleAddHourlyRow = () => {
     if (!newHourlyBasePrice || !newHourlyExtraPrice) {
@@ -195,6 +198,7 @@ function PricingForm() {
       gracePeriod: newHourlyGracePeriod || '0',
       roundingRule: newHourlyRoundingRule,
       deposit: newHourlyDeposit || '0',
+      visibility: newHourlyVisibility,
       status: true,
       imgSrc: matched ? matched.image : '/assets/city.png'
     };
@@ -203,6 +207,7 @@ function PricingForm() {
     setNewHourlyExtraPrice('');
     setNewHourlyGracePeriod('0');
     setNewHourlyDeposit('');
+    setNewHourlyVisibility('both');
     setIsAddingHourly(false);
   };
 
@@ -317,7 +322,8 @@ function PricingForm() {
       duration_days: durVal,
       duration_hours: durVal * 24,
       price: parseFloat(newPkgPrice),
-      deposit: parseFloat(newPkgDeposit) || 0
+      deposit: parseFloat(newPkgDeposit) || 0,
+      visibility: newPkgVisibility
     };
     setPackages(prev => [...prev, newPkg]);
     setNewPkgName('Daily');
@@ -325,6 +331,7 @@ function PricingForm() {
     setPkgType('Daily');
     setNewPkgPrice('');
     setNewPkgDeposit('');
+    setNewPkgVisibility('both');
     setIsAddingPackage(false);
   };
 
@@ -364,11 +371,17 @@ function PricingForm() {
       minMinutes: minuteMinTime || '10',
       gracePeriod: minuteGracePeriod || '3',
       deposit: minuteDeposit || '200',
+      visibility: newMinuteVisibility,
       status: true,
       imgSrc: modelObj.image
     };
     setMinuteRows(prev => [...prev.filter(r => r.model !== newMinuteModel), newRow]);
+    setNewMinuteVisibility('both');
     setIsAddingMinute(false);
+  };
+
+  const handleMinuteRowChange = (id: number, field: string, value: any) => {
+    setMinuteRows(prev => prev.map(row => (row.id === id ? { ...row, [field]: value } : row)));
   };
 
   const handleMinuteDelete = (id: number) => {
@@ -565,7 +578,7 @@ function PricingForm() {
               {isAddingHourly && (
                 <div className="zp-pkg-form-box">
                   <h4 style={{ margin: '0 0 12px 0', fontSize: '13.5px', color: '#1E293B', fontWeight: 700 }}>New Hourly Rate Details</h4>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr 1.2fr auto', gap: '12px', alignItems: 'end' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr 1.1fr 1.1fr auto', gap: '12px', alignItems: 'end' }}>
                     <div className="zp-form-group">
                       <label className="zp-form-label">Model</label>
                       <select 
@@ -630,6 +643,18 @@ function PricingForm() {
                         <option value="Per Hour">Per Hour</option>
                       </select>
                     </div>
+                    <div className="zp-form-group">
+                      <label className="zp-form-label">Show In</label>
+                      <select 
+                        className="zp-form-select"
+                        value={newHourlyVisibility}
+                        onChange={(e) => setNewHourlyVisibility(e.target.value as any)}
+                      >
+                        <option value="both">Both (App &amp; Reg.)</option>
+                        <option value="registration">Registration Form</option>
+                        <option value="rider_app">Rider App</option>
+                      </select>
+                    </div>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button className="zp-btn-primary" style={{ padding: '10px 14px' }} onClick={handleAddHourlyRow}>Add</button>
                       <button className="zp-btn-cancel-pkg" onClick={() => setIsAddingHourly(false)}>Cancel</button>
@@ -642,19 +667,20 @@ function PricingForm() {
                 <table className="zp-table">
                   <thead>
                     <tr>
-                      <th style={{ width: '20%' }}>Model</th>
-                      <th style={{ width: '15%' }}>Base Price (Per Hour)</th>
-                      <th style={{ width: '15%' }}>Deposit (₹)</th>
-                      <th style={{ width: '15%' }}>Extra Price (Per Extra 15 Min)</th>
-                      <th style={{ width: '15%' }}>Grace Period (Minutes)</th>
+                      <th style={{ width: '16%' }}>Model</th>
+                      <th style={{ width: '13%' }}>Base Price (Per Hour)</th>
+                      <th style={{ width: '12%' }}>Deposit (₹)</th>
+                      <th style={{ width: '14%' }}>Extra Price (Per Extra 15 Min)</th>
+                      <th style={{ width: '13%' }}>Grace Period (Minutes)</th>
                       <th style={{ width: '12%' }}>Rounding Rule</th>
+                      <th style={{ width: '12%' }}>Show In</th>
                       <th style={{ width: '8%', textAlign: 'center' }}>Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {hourlyRows.length === 0 ? (
                       <tr>
-                        <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: '#64748B' }}>
+                        <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: '#64748B' }}>
                           No hourly rates configured yet. Click "Add Hourly Rate" to add one.
                         </td>
                       </tr>
@@ -731,6 +757,18 @@ function PricingForm() {
                               <option value="Per 15 Minutes">Per 15 Minutes</option>
                               <option value="Per 30 Minutes">Per 30 Minutes</option>
                               <option value="Per Hour">Per Hour</option>
+                            </select>
+                          </td>
+                          <td>
+                            <select
+                              className="zp-select-inline"
+                              value={row.visibility || 'both'}
+                              onChange={(e) => handleHourlyRowChange(row.id, 'visibility', e.target.value)}
+                              style={{ fontWeight: 600, fontSize: '12px' }}
+                            >
+                              <option value="both">Both (App &amp; Reg.)</option>
+                              <option value="registration">Registration Form</option>
+                              <option value="rider_app">Rider App</option>
                             </select>
                           </td>
                           <td style={{ textAlign: 'center' }}>
@@ -866,6 +904,19 @@ function PricingForm() {
                         onChange={(e) => setMinuteDeposit(e.target.value)}
                       />
                     </div>
+
+                    <div className="zp-form-group">
+                      <label className="zp-form-label">Show In</label>
+                      <select
+                        className="zp-form-select"
+                        value={newMinuteVisibility}
+                        onChange={(e) => setNewMinuteVisibility(e.target.value as any)}
+                      >
+                        <option value="both">Both (App &amp; Reg.)</option>
+                        <option value="registration">Registration Form</option>
+                        <option value="rider_app">Rider App</option>
+                      </select>
+                    </div>
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '18px' }}>
@@ -898,6 +949,7 @@ function PricingForm() {
                       <th>Min Duration</th>
                       <th>Grace Period</th>
                       <th>Deposit</th>
+                      <th>Show In</th>
                       <th>Status</th>
                       <th style={{ width: '80px', textAlign: 'center' }}>Actions</th>
                     </tr>
@@ -905,7 +957,7 @@ function PricingForm() {
                   <tbody>
                     {minuteRows.length === 0 ? (
                       <tr>
-                        <td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: '#94A3B8' }}>
+                        <td colSpan={9} style={{ textAlign: 'center', padding: '32px', color: '#94A3B8' }}>
                           No minute pricing rates configured. Click &quot;Add Model Rate&quot; above to configure rates.
                         </td>
                       </tr>
@@ -928,6 +980,18 @@ function PricingForm() {
                           <td>{row.minMinutes || '10'} mins</td>
                           <td>{row.gracePeriod || '3'} mins</td>
                           <td style={{ fontWeight: 600, color: '#0F172A' }}>₹{row.deposit || '0'}</td>
+                          <td>
+                            <select
+                              className="zp-select-inline"
+                              value={row.visibility || 'both'}
+                              onChange={(e) => handleMinuteRowChange(row.id, 'visibility', e.target.value)}
+                              style={{ fontWeight: 600, fontSize: '12px' }}
+                            >
+                              <option value="both">Both (App &amp; Reg.)</option>
+                              <option value="registration">Registration Form</option>
+                              <option value="rider_app">Rider App</option>
+                            </select>
+                          </td>
                           <td>
                             <span className="zp-badge zp-badge-active" style={{ background: '#DCFCE7', color: '#16A34A', fontSize: '11px', padding: '3px 8px', borderRadius: '6px', fontWeight: 700 }}>
                               Active
@@ -1008,7 +1072,7 @@ function PricingForm() {
               {isAddingPackage && (
                 <div className="zp-pkg-form-box">
                   <h4 style={{ margin: '0 0 12px 0', fontSize: '13.5px', color: '#1E293B', fontWeight: 700 }}>New Package Details</h4>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.2fr 1.2fr 1.2fr 1fr 1fr auto', gap: '12px', alignItems: 'end' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1.1fr 1.1fr 0.9fr 0.9fr 0.9fr 1.1fr auto', gap: '12px', alignItems: 'end' }}>
                     <div className="zp-form-group">
                       <label className="zp-form-label">Model</label>
                       <select 
@@ -1098,6 +1162,18 @@ function PricingForm() {
                         onChange={(e) => setNewPkgDeposit(e.target.value)}
                       />
                     </div>
+                    <div className="zp-form-group">
+                      <label className="zp-form-label">Show In</label>
+                      <select
+                        className="zp-form-select"
+                        value={newPkgVisibility}
+                        onChange={(e) => setNewPkgVisibility(e.target.value as any)}
+                      >
+                        <option value="both">Both (App &amp; Reg.)</option>
+                        <option value="registration">Registration Form</option>
+                        <option value="rider_app">Rider App</option>
+                      </select>
+                    </div>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button className="zp-btn-primary" style={{ padding: '10px 14px' }} onClick={handleAddPackage}>Add</button>
                       <button className="zp-btn-cancel-pkg" onClick={() => setIsAddingPackage(false)}>Cancel</button>
@@ -1110,18 +1186,19 @@ function PricingForm() {
                 <table className="zp-table">
                   <thead>
                     <tr>
-                      <th style={{ width: '20%' }}>Model</th>
-                      <th style={{ width: '25%' }}>Package Name</th>
-                      <th style={{ width: '15%' }}>Duration</th>
-                      <th style={{ width: '15%' }}>Price (₹)</th>
-                      <th style={{ width: '15%' }}>Deposit (₹)</th>
-                      <th style={{ width: '10%', textAlign: 'center' }}>Actions</th>
+                      <th style={{ width: '16%' }}>Model</th>
+                      <th style={{ width: '21%' }}>Package Name</th>
+                      <th style={{ width: '13%' }}>Duration</th>
+                      <th style={{ width: '13%' }}>Price (₹)</th>
+                      <th style={{ width: '13%' }}>Deposit (₹)</th>
+                      <th style={{ width: '16%' }}>Show In</th>
+                      <th style={{ width: '8%', textAlign: 'center' }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {packages.length === 0 ? (
                       <tr>
-                        <td colSpan={6} style={{ textAlign: 'center', padding: '48px 24px', color: '#64748B' }}>
+                        <td colSpan={7} style={{ textAlign: 'center', padding: '48px 24px', color: '#64748B' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="1.5">
                               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
@@ -1240,6 +1317,18 @@ function PricingForm() {
                               />
                               <span style={{ position: 'absolute', left: '7px', top: '50%', transform: 'translateY(-50%)', color: '#059669', fontWeight: 700, fontSize: '12px' }}>₹</span>
                             </div>
+                          </td>
+                          <td>
+                            <select
+                              className="zp-select-inline"
+                              value={pkg.visibility || 'both'}
+                              onChange={(e) => handlePackageChange(pkg.id, 'visibility', e.target.value)}
+                              style={{ fontWeight: 600, fontSize: '12px', width: '100%', padding: '6px 8px' }}
+                            >
+                              <option value="both">Both (App &amp; Reg.)</option>
+                              <option value="registration">Registration Form</option>
+                              <option value="rider_app">Rider App</option>
+                            </select>
                           </td>
                           <td style={{ textAlign: 'center' }}>
                             <button 

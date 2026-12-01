@@ -4,6 +4,11 @@ const db = require('../db');
 const { sendWhatsAppReceipt } = require('../utils/whatsapp');
 const { delByPattern } = require('../redis');
 const { verifyPayUPaymentWithGateway } = require('./payu');
+const { generateNextRideId, resolveOrCreateRiderId, migrateLegacyIds } = require('../utils/idGenerator');
+const { calculateRentalPrice } = require('../utils/pricingCalculator');
+
+// Run idempotent legacy ID migration once on startup
+migrateLegacyIds().catch(() => {});
 
 // 1. POST /api/rides/new - New Ride Registration (Direct to Renters Table)
 router.post('/new', async (req, res) => {
@@ -35,29 +40,70 @@ router.post('/new', async (req, res) => {
       return res.status(400).json({ status: 'error', message: 'Rider name and mobile are required' });
     }
 
-    const rentAmt = (rent !== undefined && rent !== null && rent !== '') ? parseFloat(rent) : 0;
-    const depAmt = (deposit !== undefined && deposit !== null && deposit !== '') ? parseFloat(deposit) : 0;
-    const totalAmt = (total !== undefined && total !== null && total !== '') ? parseFloat(total) : (rentAmt + depAmt);
+    let rentAmt = (rent !== undefined && rent !== null && rent !== '') ? parseFloat(rent) : 0;
+    let depAmt = (deposit !== undefined && deposit !== null && deposit !== '') ? parseFloat(deposit) : 0;
+    let totalAmt = (total !== undefined && total !== null && total !== '') ? parseFloat(total) : (rentAmt + depAmt);
     const startDate = rental_start_date ? new Date(rental_start_date) : new Date();
     const endDate = return_date ? new Date(return_date) : null;
     const resolvedZone = zone_name || zone || 'Gotri Zone';
 
+    // Authoritative backend pricing validation against zone pricing
+    try {
+      const zRes = await db.query(
+        `SELECT pricing FROM zones WHERE LOWER(name) LIKE LOWER($1) LIMIT 1`,
+        [`%${resolvedZone.trim()}%`]
+      ).catch(() => ({ rows: [] }));
+      if (zRes.rows[0]?.pricing) {
+        const calc = calculateRentalPrice(zRes.rows[0].pricing, {
+          model: req.body.vehicle_model || '',
+          packageId: req.body.package_id || '',
+          packageName: package_name || '',
+          rateType: req.body.rate_type || '',
+          startDateTime: startDate,
+          returnDateTime: endDate,
+          durationHours: req.body.duration_hours,
+          durationDays: req.body.duration_days,
+          durationMinutes: req.body.duration_minutes,
+          couponDiscount: Number(req.body.discount || 0),
+        });
+        if (calc.baseRent > 0 || calc.deposit > 0) {
+          rentAmt = calc.subtotal;
+          depAmt = calc.deposit;
+          totalAmt = calc.totalPayable;
+        }
+      }
+    } catch (_) {}
+
     let insertedId = `RIDE${Date.now()}`;
+    let generatedRiderId = null;
+    let generatedRideId = null;
 
     const avatarUrl = req.body.avatar_url || req.body.documents?.profile || null;
+    const additionalNotes = req.body.additional_notes || req.body.additional_remark || req.body.notes || null;
+    const resolvedPaymentMode = req.body.payment_mode || req.body.pay_method || 'PayU';
 
     try {
+      await db.query(`ALTER TABLE renters ADD COLUMN IF NOT EXISTS rider_id VARCHAR(64)`).catch(() => {});
+      await db.query(`ALTER TABLE renters ADD COLUMN IF NOT EXISTS ride_id VARCHAR(64)`).catch(() => {});
+      await db.query(`ALTER TABLE renters ADD COLUMN IF NOT EXISTS additional_notes TEXT`).catch(() => {});
+      await db.query(`ALTER TABLE renters ADD COLUMN IF NOT EXISTS payment_mode VARCHAR(64)`).catch(() => {});
+
+      generatedRiderId = await resolveOrCreateRiderId(mobile, startDate);
+      generatedRideId = await generateNextRideId('NR', startDate);
+
       const result = await db.query(`
         INSERT INTO renters (
-          rider_name, mobile, email, date_of_birth, gender, address, present_address,
+          rider_id, ride_id, rider_name, mobile, email, date_of_birth, gender, address, present_address,
           aadhaar_number, emergency_contact_name, emergency_contact_phone,
           vehicle_id, battery_id, package_name,
           rental_start_date, return_date, status, rent, deposit, total,
-          zone, kyc_status, booking_source, avatar_url, created_at
+          zone, kyc_status, booking_source, avatar_url, additional_notes, payment_mode, created_at
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 'Active Ride', $16, $17, $18, $19, 'Verified', 'Form', $20, NOW())
-        RETURNING id, rider_name, mobile, vehicle_id, status, created_at
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, 'Active Ride', $18, $19, $20, $21, 'Verified', 'Form', $22, $23, $24, NOW())
+        RETURNING id, rider_id, ride_id, rider_name, mobile, vehicle_id, status, created_at
       `, [
+        generatedRiderId,
+        generatedRideId,
         rider_name,
         mobile,
         email || null,
@@ -77,9 +123,15 @@ router.post('/new', async (req, res) => {
         depAmt,
         totalAmt,
         resolvedZone,
-        avatarUrl
+        avatarUrl,
+        additionalNotes,
+        resolvedPaymentMode
       ]);
-      if (result.rows[0]) insertedId = result.rows[0].id;
+      if (result.rows[0]) {
+        insertedId = result.rows[0].id;
+        generatedRiderId = result.rows[0].rider_id || generatedRiderId;
+        generatedRideId = result.rows[0].ride_id || generatedRideId;
+      }
 
       // Update vehicle inventory status to 'In Ride' with active renter
       if (vehicle_id) {
@@ -192,7 +244,9 @@ router.post('/new', async (req, res) => {
     const uploadedDocs = req.body.documents || {};
     const docEntries = [
       { kind: 'aadhaar_front', fileName: 'Identity Document / Aadhaar Card', url: uploadedDocs.identity },
+      { kind: 'address_proof', fileName: 'Address Proof Document', url: uploadedDocs.address_proof },
       { kind: 'photo_selfie', fileName: 'Rider Live Selfie Photo', url: avatarUrl },
+      { kind: 'signature', fileName: 'Rider Digital Signature', url: uploadedDocs.signature },
       { kind: 'pre_ride_front', fileName: 'Pre-Ride Vehicle Front View', url: uploadedDocs.veh_front },
       { kind: 'pre_ride_rear', fileName: 'Pre-Ride Vehicle Rear View', url: uploadedDocs.veh_rear },
       { kind: 'pre_ride_left', fileName: 'Pre-Ride Vehicle Left View', url: uploadedDocs.veh_left },
@@ -227,21 +281,25 @@ router.post('/new', async (req, res) => {
       await delByPattern('payments:*');
     } catch (_) {}
 
-    // Send WhatsApp receipt
-    sendWhatsAppReceipt({
-      mobile,
-      name: rider_name,
-      invoice_no: cashVoucher || req.body.payu_tx_id || `INV-${Date.now().toString().slice(-6)}`,
-      invoice_date: new Date().toLocaleDateString('en-IN'),
-      plan: package_name || 'EV Rental Plan',
-      amount: totalAmt.toFixed(2)
-    }).catch(() => {});
+    // Do not auto-send WhatsApp receipt unless explicitly requested; user triggers it via Send WhatsApp button
+    if (req.body.send_whatsapp === true) {
+      sendWhatsAppReceipt({
+        mobile,
+        name: rider_name,
+        invoice_no: cashVoucher || req.body.payu_tx_id || `INV-${Date.now().toString().slice(-6)}`,
+        invoice_date: new Date().toLocaleDateString('en-IN'),
+        plan: package_name || 'EV Rental Plan',
+        amount: totalAmt.toFixed(2)
+      }).catch(() => {});
+    }
 
     res.status(201).json({
       status: 'success',
       message: 'New ride registered successfully!',
       data: {
         id: insertedId,
+        rider_id: generatedRiderId,
+        ride_id: generatedRideId,
         rider_name,
         mobile,
         vehicle_id,
@@ -294,42 +352,22 @@ const handleRetainRide = async (req, res) => {
     const endDate = return_date ? new Date(return_date) : null;
 
     let insertedId = `RET-${Date.now().toString().slice(-6)}`;
+    let retainRiderId = null;
+    let retainRideId = null;
 
     try {
-      const existing = await db.query(
-        "SELECT id, deposit FROM renters WHERE mobile LIKE $1 ORDER BY created_at DESC LIMIT 1",
-        [`%${cleanMob}%`]
-      );
+      retainRiderId = await resolveOrCreateRiderId(mobile || cleanMob);
+      retainRideId = await generateNextRideId('RR');
 
-      if (existing.rows.length > 0) {
-        insertedId = existing.rows[0].id;
-        await db.query(`
-          UPDATE renters 
-          SET status = 'Retain Ride',
-              rider_name = COALESCE($1, rider_name),
-              vehicle_id = COALESCE($2, vehicle_id),
-              battery_id = COALESCE($3, battery_id),
-              package_name = COALESCE($4, package_name),
-              rent = $5,
-              deposit = $6,
-              total = $7,
-              zone = COALESCE($8, zone),
-              booking_source = 'Form',
-              rental_start_date = NOW(),
-              return_date = COALESCE($9, return_date)
-          WHERE id = $10
-        `, [rName, vehicleCode, batteryCode, packageName, rentAmt, depAmt, totalAmt, resolvedZone, endDate, existing.rows[0].id]);
-      } else {
-        const ins = await db.query(`
-          INSERT INTO renters (
-            rider_name, mobile, vehicle_id, battery_id, package_name, 
-            rental_start_date, return_date, status, rent, deposit, total, zone, kyc_status, booking_source, created_at
-          )
-          VALUES ($1, $2, $3, $4, $5, NOW(), $6, 'Retain Ride', $7, $8, $9, $10, 'Verified', 'Form', NOW())
-          RETURNING id
-        `, [rName, mobile || cleanMob, vehicleCode, batteryCode, packageName, endDate, rentAmt, depAmt, totalAmt, resolvedZone]);
-        if (ins.rows[0]) insertedId = ins.rows[0].id;
-      }
+      const ins = await db.query(`
+        INSERT INTO renters (
+          rider_id, ride_id, rider_name, mobile, vehicle_id, battery_id, package_name,
+          rental_start_date, return_date, status, rent, deposit, total, zone, kyc_status, booking_source, created_at
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), $8, 'Retain Ride', $9, $10, $11, $12, 'Verified', 'Retain Form', NOW())
+        RETURNING id
+      `, [retainRiderId, retainRideId, rName, mobile || cleanMob, vehicleCode, batteryCode, packageName, endDate, rentAmt, depAmt, totalAmt, resolvedZone]);
+      if (ins.rows[0]) insertedId = ins.rows[0].id;
     } catch (dbErr) {
       console.warn('DB error in retain ride:', dbErr.message);
     }
@@ -1319,6 +1357,197 @@ router.get('/history/:identifier', async (req, res) => {
   } catch (err) {
     console.error('Fetch ride history error:', err);
     res.status(500).json({ status: 'error', message: 'Failed to retrieve ride history: ' + err.message });
+  }
+});
+
+// GET /api/rides/transactions - Comprehensive Rental Transactions List for Rentals Management Page
+router.get('/transactions', async (req, res) => {
+  try {
+    const { zone, status, search, startDate, endDate, limit = 500 } = req.query;
+    const params = [];
+    let sql = `
+      SELECT r.*,
+             COALESCE(v.evegah_model_name, v.vehicle_model, 'Evegah EV') AS resolved_vehicle_model
+      FROM renters r
+      LEFT JOIN LATERAL (
+        SELECT evegah_model_name, vehicle_model
+        FROM vehicles v
+        WHERE NULLIF(TRIM(COALESCE(r.vehicle_id, '')), '') IS NOT NULL
+          AND (
+            (NULLIF(TRIM(COALESCE(v.code, '')), '') IS NOT NULL AND LOWER(TRIM(r.vehicle_id)) = LOWER(TRIM(v.code)))
+            OR (NULLIF(TRIM(COALESCE(v.registration_number, '')), '') IS NOT NULL AND LOWER(TRIM(r.vehicle_id)) = LOWER(TRIM(v.registration_number)))
+          )
+        LIMIT 1
+      ) v ON true
+      WHERE NULLIF(TRIM(COALESCE(r.vehicle_id, '')), '') IS NOT NULL
+        AND LOWER(TRIM(COALESCE(r.rider_name, ''))) != 'evegah rider'
+        AND (COALESCE(r.total, 0) > 0 OR COALESCE(r.rent, 0) > 0)
+    `;
+
+    if (zone && !['all', 'all zones'].includes(String(zone).trim().toLowerCase())) {
+      params.push(`%${String(zone).trim()}%`);
+      sql += ` AND LOWER(COALESCE(r.zone, '')) LIKE LOWER($${params.length})`;
+    }
+
+    if (startDate && endDate) {
+      params.push(startDate, endDate);
+      sql += ` AND r.created_at >= $${params.length - 1} AND r.created_at <= ($${params.length}::date + INTERVAL '1 day')`;
+    }
+
+    if (search && String(search).trim()) {
+      params.push(`%${String(search).trim()}%`);
+      const p = params.length;
+      sql += ` AND (
+        LOWER(COALESCE(r.rider_name, '')) LIKE LOWER($${p})
+        OR COALESCE(r.mobile, '') LIKE $${p}
+        OR LOWER(COALESCE(r.ride_id, '')) LIKE LOWER($${p})
+        OR LOWER(COALESCE(r.rider_id, '')) LIKE LOWER($${p})
+        OR LOWER(COALESCE(r.vehicle_id, '')) LIKE LOWER($${p})
+      )`;
+    }
+
+    params.push(Math.min(500, parseInt(limit, 10) || 200));
+    sql += ` ORDER BY r.created_at DESC LIMIT $${params.length}`;
+
+    const rowsRes = await db.query(sql, params);
+    const nowMs = Date.now();
+
+    const transactions = rowsRes.rows.map((r) => {
+      const rawStatus = String(r.status || 'Active Ride').trim();
+      const sLow = rawStatus.toLowerCase();
+      const startDt = r.rental_start_date ? new Date(r.rental_start_date) : (r.created_at ? new Date(r.created_at) : null);
+      const schedRetDt = r.return_date ? new Date(r.return_date) : null;
+      const actualRetDt = r.actual_return_date ? new Date(r.actual_return_date) : null;
+
+      let rentalStatus = 'Active';
+      if (sLow.includes('cancel')) rentalStatus = 'Cancelled';
+      else if (sLow.includes('draft')) rentalStatus = 'Draft';
+      else if (sLow.includes('complete')) rentalStatus = 'Completed';
+      else if (sLow === 'return' || sLow === 'returned') rentalStatus = 'Returned';
+      else if (sLow.includes('return initiated') || sLow.includes('pending approval')) rentalStatus = 'Return Initiated';
+      else if (sLow.includes('exchange')) rentalStatus = 'Exchange in Progress';
+      else if (sLow.includes('extend')) rentalStatus = 'Extended';
+      else if (sLow.includes('retain')) rentalStatus = 'Retained';
+      else if (sLow.includes('upcoming') || sLow.includes('confirmed')) rentalStatus = 'Upcoming';
+      else if (sLow.includes('pending') && sLow.includes('pay')) rentalStatus = 'Payment Pending';
+      else if (schedRetDt && schedRetDt.getTime() < nowMs && !actualRetDt && ['active ride', 'active', 'in ride', 'ongoing'].includes(sLow)) rentalStatus = 'Overdue';
+
+      const baseRent = Number(r.rent || 0);
+      const deposit = Number(r.deposit || 0);
+      const addCharges = Number(r.additional_charges || 0);
+      const penalty = Number(r.penalty_amount || 0);
+      const discount = Number(r.discount || 0);
+      const totalAmount = Math.max(0, Number(r.total || (baseRent + deposit + addCharges + penalty - discount)));
+      const amountPaid = rentalStatus === 'Payment Pending' ? 0 : totalAmount;
+      const outstandingAmount = Math.max(0, totalAmount - amountPaid);
+      const paymentStatus = outstandingAmount > 0 ? (amountPaid > 0 ? 'Partial' : 'Pending') : 'Paid';
+
+      let durationLabel = r.package_name || 'Rental';
+      if (startDt && schedRetDt && !isNaN(startDt.getTime()) && !isNaN(schedRetDt.getTime())) {
+        const diffHrs = Math.max(1, Math.round((schedRetDt.getTime() - startDt.getTime()) / 3600000));
+        durationLabel = diffHrs >= 24 ? `${Math.round(diffHrs / 24)} Day(s)` : `${diffHrs} Hour(s)`;
+      }
+
+      const history = [
+        { event: 'Ride created', time: r.created_at || r.rental_start_date, detail: `Assigned ${r.vehicle_id || 'EV'}` },
+        { event: 'Rental started', time: r.rental_start_date || r.created_at, detail: `${r.package_name || 'Plan'} in ${r.zone || 'Zone'}` },
+      ];
+      if (amountPaid > 0) history.push({ event: 'Payment received', time: r.created_at, detail: `₹${amountPaid.toFixed(2)} via ${r.payment_mode || 'PayU'}` });
+      if (rentalStatus === 'Extended') history.push({ event: 'Rental extended', time: r.updated_at || r.created_at, detail: 'Extension processed' });
+      if (rentalStatus === 'Returned' || rentalStatus === 'Completed') history.push({ event: 'Rental completed', time: r.actual_return_date || r.updated_at || r.return_date, detail: 'Vehicle returned' });
+
+      return {
+        id: r.id,
+        ride_id: r.ride_id || r.rider_id || `EVR-${String(r.id).slice(-6)}`,
+        rider_id: r.rider_id || `EVR-${String(r.id).slice(-6)}`,
+        rider_name: r.rider_name || 'Rider',
+        mobile: r.mobile || '—',
+        aadhaar_number: r.aadhaar_number || '',
+        address: r.address || r.present_address || '',
+        kyc_status: r.kyc_status || 'Verified',
+        vehicle_model: r.resolved_vehicle_model || 'Evegah EV',
+        vehicle_number: r.vehicle_id || '—',
+        battery_id: r.battery_id || '—',
+        zone: r.zone || 'Assigned Zone',
+        rental_type: String(r.booking_source || '').toLowerCase().includes('retain') || String(r.ride_id || '').includes('-RR-') ? 'Retain Ride' : 'New Ride',
+        package_name: r.package_name || 'Rental Plan',
+        start_date: r.rental_start_date || r.created_at,
+        scheduled_return_date: r.return_date,
+        actual_return_date: r.actual_return_date || null,
+        duration_label: durationLabel,
+        rental_status: rentalStatus,
+        payment_status: paymentStatus,
+        payment_mode: r.payment_mode || 'PayU',
+        base_rent: baseRent,
+        additional_charges: addCharges,
+        extension_charges: 0,
+        late_penalty: penalty,
+        exchange_charges: 0,
+        discount,
+        coupon_code: r.coupon_code || '',
+        tax: 0,
+        deposit,
+        total_amount: totalAmount,
+        amount_paid: amountPaid,
+        outstanding_amount: outstandingAmount,
+        additional_notes: r.additional_notes || '',
+        history,
+      };
+    });
+
+    const filtered = status && String(status).toLowerCase() !== 'all'
+      ? transactions.filter(t => t.rental_status.toLowerCase().includes(String(status).toLowerCase()))
+      : transactions;
+
+    res.json({ status: 'success', count: filtered.length, data: filtered });
+  } catch (err) {
+    console.error('Fetch rental transactions error:', err);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch rental transactions' });
+  }
+});
+
+// POST /api/rides/:id/send-whatsapp - Manually dispatch WhatsApp receipt via API
+router.post('/:id/send-whatsapp', async (req, res) => {
+  try {
+    const { id } = req.params;
+    let { mobile, name, invoice_no, plan, amount } = req.body || {};
+
+    if (!mobile || !name) {
+      const rRes = await db.query(
+        `SELECT * FROM renters WHERE id::text = $1 OR rider_id = $1 LIMIT 1`,
+        [String(id)]
+      ).catch(() => ({ rows: [] }));
+      if (rRes.rows[0]) {
+        const r = rRes.rows[0];
+        mobile = mobile || r.mobile;
+        name = name || r.rider_name;
+        plan = plan || r.package_name;
+        amount = amount || r.total || r.rent;
+        invoice_no = invoice_no || r.rider_id || `INV-${String(r.id).slice(-6)}`;
+      }
+    }
+
+    if (!mobile) {
+      return res.status(400).json({ status: 'error', message: 'Rider mobile number is required to send WhatsApp receipt' });
+    }
+
+    const result = await sendWhatsAppReceipt({
+      mobile,
+      name: name || 'Rider',
+      invoice_no: invoice_no || `INV-${String(id).slice(-6)}`,
+      invoice_date: new Date().toLocaleDateString('en-IN'),
+      plan: plan || 'EV Rental Plan',
+      amount: Number(amount || 0).toFixed(2)
+    });
+
+    res.json({
+      status: 'success',
+      message: 'WhatsApp receipt dispatched successfully',
+      data: result
+    });
+  } catch (err) {
+    console.error('Send WhatsApp receipt error:', err);
+    res.status(500).json({ status: 'error', message: 'Failed to send WhatsApp receipt: ' + err.message });
   }
 });
 

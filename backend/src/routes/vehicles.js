@@ -943,6 +943,13 @@ router.post('/models', async (req, res) => {
       ]
     );
 
+    if (mainImage) {
+      await db.query(
+        `UPDATE vehicles SET vehicle_image = $1, updated_at = NOW() WHERE LOWER(COALESCE(evegah_model_name, vehicle_model, '')) = LOWER($2)`,
+        [mainImage, String(name).trim()]
+      ).catch(() => {});
+    }
+
     await delByPattern('vehicles:*');
     return res.json({
       status: 'success',
@@ -975,6 +982,13 @@ router.delete('/models/:id', async (req, res) => {
   const { id } = req.params;
 
   try {
+    if (mainImage) {
+      await db.query(
+        `UPDATE vehicles SET vehicle_image = $1, updated_at = NOW() WHERE LOWER(COALESCE(evegah_model_name, vehicle_model, '')) = LOWER($2)`,
+        [mainImage, String(name).trim()]
+      ).catch(() => {});
+    }
+
     await delByPattern('vehicles:*');
     const result = await db.query(
       `
@@ -1024,7 +1038,14 @@ router.delete(
     const { name } = req.params;
 
     try {
-      await delByPattern('vehicles:*');
+      if (mainImage) {
+      await db.query(
+        `UPDATE vehicles SET vehicle_image = $1, updated_at = NOW() WHERE LOWER(COALESCE(evegah_model_name, vehicle_model, '')) = LOWER($2)`,
+        [mainImage, String(name).trim()]
+      ).catch(() => {});
+    }
+
+    await delByPattern('vehicles:*');
       const result = await db.query(
         `
         DELETE FROM vehicle_models
@@ -1079,12 +1100,6 @@ router.get('/', async (req, res) => {
     status
   } = req.query;
 
-  const cacheKey = `vehicles:list:${zone || 'all'}:${model || 'all'}:${status || 'all'}`;
-  const cached = await getCache(cacheKey);
-  if (cached) {
-    return res.json(cached);
-  }
-
   try {
     // 1. Fetch active rides in a fast bulk query instead of per-row LATERAL joins
     const activeRidesRes = await db.query(`
@@ -1104,10 +1119,16 @@ router.get('/', async (req, res) => {
       }
     }
 
+    const includeImages = req.query.includeImages === 'true';
     let query = `
       SELECT 
-        v.*,
-        COALESCE(v.evegah_model_name, v.vehicle_model, 'Evegah City') AS evegah_model_name
+        v.id, v.code, v.registration_number, v.vehicle_model,
+        COALESCE(v.evegah_model_name, v.vehicle_model, 'Evegah City') AS evegah_model_name,
+        v.vehicle_status, v.status, v.battery_pct, v.speed, v.renter_name,
+        v.vehicle_manufacturer, v.last_seen, v.zone, v.vehicle_category,
+        v.vehicle_type, v.current_km_reading, v.total_km_covered,
+        v.iot_number, v.created_at
+        ${includeImages ? ', v.vehicle_image' : ''}
       FROM vehicles v
       WHERE 1 = 1
     `;
@@ -1160,6 +1181,18 @@ router.get('/', async (req, res) => {
       params
     );
 
+    const modelImgsRes = await db.query(`
+      SELECT name,
+             CASE WHEN main_image LIKE 'data:%' AND LENGTH(main_image) > 50000 THEN NULL ELSE main_image END AS main_image
+      FROM vehicle_models
+    `).catch(() => ({ rows: [] }));
+    const modelImageMap = new Map();
+    for (const mr of modelImgsRes.rows) {
+      if (mr.name && mr.main_image && !String(mr.main_image).startsWith('blob:')) {
+        modelImageMap.set(String(mr.name).trim().toLowerCase(), mr.main_image);
+      }
+    }
+
     let normalizedRows = result.rows.map(v => {
       const cleanCode = v.code || (v.registration_number && v.registration_number !== '000' ? v.registration_number : '') || v.id;
       const ar = activeMap.get(String(v.code || '').trim().toLowerCase()) || 
@@ -1176,10 +1209,12 @@ router.get('/', async (req, res) => {
         vStatus = 'Available';
       }
 
-      // Optimize payload: replace bulky multi-hundred-kilobyte inline base64 with static asset paths
-      let img = v.vehicle_image;
-      if (!img || img.startsWith('blob:') || (img.startsWith('data:') && img.length > 500)) {
-        const m = (v.evegah_model_name || v.vehicle_model || '').toLowerCase();
+      const rawModelName = (v.evegah_model_name || v.vehicle_model || v.model || '').trim();
+      const modelImg = modelImageMap.get(rawModelName.toLowerCase()) || null;
+      const isGenericCity = !v.vehicle_image || v.vehicle_image.startsWith('blob:') || v.vehicle_image === '/City-1.png' || v.vehicle_image === 'assets/City-1.png';
+      let img = (modelImg && (isGenericCity || !rawModelName.toLowerCase().includes('city'))) ? modelImg : (v.vehicle_image || modelImg);
+      if (!img || img.startsWith('blob:')) {
+        const m = rawModelName.toLowerCase();
         if (m.includes('king')) img = '/king.jpg';
         else if (m.includes('nemo')) img = '/nemo.jpg';
         else if (m.includes('mink')) img = '/mink.png';
@@ -1199,7 +1234,7 @@ router.get('/', async (req, res) => {
         renter_name: renterName,
         vehicle_status: vStatus,
         vehicle_image: img,
-        model_main_image: img
+        model_main_image: modelImg || img
       };
     });
 
@@ -1218,7 +1253,6 @@ router.get('/', async (req, res) => {
       data: normalizedRows,
       count: normalizedRows.length
     };
-    await setCache(cacheKey, payload, 60);
     return res.json(payload);
   } catch (err) {
     console.error(

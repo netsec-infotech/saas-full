@@ -4,14 +4,21 @@ function getSafeMediaUrl(url?: string | null): string | null {
   if (!url || typeof url !== 'string') return null;
   let trimmed = url.trim();
   if (!trimmed || trimmed === 'null' || trimmed === 'undefined') return null;
+  if (trimmed.startsWith('blob:')) return null;
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:')) {
     return trimmed;
   }
   trimmed = trimmed.replace(/^\/+/, '');
-  if (trimmed.startsWith('uploads/')) {
+  if (trimmed.startsWith('assets/')) {
     return `/${trimmed}`;
   }
-  return `/uploads/${trimmed}`;
+  if (trimmed.startsWith('api/uploads/')) {
+    return `/${trimmed}`;
+  }
+  if (trimmed.startsWith('uploads/')) {
+    return `/api/${trimmed}`;
+  }
+  return `/api/uploads/${trimmed}`;
 }
 import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -1191,7 +1198,9 @@ function RiderProfileContent() {
 
   const [userWalletTxs, setUserWalletTxs] = useState<any[]>([]);
   const [profileData, setProfileData] = useState<any>(null);
-  const riderAvatar = getSafeMediaUrl(profileData?.avatar_url || profileData?.avatar || null);
+  const rawAvatar = getSafeMediaUrl(profileData?.avatar_url || profileData?.avatar || null);
+  const isPlaceholderAvatar = !rawAvatar || /rohit_avatar|pravatar|dicebear|unsplash|placeholder|default-avatar/i.test(rawAvatar);
+  const riderAvatar = isPlaceholderAvatar ? null : rawAvatar;
 
   const triggerToast = (msg: string) => {
     setToast({ show: true, msg });
@@ -1254,12 +1263,13 @@ function RiderProfileContent() {
     };
   }, []);
 
-  const fetchFolderDocs = async () => {
+  const fetchFolderDocs = async (overrideMobile?: string) => {
     setLoadingDocs(true);
     try {
-      const cleanMob = riderMobile.replace(/\D/g, '').slice(-10);
+      const mobSource = overrideMobile || riderMobile || '';
+      const cleanMob = mobSource.replace(/\D/g, '').slice(-10);
       const qZone = activeZone && activeZone !== 'All Zones' ? `&zone=${encodeURIComponent(activeZone)}` : '';
-      const res: any = await api.get(`/renters/documents?mobile=${encodeURIComponent(cleanMob || riderMobile)}&id=${encodeURIComponent(riderId)}&name=${encodeURIComponent(riderName)}${qZone}`);
+      const res: any = await api.get(`/renters/documents?mobile=${encodeURIComponent(cleanMob || mobSource)}&id=${encodeURIComponent(riderId)}&name=${encodeURIComponent(riderName)}${qZone}`);
       const payload = res?.data || res;
       const folders = payload?.folders || payload?.data?.folders;
       if (folders && Array.isArray(folders)) setFolderData(folders);
@@ -1293,7 +1303,14 @@ function RiderProfileContent() {
         }
         if (p.kyc_status) setKycStatus(p.kyc_status);
         if (p.rides && Array.isArray(p.rides) && p.rides.length > 0) {
-          setRiderRides(p.rides);
+          setRiderRides(prev => {
+            const seen = new Set(p.rides.map((x: any) => String(x.reservation_id || x.id)));
+            const extra = prev.filter((x: any) => !seen.has(String(x.reservation_id || x.id)));
+            return [...p.rides, ...extra];
+          });
+        }
+        if (p.mobile && !riderMobile) {
+          fetchFolderDocs(p.mobile);
         }
         if (p.transactions && Array.isArray(p.transactions) && p.transactions.length > 0) {
           setUserWalletTxs(p.transactions);
@@ -1318,7 +1335,20 @@ function RiderProfileContent() {
             return pz.includes(azClean) || azClean.includes(pz);
           });
         }
-        setRiderRides(rList);
+        if (rList.length > 0) {
+          setRiderRides(prev => {
+            const seen = new Set(prev.map((x: any) => String(x.reservation_id || x.id)));
+            const merged = [...prev];
+            rList.forEach((x: any) => {
+              const k = String(x.reservation_id || x.id);
+              if (!seen.has(k)) {
+                seen.add(k);
+                merged.push(x);
+              }
+            });
+            return merged;
+          });
+        }
       }
       if (cleanMob) {
         const phRes: any = await api.get(`/payments/history?search=${encodeURIComponent(cleanMob)}&limit=50`).catch(() => null);
@@ -2040,7 +2070,7 @@ function RiderProfileContent() {
 
             {/* ═══════════════ TABS ═══════════════ */}
             <div className="rp-tabs">
-              {['Overview', 'Documents', 'Ride History', 'Activity', 'Earnings', 'Performance', 'Incidents', 'Reviews'].map((tab) => (
+              {['Overview', 'Documents', 'Ride History', 'Earnings', 'Performance', 'Incidents', 'Reviews'].map((tab) => (
                 <div key={tab} className={`rp-tab ${activeTab === tab ? 'active' : ''}`} onClick={() => switchTab(tab)}>
                   {tab}
                 </div>
@@ -2716,7 +2746,7 @@ function RiderProfileContent() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 12px', borderRadius: '9px', background: kycStatus === 'Verified' ? 'var(--green-soft)' : 'var(--amber-soft)', color: kycStatus === 'Verified' ? 'var(--green-dark)' : '#B45309', fontWeight: 800, fontSize: '11.5px', border: `1px solid ${kycStatus === 'Verified' ? 'var(--green-line)' : 'var(--amber-line)'}` }}>
                       {kycStatus === 'Verified' ? '✓ KYC Verified' : '⏳ KYC Under Review'}
                     </div>
-                    <button className="rp-btn-outline" onClick={fetchFolderDocs}>
+                    <button className="rp-btn-outline" onClick={() => fetchFolderDocs()}>
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
                       Refresh
                     </button>
@@ -2856,9 +2886,9 @@ function RiderProfileContent() {
                                             onError={() => setFailedThumbnails(prev => new Set(prev).add(doc.doc_name + dIdx))}
                                           />
                                         ) : (
-                                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px', width: '100%', height: '100%', background: '#F8FAFC' }}>
-                                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                                            <span style={{ fontSize: '10.5px', color: 'var(--ink-lo)', fontWeight: 700 }}>{doc.type || 'Verified Asset'}</span>
+                                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px', width: '100%', height: '100%', background: '#F8FAFC', color: '#94A3B8' }}>
+                                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                            <span style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 700 }}>{doc.file_path ? 'File unavailable' : 'No file uploaded'}</span>
                                           </div>
                                         )}
                                       </div>
@@ -2997,14 +3027,47 @@ function RiderProfileContent() {
             {/* ═══════════════ RIDE HISTORY ═══════════════ */}
             {activeTab === 'Ride History' && (
               <div className="rp-card" style={{ padding: 0 }}>
-                <div style={{ padding: '20px 22px 16px' }}>
-                  <h3 className="rp-card-tit">Ride History &amp; Booking Logs</h3>
+                <div style={{ padding: '20px 22px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                  <h3 className="rp-card-tit" style={{ margin: 0 }}>Ride History &amp; Booking Logs</h3>
+                  {riderRides.length > 0 && (
+                    <button
+                      type="button"
+                      className="rp-btn-primary"
+                      onClick={() => {
+                        const headers = ['Rider ID', 'Rider Name', 'Mobile', 'Ride ID', 'Vehicle', 'Zone', 'Package', 'Start Date', 'Return Date', 'Total Amount', 'Deposit', 'Status'];
+                        const rows = riderRides.map((r: any) => [
+                          profileData?.rider_id || riderId,
+                          riderName,
+                          riderMobile,
+                          r.ride_id || r.reservation_id || r.id || '',
+                          r.vehicle_number || r.vehicle_id || '',
+                          r.pickup_zone || r.zone || riderZone,
+                          r.package_type || r.package_name || '',
+                          r.pickup_datetime || r.rental_start_date || r.created_at || '',
+                          r.drop_datetime || r.return_date || '',
+                          Number(r.total_price || r.total || r.total_payable || r.fare || r.rent || 0).toFixed(2),
+                          Number(r.deposit || 0).toFixed(2),
+                          r.status || 'Confirmed',
+                        ]);
+                        const csv = [headers, ...rows].map(row => row.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+                        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `Evegah_Ride_History_${profileData?.rider_id || riderId}.csv`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }}
+                    >
+                      ⬇ Download Ride History
+                    </button>
+                  )}
                 </div>
                 <div className="rp-table-wrap" style={{ border: 'none', borderRadius: 0, marginTop: 0 }}>
                   <table className="rp-table">
                     <thead>
                       <tr>
-                        <th>Booking ID</th>
+                        <th>Ride ID</th>
                         <th>Vehicle</th>
                         <th>Pickup Zone</th>
                         <th>Pickup</th>
@@ -3021,10 +3084,10 @@ function RiderProfileContent() {
                       ) : (
                         riderRides.map((r, idx) => (
                           <tr key={idx}>
-                            <td style={{ fontWeight: 800, fontFamily: 'monospace', color: 'var(--brand)' }}>{r.reservation_id || r._id || `RID-${idx + 101}`}</td>
-                            <td style={{ fontWeight: 700, color: 'var(--ink)' }}>{r.vehicle_id || r.vehicle_model || 'EVM102501'}</td>
-                            <td>{r.pickup_zone || riderZone}</td>
-                            <td style={{ fontSize: '12px', fontWeight: 600 }}>{formatCleanDateTime(r.pickup_datetime || r.reservation_date)}</td>
+                            <td style={{ fontWeight: 800, fontFamily: 'monospace', color: 'var(--brand)' }}>{r.ride_id || r.reservation_id || r._id || r.id}</td>
+                            <td style={{ fontWeight: 700, color: 'var(--ink)' }}>{r.vehicle_number || r.vehicle_id || r.vehicle_model || '—'}</td>
+                            <td>{r.pickup_zone || r.zone || riderZone}</td>
+                            <td style={{ fontSize: '12px', fontWeight: 600 }}>{formatCleanDateTime(r.pickup_datetime || r.rental_start_date || r.reservation_date)}</td>
                             <td style={{ fontWeight: 800, color: 'var(--ink)' }}>₹{Number(r.total_price || r.total || r.total_payable || r.fare || r.rent || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                             <td>
                               <span className={`pill-badge ${(r.status === 'Active Ride' || r.status === 'Ongoing') ? 'pill-green' : 'pill-purple'}`}>
@@ -3032,50 +3095,37 @@ function RiderProfileContent() {
                               </span>
                             </td>
                             <td style={{ textAlign: 'center' }}>
-                              <button
-                                className="rp-btn-outline"
-                                style={{ padding: '4px 10px', fontSize: '11px', height: '28px', gap: '4px', margin: '0 auto' }}
-                                onClick={() => setSelectedBooking(r)}
-                              >
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                View
-                              </button>
+                              <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                                <button
+                                  className="rp-btn-outline"
+                                  style={{ padding: '4px 10px', fontSize: '11px', height: '28px', gap: '4px' }}
+                                  onClick={() => setSelectedBooking(r)}
+                                >
+                                  View
+                                </button>
+                                <a
+                                  href={`${(process.env.NEXT_PUBLIC_API_URL || '/api').replace(/\/$/, '')}/receipts/${encodeURIComponent(r.id || r.ride_id || r.reservation_id)}?type=booking`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="rp-btn-outline"
+                                  style={{ padding: '4px 10px', fontSize: '11px', height: '28px', textDecoration: 'none', color: '#15803D', borderColor: '#BBF7D0', background: '#ECFDF5' }}
+                                >
+                                  Receipt
+                                </a>
+                                <button
+                                  className="rp-btn-outline"
+                                  style={{ padding: '4px 10px', fontSize: '11px', height: '28px' }}
+                                  onClick={() => switchTab('Documents')}
+                                >
+                                  Docs
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))
                       )}
                     </tbody>
                   </table>
-                </div>
-              </div>
-            )}
-
-            {/* ═══════════════ ACTIVITY ═══════════════ */}
-            {activeTab === 'Activity' && (
-              <div className="rp-card" style={{ padding: '40px' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: 900, color: 'var(--ink)', margin: '0 0 20px 0', letterSpacing: '-0.3px' }}>Activity Logs</h3>
-                <div className="rp-timeline">
-                  <div className="rp-tl-item">
-                    <span className={`rp-tl-dot ${hasActiveRide ? 'green' : 'red'}`} />
-                    <div className="rp-tl-info">
-                      <span className="rp-tl-txt">{hasActiveRide ? 'Ride in progress' : 'No active ride currently'}</span>
-                      <span className="rp-tl-time">Now | {riderZone}</span>
-                    </div>
-                  </div>
-                  <div className="rp-tl-item">
-                    <span className="rp-tl-dot green" />
-                    <div className="rp-tl-info">
-                      <span className="rp-tl-txt">Rider Checked Out Scooter</span>
-                      <span className="rp-tl-time">{profileData?.joined_on || '10 Sept 2026'}, 10:00 AM</span>
-                    </div>
-                  </div>
-                  <div className="rp-tl-item">
-                    <span className="rp-tl-dot blue" />
-                    <div className="rp-tl-info">
-                      <span className="rp-tl-txt">License and Aadhaar Verified</span>
-                      <span className="rp-tl-time">{profileData?.joined_on || '10 Sept 2026'}, 04:30 PM</span>
-                    </div>
-                  </div>
                 </div>
               </div>
             )}

@@ -530,7 +530,7 @@ router.get('/profile', async (req, res) => {
       if (q.rows.length > 0) renter = q.rows[0];
     }
     if (!renter && riderId && riderId !== '—' && riderId !== 'Reserved (Pending)') {
-      const q = await db.query('SELECT * FROM renters WHERE id::text = $1 OR vehicle_id = $1 LIMIT 1', [riderId]);
+      const q = await db.query('SELECT * FROM renters WHERE id::text = $1 OR rider_id = $1 OR vehicle_id = $1 LIMIT 1', [riderId]);
       if (q.rows.length > 0) renter = q.rows[0];
     }
     if (!renter && riderNameQuery && riderNameQuery !== 'Guest Rider' && riderNameQuery !== 'Evegah Rider') {
@@ -710,7 +710,8 @@ router.get('/profile', async (req, res) => {
       if (!alreadyInRes) {
         unifiedRides.push({
           id: rnt.id,
-          reservation_id: rnt.rider_id || `RIDE-${String(rnt.id).slice(0, 8)}`,
+          ride_id: rnt.ride_id || rnt.rider_id || `RIDE-${String(rnt.id).slice(0, 8)}`,
+          reservation_id: rnt.ride_id || rnt.rider_id || `RIDE-${String(rnt.id).slice(0, 8)}`,
           customer_name: rnt.rider_name,
           mobile: rnt.mobile,
           vehicle_number: rnt.vehicle_id || 'EVM102501',
@@ -983,10 +984,15 @@ router.get('/profile', async (req, res) => {
       }
     }
 
+    const staticRiderId = renter?.rider_id || `EVR-${new Date(earliestDate || renter?.created_at || Date.now()).toISOString().slice(0, 10)}-${String(renter?.id || '1').replace(/\D/g, '').slice(-3).padStart(3, '0') || '001'}`;
+    if (renter?.id && !renter?.rider_id) {
+      db.query('UPDATE renters SET rider_id = $1 WHERE id = $2 AND rider_id IS NULL', [staticRiderId, renter.id]).catch(() => {});
+    }
+
     const profilePayload = {
       status: 'success',
       data: {
-        rider_id: renter?.rider_id || `EVR-${new Date(earliestDate || renter?.created_at || Date.now()).toISOString().slice(0, 10).replace(/-/g, '')}-${(renter?.booking_source || '').toLowerCase().includes('retain') ? 'RR' : 'NR'}-${String(renter?.id || '1').replace(/\D/g, '').slice(-3) || '001'}`,
+        rider_id: staticRiderId,
         rider_name: riderFinalName,
         mobile: effectiveMobile,
         email: finalRiderEmail,
@@ -1231,9 +1237,14 @@ router.get('/', async (req, res) => {
           ORDER BY created_at DESC
         `).catch(() => ({ rows: [] })),
         db.query(`
-          SELECT rider_id, mobile, kind, url FROM documents
+          SELECT rider_id, mobile, kind,
+                 CASE WHEN url LIKE 'data:%' AND LENGTH(url) > 50000 THEN NULL ELSE url END AS url
+          FROM documents
           WHERE kind IN ('rider_photo', 'selfie', 'avatar', 'profile_photo')
+            AND url IS NOT NULL
+            AND NOT (url LIKE 'data:%' AND LENGTH(url) > 50000)
           ORDER BY created_at DESC
+          LIMIT 200
         `).catch(() => ({ rows: [] })),
         db.query(`
           SELECT code, id, zone FROM vehicles
@@ -1353,7 +1364,7 @@ router.get('/', async (req, res) => {
       }
 
       if (!ridersMap.has(key)) {
-        const computedRiderId = r.rider_id || `EVR-${new Date(r.created_at || Date.now()).toISOString().slice(0, 10).replace(/-/g, '')}-${(r.booking_source || '').toLowerCase().includes('retain') ? 'RR' : 'NR'}-${String(r.id).replace(/\D/g, '').slice(-3) || '001'}`;
+        const computedRiderId = r.rider_id || `EVR-${new Date(r.created_at || Date.now()).toISOString().slice(0, 10)}-${String(r.id).replace(/\D/g, '').slice(-3).padStart(3, '0') || '001'}`;
         ridersMap.set(key, {
           id: r.id,
           rider_id: computedRiderId,
@@ -2252,7 +2263,7 @@ router.get('/documents', async (req, res) => {
     const rRes = await db.query(
       `SELECT id, rider_name, mobile, aadhaar_number, avatar_url, created_at 
        FROM renters 
-       WHERE id::text = $1 OR vehicle_id = $1 
+       WHERE id::text = $1 OR rider_id = $1 OR vehicle_id = $1 
        LIMIT 1`,
       [riderId]
     ).catch(() => ({ rows: [] }));
@@ -2336,8 +2347,8 @@ router.get('/documents', async (req, res) => {
     if (kind.includes('aadhaar_front')) {
       docName = 'Aadhaar Card (Front)';
       docType = 'Identity Proof';
-    } else if (kind.includes('aadhaar_back')) {
-      docName = 'Aadhaar Card (Back)';
+    } else if (kind.includes('aadhaar_back') || kind.includes('address')) {
+      docName = kind.includes('aadhaar_back') ? 'Aadhaar Card (Back)' : 'Address Proof';
       docType = 'Address Proof';
     } else if (kind.includes('aadhaar')) {
       docName = 'Aadhaar Card';

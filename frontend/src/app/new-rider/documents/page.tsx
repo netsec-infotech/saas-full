@@ -210,6 +210,10 @@ const CSS = `
   display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 20px; max-width: 720px;
 }
+.doc-grid-3 {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
 .doc-grid-4 {
   display: grid; grid-template-columns: repeat(4, 1fr);
   gap: 16px;
@@ -631,15 +635,16 @@ const CSS = `
 
 /* Responsive */
 @media (max-width: 1280px) {
+  .doc-grid-3 { grid-template-columns: repeat(2, 1fr); }
   .doc-grid-4 { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 1024px) {
   .nr-layout { grid-template-columns: 1fr; }
   .nr-rp { position: static; }
-  .doc-grid-2, .doc-grid-4 { grid-template-columns: 1fr 1fr; max-width: none; }
+  .doc-grid-2, .doc-grid-3, .doc-grid-4 { grid-template-columns: 1fr 1fr; max-width: none; }
 }
 @media (max-width: 640px) {
-  .doc-grid-2, .doc-grid-4 { grid-template-columns: 1fr; }
+  .doc-grid-2, .doc-grid-3, .doc-grid-4 { grid-template-columns: 1fr; }
 }
 `;
 
@@ -666,8 +671,8 @@ const IImage = () => <SV s={14}><rect x="3" y="3" width="18" height="18" rx="2" 
 const STEPS = [
   { n: 1, label: 'KYC Verification', stat: 'Completed', state: 'done' },
   { n: 2, label: 'Rental Details', stat: 'Completed', state: 'done' },
-  { n: 3, label: 'Payment & Charges', stat: 'Completed', state: 'done' },
-  { n: 4, label: 'Documents', stat: 'In Progress', state: 'active' },
+  { n: 3, label: 'Documents', stat: 'In Progress', state: 'active' },
+  { n: 4, label: 'Payment & Charges', stat: 'Pending', state: 'pend' },
   { n: 5, label: 'Review & Confirm', stat: 'Pending', state: 'pend' },
 ];
 
@@ -724,7 +729,14 @@ function DocCard({ label, sub, defaultImg, storageKey }: DocCardProps) {
         </div>
 
         <div className={`doc-preview ${hasImage ? 'has-image' : ''}`}>
-          <img src={imageSrc || defaultImg} alt={label} />
+          {imageSrc ? (
+            <img src={imageSrc} alt={label} />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, color: '#94A3B8', fontSize: 11.5, fontWeight: 600, padding: 12, textAlign: 'center' }}>
+              <IImage />
+              <span>No document uploaded</span>
+            </div>
+          )}
           {hasImage && (
             <div className="doc-badge">
               <ICheck s={9} /> Uploaded
@@ -817,7 +829,14 @@ function VehCard({ label, defaultImg, storageKey }: VehCardProps) {
           {label}<span className="veh-card-req">*</span>
         </div>
         <div className={`veh-preview ${hasImage ? 'has-image' : ''}`}>
-          <img src={imageSrc || defaultImg} alt={label} />
+          {imageSrc ? (
+            <img src={imageSrc} alt={label} />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#94A3B8', fontSize: 11, fontWeight: 600, padding: 10, textAlign: 'center' }}>
+              <IImage />
+              <span>No photo uploaded</span>
+            </div>
+          )}
           {hasImage && (
             <div className="doc-badge">
               <ICheck s={9} /> Uploaded
@@ -1084,7 +1103,7 @@ function RightPanel({ rentalData, paymentData }: { rentalData?: any; paymentData
           ))}
           <div className="nr-sum-divider" />
           <div className="nr-sum-total">
-            <span className="nr-sum-total-l">Total Payable (Zero GST)</span>
+            <span className="nr-sum-total-l">Total Payable (Inclusive of GST)</span>
             <span className="nr-sum-total-r">₹{Number(totalPayable).toFixed(2)}</span>
           </div>
         </div>
@@ -1149,7 +1168,7 @@ export default function DocumentsPage() {
 
   const handleSaveDraft = async () => {
     setSavingDraft(true);
-    const res = await saveDraft(4, 'Documents & Photos');
+    const res = await saveDraft(3, 'Documents & Photos');
     setSavingDraft(false);
     if (res.success && res.draft) {
       setActiveDraft(res.draft);
@@ -1281,7 +1300,7 @@ export default function DocumentsPage() {
                 <div className="nr-card">
                   <div className="nr-card-hdr">
                     <div>
-                      <h2>Step 4: Documents</h2>
+                      <h2>Step 3: Documents</h2>
                       <p>Upload rider documents, vehicle images and accept terms &amp; conditions.</p>
                     </div>
                   </div>
@@ -1297,13 +1316,19 @@ export default function DocumentsPage() {
 
                     {/* 1. Rider Documents */}
                     <div className="doc-sec-hd">1. Rider Documents</div>
-                    <div className="doc-sec-sub">Upload clear copies of the rider's identity document and profile photo.</div>
-                    <div className="doc-grid-2" style={{ marginBottom: 32 }}>
+                    <div className="doc-sec-sub">Upload clear copies or capture live camera photos of ID Proof, Address Proof, and Rider Photo.</div>
+                    <div className="doc-grid-3" style={{ marginBottom: 32 }}>
                       <DocCard
-                        label="Identity Document"
+                        label="ID Proof"
                         sub="Aadhaar / Driving License / Voter ID / Passport"
                         defaultImg="/assets/aadhar.jpg"
                         storageKey="evegah_doc_identity"
+                      />
+                      <DocCard
+                        label="Address Proof"
+                        sub="Aadhaar Back / Electricity Bill / Rent Agreement"
+                        defaultImg="/assets/aadhar.jpg"
+                        storageKey="evegah_doc_address"
                       />
                       <DocCard
                         label="Profile Photo"
@@ -1362,7 +1387,7 @@ export default function DocumentsPage() {
                 {/* Footer actions */}
                 <div className="nr-footer-actions">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Link href="/new-rider/payment" className="nr-prev-btn"><ILeft /> Previous</Link>
+                    <Link href="/new-rider/rental" className="nr-prev-btn"><ILeft /> Previous</Link>
                     <button
                       type="button"
                       onClick={handleSaveDraft}
@@ -1386,8 +1411,8 @@ export default function DocumentsPage() {
                     </button>
                   </div>
                   {agreed ? (
-                    <Link href="/new-rider/review" className="nr-continue-btn">
-                      Continue to Review &amp; Confirm <IArr s={12} />
+                    <Link href="/new-rider/payment" className="nr-continue-btn">
+                      Continue to Payment &amp; Charges <IArr s={12} />
                     </Link>
                   ) : (
                     <button
@@ -1396,7 +1421,7 @@ export default function DocumentsPage() {
                       className="nr-continue-btn"
                       style={{ background: '#CBD5E1', color: '#64748B', cursor: 'not-allowed', boxShadow: 'none', opacity: 0.75 }}
                     >
-                      Continue to Review &amp; Confirm <IArr s={12} />
+                      Continue to Payment &amp; Charges <IArr s={12} />
                     </button>
                   )}
                 </div>

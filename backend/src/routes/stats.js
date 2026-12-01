@@ -63,26 +63,45 @@ router.get('/', async (req, res) => {
 router.get('/super-admin', async (req, res) => {
   try {
     const zone = req.query.zone && req.query.zone !== 'All Zones' ? req.query.zone : null;
-    const cacheKey = `stats:super-admin:${zone || 'all'}`;
+    const { startDate, endDate } = req.query;
+    const cacheKey = `stats:super-admin:${zone || 'all'}:${startDate || 'all'}:${endDate || 'all'}`;
     const cached = await getCache(cacheKey);
     if (cached) {
       return res.json(cached);
     }
     const resvParams = [];
     const vehParams = [];
-    let resvFilter = '';
-    let vehicleFilter = '';
+    const renterParams = [];
+    let resvFilter = ' WHERE 1=1 ';
+    let vehicleFilter = ' WHERE 1=1 ';
+    let renterFilter = ' WHERE 1=1 ';
 
     if (zone && zone !== 'All Zones') {
       const resvF = buildZoneSqlFilter(zone, ['pickup_zone', 'drop_zone'], resvParams, 1);
-      if (resvF.sqlClause) resvFilter = ` WHERE 1=1 ${resvF.sqlClause} `;
+      if (resvF.sqlClause) resvFilter += ` ${resvF.sqlClause} `;
       const vehF = buildZoneSqlFilter(zone, 'zone', vehParams, 1);
-      if (vehF.sqlClause) vehicleFilter = ` WHERE 1=1 ${vehF.sqlClause} `;
+      if (vehF.sqlClause) vehicleFilter += ` ${vehF.sqlClause} `;
+      const renF = buildZoneSqlFilter(zone, 'zone', renterParams, 1);
+      if (renF.sqlClause) renterFilter += ` ${renF.sqlClause} `;
+    }
+
+    if (startDate && endDate) {
+      resvParams.push(startDate, endDate);
+      resvFilter += ` AND created_at >= $${resvParams.length - 1} AND created_at <= ($${resvParams.length}::date + INTERVAL '1 day') `;
+      renterParams.push(startDate, endDate);
+      renterFilter += ` AND created_at >= $${renterParams.length - 1} AND created_at <= ($${renterParams.length}::date + INTERVAL '1 day') `;
+    }
+
+    const zoneStatsParams = [];
+    let zoneStatsDateJoin = '';
+    if (startDate && endDate) {
+      zoneStatsParams.push(startDate, endDate);
+      zoneStatsDateJoin = ` AND res.created_at >= $1 AND res.created_at <= ($2::date + INTERVAL '1 day') `;
     }
 
     const [userRes, rentersRes, vehiclesRes, reservationsRes, zonesRes, zoneStatsRes, plansRes, statusRes, recentResvRes, recentRentersRes] = await Promise.all([
       db.query(`SELECT COUNT(*) as total FROM users`),
-      db.query(`SELECT COUNT(*) as total FROM renters`),
+      db.query(`SELECT COUNT(*) as total FROM renters ${renterFilter}`, renterParams),
       db.query(`SELECT COUNT(*) as total FROM vehicles ${vehicleFilter}`, vehParams),
       db.query(`SELECT COUNT(*) as total, COALESCE(SUM(fare::numeric), 0) as rev FROM reservations ${resvFilter}`, resvParams),
       db.query(`SELECT id, name, code, city, max_vehicles FROM zones ORDER BY id ASC`),
@@ -92,10 +111,10 @@ router.get('/super-admin', async (req, res) => {
           COUNT(DISTINCT res.id) as tenants, 
           COALESCE(SUM(res.fare::numeric), 0) as mrr 
         FROM zones z 
-        LEFT JOIN reservations res ON res.pickup_zone = z.name OR res.drop_zone = z.name
+        LEFT JOIN reservations res ON (res.pickup_zone = z.name OR res.drop_zone = z.name) ${zoneStatsDateJoin}
         GROUP BY z.name 
         ORDER BY mrr DESC
-      `),
+      `, zoneStatsParams),
       db.query(`
         SELECT 
           COALESCE(package_type, 'Daily Package') as plan_name, 
@@ -125,9 +144,10 @@ router.get('/super-admin', async (req, res) => {
       db.query(`
         SELECT id, rider_name, mobile, package_name, created_at, status 
         FROM renters 
+        ${renterFilter}
         ORDER BY created_at DESC 
         LIMIT 5
-      `),
+      `, renterParams),
     ]);
 
     // Live Staff Users count strictly from `users` table as requested (3 users)
@@ -742,21 +762,21 @@ router.get('/zone-admin', async (req, res) => {
       `, combinedParams),
       // Active vehicles in ride (live snapshot - no date filter)
       db.query(`SELECT COUNT(*) as total FROM vehicles ${zoneVehClause ? zoneVehClause + " AND vehicle_status IN ('In Ride', 'Active')" : "WHERE vehicle_status IN ('In Ride', 'Active')"}`, zoneParams),
-      // Active/Upcoming reservations in ride (live snapshot - no date filter)
-      db.query(`SELECT COUNT(*) as total FROM reservations WHERE status IN ('Active', 'In Ride', 'Active Ride', 'Ongoing', 'Retain', 'Retain Ride', 'Upcoming', 'Confirmed') ${zoneResvClause}`, zoneParams),
-      // Active renters in ride (live snapshot - no date filter)
-      db.query(`SELECT COUNT(*) as total FROM renters WHERE status IN ('Active', 'In Ride', 'Active Ride', 'Ongoing', 'Subscribed', 'Retain', 'Retain Ride') ${zoneRenterClause}`, zoneParams),
+      // Active reservations in ride (strictly active, NOT Upcoming/Confirmed)
+      db.query(`SELECT COUNT(*) as total FROM reservations WHERE status IN ('Active', 'In Ride', 'Active Ride', 'Ongoing') ${zoneResvClause}`, zoneParams),
+      // Active renters in ride (canonical Active Ride count matching Renters page)
+      db.query(`SELECT COUNT(*) as total FROM renters WHERE status IN ('Active', 'In Ride', 'Active Ride', 'Ongoing') ${zoneRenterClause}`, zoneParams),
       // Total Fleet EVs
       db.query(`SELECT COUNT(*) as total FROM vehicles ${zoneVehClause}`, zoneParams),
       // Available Batteries
       db.query(`SELECT COUNT(*) as total FROM batteries ${zoneBatClause ? zoneBatClause + " AND status = 'Available'" : "WHERE status = 'Available'"}`, zoneParams),
-      // Recent Reservations Table
+      // Upcoming Reservations Table (only Upcoming / Confirmed / Scheduled)
       db.query(`
         SELECT id, reservation_id, customer_name, mobile, vehicle_number, package_type, fare, deposit, reservation_date, reservation_time, payment_mode, payment_status, status, created_at
         FROM reservations
-        WHERE 1=1 ${zoneResvClause} ${dateResvClause}
+        WHERE status IN ('Upcoming', 'Confirmed', 'Scheduled') ${zoneResvClause} ${dateResvClause}
         ORDER BY created_at DESC
-        LIMIT 10
+        LIMIT 25
       `, combinedParams),
       // Rider Payment Due Table
       db.query(`
@@ -776,8 +796,8 @@ router.get('/zone-admin', async (req, res) => {
         ORDER BY created_at DESC
         LIMIT 10
       `, combinedParams),
-      // Live Zone Fleet Telemetry
-      db.query(`SELECT code, registration_number, vehicle_model, renter_name, battery_pct, current_km_reading, total_km_covered, vehicle_status, status FROM vehicles ${zoneVehClause} ORDER BY code ASC LIMIT 10`, zoneParams),
+      // Live Zone Fleet Telemetry (all vehicles in zone for accurate status chart)
+      db.query(`SELECT code, registration_number, vehicle_model, evegah_model_name, renter_name, battery_pct, current_km_reading, total_km_covered, vehicle_status, status, zone FROM vehicles ${zoneVehClause} ORDER BY code ASC LIMIT 200`, zoneParams),
       // Batteries for SOC distribution
       db.query(`SELECT battery_id, status, soc FROM batteries ${zoneBatClause}`, zoneParams),
 
@@ -868,10 +888,11 @@ router.get('/zone-admin', async (req, res) => {
       `, zoneParams),
 
       // Interactive Dropdown KPI Tables:
-      // 1. Active Rides List (Only ongoing & retained rides, normalized to Active)
+      // 1. Active Rides List (canonical Active Ride matching Renters page)
       db.query(`
         SELECT 
           r.id::text,
+          COALESCE(r.ride_id, r.rider_id) as rider_code,
           COALESCE(r.rider_name, 'Rider') as rider_name,
           r.mobile,
           COALESCE(r.vehicle_id, 'Pending') as vehicle_number,
@@ -879,34 +900,17 @@ router.get('/zone-admin', async (req, res) => {
           COALESCE(r.package_name, 'Rental Plan') as package_name,
           r.rental_start_date as start_date,
           r.return_date,
-          CASE 
-            WHEN r.status IN ('Retain Ride', 'Retain', 'Ongoing', 'In Ride', 'Active Ride', 'Subscribed') THEN 'Active'
-            ELSE r.status 
-          END as status,
+          COALESCE(r.rent, 0) as rent,
+          COALESCE(r.deposit, 0) as deposit,
+          COALESCE(NULLIF(r.total, 0), r.rent, 0) as amount,
+          r.created_at,
+          'Active Ride' as status,
           'Subscription' as ride_type
         FROM renters r
-        WHERE r.status IN ('Active', 'In Ride', 'Active Ride', 'Ongoing', 'Subscribed', 'Retain', 'Retain Ride')
+        WHERE r.status IN ('Active', 'In Ride', 'Active Ride', 'Ongoing')
           ${zoneRenterClause}
-        UNION ALL
-        SELECT
-          res.id::text,
-          COALESCE(res.customer_name, 'Rider') as rider_name,
-          res.mobile,
-          COALESCE(res.vehicle_number, 'Pending') as vehicle_number,
-          'Battery Assigned' as battery_id,
-          COALESCE(res.package_type, 'Reservation') as package_name,
-          res.created_at as start_date,
-          res.created_at as return_date,
-          CASE 
-            WHEN res.status IN ('Retain Ride', 'Retain', 'Ongoing', 'In Ride', 'Active Ride') THEN 'Active'
-            ELSE res.status 
-          END as status,
-          'Booking' as ride_type
-        FROM reservations res
-        WHERE res.status IN ('Active', 'In Ride', 'Active Ride', 'Ongoing', 'Retain', 'Retain Ride')
-          ${zoneResvClause}
-        ORDER BY start_date DESC
-        LIMIT 50
+        ORDER BY COALESCE(r.rental_start_date, r.created_at) DESC
+        LIMIT 100
       `, zoneParams),
 
       // 2. Total Riders List
@@ -928,10 +932,10 @@ router.get('/zone-admin', async (req, res) => {
           COALESCE(r.zone, 'Gotri Zone') as zone,
           r.created_at
         FROM renters r
-        WHERE 1=1 ${zoneRenterClause}
+        WHERE 1=1 ${zoneRenterClause} ${dateRenterClause}
         ORDER BY r.created_at DESC
-        LIMIT 50
-      `, zoneParams),
+        LIMIT 100
+      `, combinedParams),
 
       // 3. Total Rentals List
       db.query(`
@@ -949,11 +953,11 @@ router.get('/zone-admin', async (req, res) => {
           res.created_at,
           'Reservation' as type
         FROM reservations res
-        WHERE 1=1 ${zoneResvClause}
+        WHERE 1=1 ${zoneResvClause} ${dateResvClause}
         UNION ALL
         SELECT 
           ren.id::text as id,
-          'SUB-' || SUBSTRING(ren.id::text, 1, 8) as rental_id,
+          COALESCE(ren.ride_id, ren.rider_id, 'SUB-' || SUBSTRING(ren.id::text, 1, 8)) as rental_id,
           ren.rider_name as customer_name,
           ren.mobile,
           COALESCE(ren.vehicle_id, 'Pending') as vehicle_number,
@@ -965,10 +969,10 @@ router.get('/zone-admin', async (req, res) => {
           ren.created_at,
           'Renter Subscription' as type
         FROM renters ren
-        WHERE 1=1 ${zoneRenterClause}
+        WHERE 1=1 ${zoneRenterClause} ${dateRenterClause}
         ORDER BY created_at DESC
-        LIMIT 50
-      `, zoneParams),
+        LIMIT 100
+      `, combinedParams),
 
       // 4. Revenue & Payment History List
       db.query(`
@@ -1063,41 +1067,31 @@ router.get('/zone-admin', async (req, res) => {
       `, zoneParams)
     ]);
 
+    const hasDateFilter = Boolean(startDate && endDate);
     const periodRiders = parseInt(ridersRes.rows[0]?.total || 0);
     const allTimeRiders = parseInt(allTimeRidersRes.rows[0]?.total || 0);
-    const totalRiders = periodRiders > 0 ? periodRiders : allTimeRiders;
+    const totalRiders = hasDateFilter ? periodRiders : (periodRiders > 0 ? periodRiders : allTimeRiders);
 
     const periodRentals = parseInt(rentalsRes.rows[0]?.total || 0);
     const allTimeRentals = parseInt(allTimeRentalsRes.rows[0]?.total || 0);
-    const totalRentals = periodRentals > 0 ? periodRentals : allTimeRentals;
+    const totalRentals = hasDateFilter ? periodRentals : (periodRentals > 0 ? periodRentals : allTimeRentals);
 
     const periodRevenue = parseFloat(revenueRes.rows[0]?.total || 0);
     const allTimeRevenue = parseFloat(allTimeRevenueRes.rows[0]?.total || 0);
-    const totalRevenue = periodRevenue > 0 ? periodRevenue : allTimeRevenue;
+    const totalRevenue = hasDateFilter ? periodRevenue : (periodRevenue > 0 ? periodRevenue : allTimeRevenue);
 
     const periodDeposit = parseFloat(depositRes.rows[0]?.total || 0);
     const allTimeDeposit = parseFloat(allTimeDepositRes.rows[0]?.total || 0);
-    const totalDeposit = allTimeDeposit > 0 ? allTimeDeposit : periodDeposit;
+    const totalDeposit = hasDateFilter ? periodDeposit : (allTimeDeposit > 0 ? allTimeDeposit : periodDeposit);
 
-    const activeVeh = parseInt(activeVehRes.rows[0]?.total || 0);
-    const activeResv = parseInt(activeResvRes.rows[0]?.total || 0);
     const activeRent = parseInt(activeRentersRes.rows[0]?.total || 0);
-    const activeRides = Math.max(activeVeh, activeResv, activeRent);
+    const activeRidesList = (activeRidesListRes && activeRidesListRes.rows) ? activeRidesListRes.rows : [];
+    const activeRides = activeRidesList.length > 0 ? activeRidesList.length : activeRent;
     const zoneFleet = parseInt(fleetVehRes.rows[0]?.total || 0);
     const availableBatteries = parseInt(batRes.rows[0]?.total || 0);
 
-    // Fallback recent reservations if period returned 0
-    let recentReservationsList = recentResvRes.rows;
-    if (recentReservationsList.length === 0) {
-      const fallbackResv = await db.query(`
-        SELECT id, reservation_id, customer_name, mobile, vehicle_number, package_type, fare, deposit, reservation_date, reservation_time, payment_mode, payment_status, status, created_at
-        FROM reservations
-        WHERE 1=1 ${zoneResvClause}
-        ORDER BY created_at DESC
-        LIMIT 10
-      `, zoneParams);
-      recentReservationsList = fallbackResv.rows;
-    }
+    // Upcoming reservations only (no completed/cancelled fallback)
+    const recentReservationsList = recentResvRes.rows;
 
     // Battery SOC distribution calculation
     const batRows = allBatRes.rows;

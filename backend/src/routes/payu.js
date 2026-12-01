@@ -214,14 +214,24 @@ async function createPayUDynamicQr({ creds, txnid, formattedAmount, productInfo,
   return { success: false };
 }
 
+// Idempotency store for PayU /initiate to prevent duplicate transactions on repeated clicks
+const PAYU_IDEMPOTENCY_CACHE = new Map();
+
 // POST /api/payments/payu/initiate - Initiate PayU Transaction
 router.post('/initiate', async (req, res) => {
   try {
-    const { amount, rider_name, riderName, name, fullName, mobile, phone, email, purpose, reservation_id, return_url } = req.body;
+    const { amount, rider_name, riderName, name, fullName, mobile, phone, email, purpose, reservation_id, return_url, idempotency_key } = req.body;
     const numAmount = parseFloat(amount || 0);
 
     if (numAmount <= 0) {
       return res.status(400).json({ status: 'error', message: 'Valid payment amount is required' });
+    }
+
+    if (idempotency_key) {
+      const cached = PAYU_IDEMPOTENCY_CACHE.get(String(idempotency_key));
+      if (cached && (Date.now() - cached.ts) < 10 * 60 * 1000 && Number(cached.amount) === numAmount) {
+        return res.json(cached.response);
+      }
     }
 
     const creds = await getPayUCredentials();
@@ -342,7 +352,7 @@ router.post('/initiate', async (req, res) => {
       console.warn('Could not record PayU payment in DB:', dbErr.message);
     }
 
-    res.json({
+    const payloadResp = {
       status: 'success',
       data: {
         txnid,
@@ -371,7 +381,11 @@ router.post('/initiate', async (req, res) => {
         checkout_url: `${backendBase}/checkout/${txnid}`,
         environment: creds.env
       }
-    });
+    };
+    if (idempotency_key) {
+      PAYU_IDEMPOTENCY_CACHE.set(String(idempotency_key), { ts: Date.now(), amount: numAmount, response: payloadResp });
+    }
+    res.json(payloadResp);
   } catch (err) {
     console.error('Error initiating PayU transaction:', err);
     res.status(500).json({ status: 'error', message: err.message });

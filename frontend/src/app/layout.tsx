@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import RouteGuard from '@/components/RouteGuard';
-import AiChatBot from '@/components/AiChatBot';
 
 export const metadata: Metadata = {
   title: 'Evegah — Dashboard',
@@ -20,8 +19,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RouteGuard>
           {children}
         </RouteGuard>
-        {/* Global AI Chatbot — visible on every page */}
-        <AiChatBot />
       </body>
     </html>
   );

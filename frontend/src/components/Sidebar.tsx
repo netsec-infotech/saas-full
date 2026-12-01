@@ -92,6 +92,7 @@ const NAV: NavGroup[] = [
   {
     key: 'renters', icon: 'renter', label: 'Riders', children: [
       { label: 'Riders List', href: '/renters' },
+      { label: 'Rentals / Transactions', href: '/rentals' },
       { label: 'Reserved Rides', href: '/renters/reserved' },
     ]
   },
@@ -202,6 +203,7 @@ const SUPER_ADMIN_NAV: NavGroup[] = [
   {
     key: 'renters', icon: 'renter', label: 'Riders', children: [
       { label: 'Riders List', href: '/renters' },
+      { label: 'Rentals / Transactions', href: '/rentals' },
       { label: 'Reserved Rides', href: '/renters/reserved' },
     ]
   },
@@ -863,6 +865,9 @@ export default function Sidebar({ activePath, isOpen = true }: SidebarProps) {
     }
 
     // Riders List under Riders (MUST NOT match reserved rides!)
+    if (href === '/rentals') {
+      return activePathStr === '/rentals';
+    }
     if (href === '/renters') {
       if (activePathStr.includes('reserved')) return false;
       return activePathStr === '/renters' || activePathStr.startsWith('/renters/profile') || activePathStr.startsWith('/renters/detail');
