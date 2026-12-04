@@ -824,10 +824,12 @@ export default function RentalDetailsPage() {
         }
         if (initialModel) {
           setSelectedModelName(initialModel);
-        } else if (modelsWithVehicles.length > 0 && !modelsWithVehicles.includes(selectedModelName)) {
-          setSelectedModelName(modelsWithVehicles[0]);
-        } else if (!finalModels.includes(selectedModelName)) {
+        } else if (finalModels.length > 0 && !finalModels.includes(selectedModelName)) {
           setSelectedModelName(finalModels[0]);
+        } else if (finalModels.length === 0 && modelsWithVehicles.length > 0 && !modelsWithVehicles.includes(selectedModelName)) {
+          setSelectedModelName(modelsWithVehicles[0]);
+        } else if (finalModels.length === 0 && modelsWithVehicles.length === 0) {
+          setSelectedModelName('');
         }
         setLoadingVehicles(false);
       })
@@ -1226,14 +1228,17 @@ export default function RentalDetailsPage() {
       const s = String(selectedVehicle.vehicle_image).trim();
       return s.startsWith('data:') || s.startsWith('http') || s.startsWith('/') ? s : `/${s}`;
     }
-    const found = modelsCatalog.find(m => (m.name || '').toLowerCase() === selectedModelName.toLowerCase() || (m.name || '').toLowerCase().includes(selectedModelName.toLowerCase()));
+    const safeModelName = (selectedModelName || '').trim();
+    const found = safeModelName
+      ? modelsCatalog.find(m => (m.name || '').toLowerCase() === safeModelName.toLowerCase() || (m.name || '').toLowerCase().includes(safeModelName.toLowerCase()))
+      : undefined;
     if (found?.main_image) {
       const s = String(found.main_image).trim();
       if (!s.startsWith('blob:')) {
         return s.startsWith('data:') || s.startsWith('http') || s.startsWith('/') ? s : `/${s}`;
       }
     }
-    const l = selectedModelName.toLowerCase();
+    const l = safeModelName.toLowerCase();
     if (l.includes('nemo')) return '/nemo.jpg';
     if (l.includes('king')) return '/king.jpg';
     if (l.includes('mink')) return '/mink.png';
@@ -1386,12 +1391,16 @@ export default function RentalDetailsPage() {
                       <select 
                         className="rd-chg-sel"
                         style={{ marginBottom: 8, fontWeight: 700 }}
-                        value={selectedModelName}
+                        value={selectedModelName || ''}
                         onChange={(e) => setSelectedModelName(e.target.value)}
                       >
-                        {availableModels.map(m => (
-                          <option key={m} value={m}>{m}</option>
-                        ))}
+                        {availableModels.length > 0 ? (
+                          availableModels.map(m => (
+                            <option key={m} value={m}>{m}</option>
+                          ))
+                        ) : (
+                          <option value="">No models available in {selectedZone?.name || 'zone'}</option>
+                        )}
                       </select>
 
                       {/* Dropdown 2: Select Vehicles / Code */}
