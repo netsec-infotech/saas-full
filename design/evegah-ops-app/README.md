@@ -14,7 +14,7 @@ High-fidelity design for the Evegah employee operations app (Android, 390 × 844
 |---|---|
 | `src/*.src.html` | Screen sources, one file per module. Line 1 is JSON metadata; each screen starts with `@@ id \| code title`. Shorthand macros (`[[f:…]]`, `[[btn:…]]`, `{ic:name}`) are expanded by `build.js`. |
 | `root/project/evegah.css` | Shared styles and design tokens (CSS variables). |
-| `build.js` | Builds one flow file per module plus one file per screen into `root/project/` (Claude design canvas format) and writes `modules.json`. |
+| `build.js` | Builds one flow file per module plus one file per screen into `root/project/` (design-canvas format) and writes `modules.json`. |
 | `gen-pages.js` | Builds the Overview, Flows and Handoff boards and `extra.json`. |
 | `index.js` | Writes `root/project/canvas.json` (pages and layout). |
 | `preview.js`, `serve.js` | Static local preview in `preview/` and a tiny server for it. |

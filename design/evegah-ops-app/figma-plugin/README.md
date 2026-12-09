@@ -15,7 +15,7 @@ Imports the aligned Evegah Ops design (132 app screens + overview, flows and han
 4. Leave all modules ticked (or pick some) and click **2 · Import selected screens**. It creates one section per module to the right of/below existing content. Expect a few minutes and about 7,000 layers.
 5. Present the prototype: the page gets two flows, **Evegah Ops · from splash** and **Evegah Ops · Home**.
 
-If something fails, the log in the plugin window shows the screen and the error message — copy it back to Claude.
+If something fails, the log in the plugin window shows the screen and the error message — copy it into an issue or send it to whoever maintains the plugin.
 
 ## What you get
 - Each screen is a 390 × 844 frame built from real layers: frames with fills, borders, radii and shadows; editable text in Plus Jakarta Sans (falls back to Inter if the font isn't available); icons as vectors; the official logo as an image.

@@ -25,7 +25,7 @@ This document explains what was designed, how, the decisions taken along the way
 | Local preview (no install needed) | `cd evegah-ops-app && node serve.js` → http://localhost:5178 |
 | Figma import (screens + prototype links) | [`evegah-ops-app/figma-plugin/`](evegah-ops-app/figma-plugin/README.md) |
 | Figma file (tokens + component library) | "Evegah Employee Operations App" in the owner’s Figma drafts |
-| Claude design canvas (interactive, all screens) | private link held by the owner |
+| Interactive design canvas (all screens) | private link held by the owner |
 
 ---
 
@@ -55,7 +55,7 @@ Built directly in Figma through the Figma connector:
 
 **Constraints hit:** the Figma Starter plan allows only **3 pages** (so the 16 required pages became named sections) and **20 connector calls per month**, which ran out mid-build.
 
-### Phase 2 — Claude design canvas: all modules
+### Phase 2 — Interactive design canvas: all modules
 To keep going at no cost, the remaining screens were built as an interactive design canvas from small HTML sources (`evegah-ops-app/src/`) and a shared stylesheet that mirrors the Figma tokens. A build script turns each module into one clickable flow plus one artboard per screen, and generates Overview, Flows and Handoff boards.
 
 ### Phase 3 — Local preview
