@@ -1,0 +1,194 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Battery Management flow · Evegah Ops design preview</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="evegah.css"><style>
+body{margin:0;background:#E2E8F0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#17251E}
+.pvnav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid #E5EAE6}
+.pvnav a{font:500 13px "Plus Jakarta Sans",sans-serif;color:#475569;text-decoration:none;padding:6px 10px;border-radius:999px}.pvnav a.on{background:#1E1548;color:#fff}
+.pvh{padding:24px 32px 0}.pvh h1{margin:0;font:700 24px "Plus Jakarta Sans",sans-serif}.pvh p{margin:4px 0 0;color:#475569;font-size:14px}
+.pvg{display:flex;flex-wrap:wrap;gap:40px;padding:24px 32px 64px}
+.pv{display:flex;flex-direction:column;gap:8px;scroll-margin-top:72px}.pv>.t{font:600 13px "Plus Jakarta Sans",sans-serif;color:#475569}
+.pv>.scr{box-shadow:0 2px 12px rgba(15,23,42,.12);border-radius:20px;transition:outline-color .3s;outline:3px solid transparent;outline-offset:4px}
+.pv.hit>.scr{outline-color:#1E1548}
+.pvdoc{padding:24px 32px 64px}.pvdoc>.doc{box-shadow:0 2px 12px rgba(15,23,42,.12)}
+</style></head><body><nav class="pvnav"><span style="font:600 12px sans-serif;color:#fff;background:#1E1548;border-radius:999px;padding:6px 10px">DESIGN PREVIEW · sample data</span><a href="index.html">All modules</a><a href="All.html">All screens</a><a href="Overview.html">Overview</a><a href="Auth.html">Auth</a><a href="Home.html">Home</a><a href="Dashboard.html">Dashboard</a><a href="NewRideA.html">NewRideA</a><a href="NewRideB.html">NewRideB</a><a href="NewRideC.html">NewRideC</a><a href="Retain.html">Retain</a><a href="Extend.html">Extend</a><a href="Exchange.html">Exchange</a><a href="Return.html">Return</a><a href="Battery.html" class="on">Battery</a><a href="Vehicles.html">Vehicles</a><a href="Maintenance.html">Maintenance</a><a href="Transactions.html">Transactions</a><a href="Profile.html">Profile</a><a href="Flows.html">Flows</a><a href="Handoff.html">Handoff</a><a href="Handoff2.html">Handoff2</a></nav><div class="pvh"><h1>Battery Management flow</h1><p>12 screens · buttons jump to the target screen · cross-module buttons open that module</p></div><div class="pvg">
+<section class="pv" id="b01"><div class="t">09.01 Battery Dashboard</div><div class="scr" aria-label="09.01 Battery Dashboard">
+<div class="si"></div>
+<div class="ab root"><span class="t">Fleet</span><button type="button" class="ib" aria-label="Search"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg></button><button type="button" class="ib" aria-label="More"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></button></div>
+<div class="ct c12" style="padding-top:0">
+<div class="seg2"><a href="Vehicles.html" style="flex:1;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:500 13px Inter;color:var(--t2);text-decoration:none">Vehicles</a><button type="button" class="on">Batteries</button></div>
+<div class="grid2">
+<div class="stat"><span class="cap c2">Charged > 80%</span><span class="num">41</span><span class="cap cok">Ready to swap</span></div>
+<div class="stat"><span class="cap c2">Charging</span><span class="num">12</span><span class="cap c2">~45 min avg</span></div>
+<div class="stat"><span class="cap c2">In vehicles</span><span class="num">38</span><span class="cap c2">5 below 20%</span></div>
+<div class="stat"><span class="cap c2">Faulty</span><span class="num">2</span><span class="cap cer">Sent to service</span></div>
+</div>
+<div class="grid2"><button type="button" class="btn p"  type="button" onclick="go('b05')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg>Swap battery</button><button type="button" class="btn s"  type="button" onclick="go('b02')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4"></path></svg>Inventory</button></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Needs attention</h3><button type="button" class="lnk">View all</button></div>
+<div class="card p0">
+<button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer"  type="button" onclick="go('b04')"><span class="th s40 er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">BAT-48V-0291 · 14%</span><span class="cap c2">In EVM6025012 · Rahul Patel</span></div><span class="bdg er">Low</span></button>
+<div class="li"><span class="th s40 er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">BAT-48V-0302 · 17%</span><span class="cap c2">In EVK6026044 · Priya Nair</span></div><span class="bdg er">Low</span></div>
+<div class="li"><span class="th s40 wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">BAT-48V-0144 · 46 °C</span><span class="cap c2">Rack C-02 · high temperature</span></div><span class="bdg wn">Check</span></div>
+</div>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer"  type="button" onclick="go('b12')"><span class="th s40"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Swap history</span><span class="cap c2">23 swaps today</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></span></button>
+</div>
+<nav class="nav"><a href="Home.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>Home</a><a href="Dashboard.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4"></path></svg></span>Tasks</a><a href="Vehicles.html" class="on"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6"></path></svg></span>Fleet</a><a href="Transactions.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z M2 10h20"></path></svg></span>Payments</a><a href="Profile.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21a8 8 0 0 1 16 0"></path></svg></span>Profile</a></nav>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="b02"><div class="t">09.02 Battery Inventory</div><div class="scr" aria-label="09.02 Battery Inventory">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('b01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">Battery inventory</span><button type="button" class="ib" aria-label="Search batteries" onclick="go('b03')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg></button></div>
+<div class="ct c12">
+<div class="chips"><button type="button" class="chip on">All · 93</button><button type="button" class="chip">Charged · 41</button><button type="button" class="chip">Charging · 12</button><button type="button" class="chip">In use · 38</button><button type="button" class="chip">Faulty · 2</button></div>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onclick="go('b04')"><div class="row"><span class="th ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0388</span><span class="cap c2">Rack B-04 · Health 96%</span></div><span class="bdg ok">Available</span></div><div class="row g8"><div class="bar ok"><i style="width:98%"></i></div><span class="h3">98%</span></div></button>
+<div class="card"><div class="row"><span class="th ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0377</span><span class="cap c2">Rack B-05 · Health 94%</span></div><span class="bdg ok">Available</span></div><div class="row g8"><div class="bar ok"><i style="width:95%"></i></div><span class="h3">95%</span></div></div>
+<div class="card"><div class="row"><span class="th wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0215</span><span class="cap c2">Charger 07 · Health 91%</span></div><span class="bdg in">Charging</span></div><div class="row g8"><div class="bar wn"><i style="width:54%"></i></div><span class="h3">54%</span></div></div>
+<div class="card"><div class="row"><span class="th er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0291</span><span class="cap c2">EVM6025012 · Health 89%</span></div><span class="bdg n">In use</span></div><div class="row g8"><div class="bar er"><i style="width:14%"></i></div><span class="h3">14%</span></div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+<section class="pv" id="b03"><div class="t">09.03 Search Battery</div><div class="scr" aria-label="09.03 Search Battery">
+<div class="si"></div>
+<div class="hdr" style="padding-left:8px"><button type="button" class="ib" aria-label="Back"  type="button" onclick="go('b02')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><div class="box grow" style="height:48px;border-radius:999px;border:2px solid var(--pri)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg><input aria-label="Search battery" value="0291"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></div></div>
+<div class="ct c12">
+<p class="cap c2">1 battery · scan the QR on the battery casing for faster lookup</p>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onclick="go('b04')"><div class="row"><span class="th er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0291</span><span class="cap c2">48V 30Ah Li-ion · In EVM6025012</span></div><span class="bdg er">14%</span></div><div class="row g8"><div class="bar er"><i style="width:14%"></i></div><span class="h3">14%</span></div></button>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Recent</h3></div>
+<div class="card p0"><div class="li"><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 2"></path></svg></span><span class="grow">BAT-48V-0388</span></div><div class="li"><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 2"></path></svg></span><span class="grow">BAT-48V-0144</span></div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+<section class="pv" id="b04"><div class="t">09.04 Battery Details</div><div class="scr" aria-label="09.04 Battery Details">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('b02')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">BAT-48V-0291</span></div>
+<div class="ct c12">
+<div class="hero" style="background:var(--erb);color:var(--er)"><svg class="ic s72" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4"></path></svg><span class="num" style="color:var(--t1)">14%</span></div>
+<div class="row between"><div class="col" style="gap:2px"><span class="h2">BAT-48V-0291</span><span class="cap c2">48V 30Ah Li-ion · Lot 2025-07</span></div><span class="bdg er">Needs charging</span></div>
+<div class="grid3"><div class="stat"><span class="cap c2">Health</span><span class="h2">89%</span></div><div class="stat"><span class="cap c2">Cycles</span><span class="h2">412</span></div><div class="stat"><span class="cap c2">Temp</span><span class="h2">31°C</span></div></div>
+<div class="card" style="gap:0"><div class="kv"><span>Assigned vehicle</span><b>EVM6025012</b></div><div class="kv"><span>Rider</span><b>Rahul Patel</b></div><div class="kv"><span>Last swap</span><b>07 Dec, 4:12 PM</b></div><div class="kv"><span>Home rack</span><b>B-04 · Gotri Zone</b></div><div class="kv"><span>Warranty</span><b>Till Jul 2028</b></div></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Recent swaps</h3><div class="kv"><span>07 Dec · into EVM6025012</span><b>98% → 14%</b></div><div class="kv"><span>06 Dec · into EVK6026048</span><b>97% → 22%</b></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('b06')">Swap this battery out</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="b05"><div class="t">09.05 Battery Swap Landing</div><div class="scr" aria-label="09.05 Battery Swap Landing">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('b01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">Battery swap</span></div>
+<div class="ct">
+<div class="col"><h1 class="h1">Swap a battery</h1><p class="c2">Takes about 2 minutes. Scan the vehicle’s QR or pick it from the list.</p></div>
+<button type="button" class="card sel" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer"  type="button" onclick="go('b06')"><span class="th p"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">Scan vehicle QR</span><span class="cap c2">On the rear mudguard</span></div><span class="cp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></span></button>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer"  type="button" onclick="go('b06')"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">Find vehicle</span><span class="cap c2">Search by number or rider</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></span></button>
+<div class="row between" style="padding-top:8px"><h3 class="h3">How it works</h3></div>
+<div class="card"><div class="tl">
+<div class="it"><span class="dot ok">1</span><span class="grow">Select vehicle and check current battery</span></div>
+<div class="it"><span class="dot ok">2</span><span class="grow">Pick a charged replacement (SOC ≥ 80%)</span></div>
+<div class="it"><span class="dot ok">3</span><span class="grow">Inspect the removed battery</span></div>
+<div class="it"><span class="dot ok">4</span><span class="grow">Confirm — both batteries are re-linked</span></div>
+</div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+<section class="pv" id="b06"><div class="t">09.06 Select Vehicle</div><div class="scr" aria-label="09.06 Select Vehicle">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('b05')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Battery swap</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 4</span><span class="c2">Vehicle</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="box" style="height:48px;border-radius:999px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg><input aria-label="Search vehicle" placeholder="Search vehicle or rider"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg></div>
+<p class="cap c2">Lowest charge first · at this hub now</p>
+<button type="button" class="card sel" style="text-align:left;font:inherit;cursor:pointer"  type="button" onclick="go('b07')"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Rahul Patel · at hub 11:02 AM</span></div><span class="bdg er">14%</span></div></button>
+<div class="card"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVK6026044</span><span class="cap c2">Priya Nair · at hub 10:58 AM</span></div><span class="bdg er">17%</span></div></div>
+<div class="card"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Not on rent · Bay 2</span></div><span class="bdg wn">41%</span></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('b07')">Continue with EVM6025012</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="b07"><div class="t">09.07 Current Battery Details</div><div class="scr" aria-label="09.07 Current Battery Details">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('b05')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Battery swap</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 4</span><span class="c2">Current battery</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="card"><div class="row"><span class="th er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0291</span><span class="cap c2">In EVM6025012 since 07 Dec, 4:12 PM</span></div></div><div class="row g8"><div class="bar er"><i style="width:14%"></i></div><span class="h3">14%</span></div><div class="meta"><div><span>Health</span><b>89%</b></div><div><span>Temp</span><b>31°C</b></div><div><span>Since swap</span><b>74 km</b></div></div></div>
+<div class="fld"><label>Odometer (km)</label><div class="box"><input aria-label="Odometer (km)" value="8,616"></div><p class="hint">Last recorded 8,542 km</p></div>
+<div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01"></path></svg><span>Battery ID verified by scanning the casing QR. If the ID doesn’t match, stop and report.</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('b08')">Choose replacement</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="b08"><div class="t">09.08 Replacement Battery Selection</div><div class="scr" aria-label="09.08 Replacement Battery Selection">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('b05')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Battery swap</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 2 of 4</span><span class="c2">Replacement</span></div><div class="seg"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">Pick a charged battery</h2><p class="c2">Only batteries ≥ 80% charge (SOC) with health ≥ 80% are listed.</p></div>
+<div class="card sel"><div class="row g8"><span class="rb on"></span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0388</span><span class="cap c2">Rack B-04 · Health 96%</span></div><span class="bdg b">Recommended</span></div><div class="row g8"><div class="bar ok"><i style="width:98%"></i></div><span class="h3">98%</span></div></div>
+<div class="card"><div class="row g8"><span class="rb"></span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0377</span><span class="cap c2">Rack B-05 · Health 94%</span></div></div><div class="row g8"><div class="bar ok"><i style="width:95%"></i></div><span class="h3">95%</span></div></div>
+<div class="card"><div class="row g8"><span class="rb"></span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0402</span><span class="cap c2">Rack B-01 · Health 92%</span></div></div><div class="row g8"><div class="bar ok"><i style="width:91%"></i></div><span class="h3">91%</span></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('b09')">Continue</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="b09"><div class="t">09.09 Battery Condition Inspection</div><div class="scr" aria-label="09.09 Battery Condition Inspection">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('b05')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Battery swap</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 3 of 4</span><span class="c2">Inspection</span></div><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">Inspect removed battery</h2><p class="c2">BAT-48V-0291 · check before it goes to the charger.</p></div>
+<div class="card p0"><div class="opt"><span class="cb on"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="grow col"><span class="">Casing intact — no cracks or swelling</span></div></div><div class="opt"><span class="cb on"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="grow col"><span class="">Connector pins clean and straight</span></div></div><div class="opt"><span class="cb on"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="grow col"><span class="">No water or dust ingress</span></div></div><div class="opt"><span class="cb on"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="grow col"><span class="">Temperature normal (under 40 °C)</span></div></div><div class="opt"><span class="cb"></span><div class="grow col"><span class="">Fault found — send to service</span></div></div></div>
+<div class="fld"><label>Notes (optional)</label><div class="box ta"><span class="v c3">e.g. scratch on casing, loose handle</span></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('b10')">Continue</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="b10"><div class="t">09.10 Swap Confirmation</div><div class="scr" aria-label="09.10 Swap Confirmation">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('b05')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Battery swap</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 4 of 4</span><span class="c2">Confirm</span></div><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">Confirm swap</h2><p class="c2">EVM6025012 · Rahul Patel</p></div>
+<div class="card"><div class="row between"><div class="col" style="gap:2px"><span class="cap c3">Removing</span><span class="bm">BAT-0291</span><span class="cap cer">14%</span></div><span class="cp"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"></path></svg></span><div class="col" style="gap:2px;text-align:right"><span class="cap c3">Installing</span><span class="bm cp">BAT-0388</span><span class="cap cok">98%</span></div></div></div>
+<div class="card" style="gap:0"><div class="kv"><span>Odometer</span><b>8,616 km</b></div><div class="kv"><span>Removed battery goes to</span><b>Gotri charging bay · slot 03</b></div><div class="kv"><span>Inspection</span><b>Passed</b></div><div class="kv"><span>Technician</span><b>Vivek Joshi</b></div><div class="kv"><span>Time in → out</span><b>11:02 → 11:06 AM</b></div></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Swap fee</h3></div>
+<div class="seg2"><button type="button" class="on">Free (₹0)</button><button type="button">Manual price</button></div>
+<div class="card p0"><div class="opt"><span class="rb on"></span><div class="grow col"><span class="bm">Included in plan</span><span class="cap c2">No payment needed</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="bm">Pay later (settle at return)</span><span class="cap c2">Added to ride dues</span></div></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('b11')">Confirm swap</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="b11"><div class="t">09.11 Swap Success</div><div class="scr" aria-label="09.11 Swap Success">
+<div class="si"></div>
+<div class="ct mid" style="gap:16px">
+<span class="circ ok"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg></span><h1 class="h1">Battery swapped</h1>
+<p class="c2" style="max-width:300px">EVM6025012 now runs on BAT-48V-0388 (98%). Estimated range ~85 km.</p>
+<div class="card" style="gap:0;width:100%;text-align:left"><div class="kv"><span>Swap ID</span><b>SWP-26-22917</b></div><div class="kv"><span>Time</span><b>08 Dec, 11:06 AM</b></div><div class="kv"><span>By</span><b>Vivek Joshi</b></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('b06')">Swap another battery</button><button class="btn o" type="button" onclick="go('b01')">Back to batteries</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="b12"><div class="t">09.12 Battery Swap History</div><div class="scr" aria-label="09.12 Battery Swap History">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('b01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">Swap history</span></div>
+<div class="ct c12">
+<div class="chips"><button type="button" class="chip on">Today · 23</button><button type="button" class="chip">Yesterday · 31</button><button type="button" class="chip">This week</button></div>
+<div class="card p0">
+<div class="li"><span class="th s36"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVM6025012</span><span class="cap c2">BAT-0291 (14%) → BAT-0388 (98%)</span></div><span class="cap c3">11:06</span></div>
+<div class="li"><span class="th s36"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVK6026044</span><span class="cap c2">BAT-0177 (19%) → BAT-0402 (97%)</span></div><span class="cap c3">10:05</span></div>
+<div class="li"><span class="th s36 wn"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVM6025004</span><span class="cap c2">BAT-0144 → BAT-0360 · removed battery faulty</span></div><span class="cap c3">09:41</span></div>
+<div class="li"><span class="th s36"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVC6026037</span><span class="cap c2">BAT-0233 (22%) → BAT-0377 (95%)</span></div><span class="cap c3">09:18</span></div>
+<div class="li"><span class="th s36"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVC6026031</span><span class="cap c2">BAT-0198 (11%) → BAT-0329 (99%)</span></div><span class="cap c3">08:52</span></div>
+</div>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+</div><script>
+function go(id){var el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});el.classList.add('hit');setTimeout(function(){el.classList.remove('hit')},900);}
+if(location.hash){setTimeout(function(){go(location.hash.slice(1))},300);}
+</script></body></html>

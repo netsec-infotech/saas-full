@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      // Clickable design preview of the employee app (static files in public/employee-app-preview)
+      { source: '/employee-app-preview', destination: '/employee-app-preview/index.html', permanent: false },
+    ];
+  },
   async rewrites() {
     const rawApiUrl = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || '';
     const backendUrl = rawApiUrl.startsWith('http') ? rawApiUrl : 'http://localhost:5000/api';
