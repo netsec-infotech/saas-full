@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs ON the production server (piped over SSH by .github/workflows/deploy.yml).
+# Runs ON the production server: started by auto-deploy.sh (cron) or piped over SSH by .github/workflows/deploy.yml.
 # Updates the checkout to the pushed commit, installs, builds and restarts the apps.
 set -euo pipefail
 
@@ -42,7 +42,7 @@ log "Updated ${PREV_SHA:0:7} -> ${NEW_SHA:0:7}"
 
 changed() { git diff --quiet "$PREV_SHA" "$NEW_SHA" -- "$1" && return 1 || return 0; }
 
-if changed backend || [ ! -d backend/node_modules ]; then
+if [ "${FORCE_BUILD:-}" = "1" ] || changed backend || [ ! -d backend/node_modules ]; then
   log "Backend: installing dependencies"
   (cd backend && npm ci --omit=dev --no-audit --no-fund)
   if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
@@ -53,7 +53,7 @@ else
   log "Backend: no changes"
 fi
 
-if changed frontend || [ ! -d frontend/.next ]; then
+if [ "${FORCE_BUILD:-}" = "1" ] || changed frontend || [ ! -d frontend/.next ]; then
   log "Frontend: installing dependencies and building"
   (cd frontend && npm ci --no-audit --no-fund && npm run build)
 else
