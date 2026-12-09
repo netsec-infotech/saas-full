@@ -1,0 +1,103 @@
+{"file":"Auth","title":"Authentication & Onboarding flow","page":"p03","pageName":"03 — Authentication & Onboarding","flowTitle":"▶ Flow · Splash → login → permissions"}
+@@ a01 | 03.01 Splash
+<div class="ct mid" style="gap:20px">
+<img class="logo splashlogo" src="{LOGO}" alt="Evegah" style="height:56px;align-self:center">
+<p class="c2" style="max-width:260px">Smart mobility for a greener tomorrow</p>
+<div style="height:96px"></div>
+<span class="spin g l"></span>
+<p class="cap c3">Preparing your workspace…</p>
+<button type="button" class="lnk" [[go:a02]]>Prototype: continue</button>
+</div>
+<p class="cap c3 tc" style="padding:0 24px 12px">Operations app v2.4.0 · Evegah Mobility Pvt. Ltd.</p>
+@@ a02 | 03.02 Welcome
+<div class="ct" style="gap:24px;padding-top:40px">
+<img class="logo" src="{LOGO}" alt="Evegah" style="height:36px">
+<div class="col" style="gap:8px"><h1 class="d1">Run your hub from your phone</h1><p class="c2 bl">Everything you do at the hub — riders, rides, batteries, vehicles and payments — without opening the admin dashboard.</p></div>
+<div class="row top"><span class="th">{ic:user-check}</span><div class="grow col" style="gap:2px"><span class="h3">Riders & rides</span><span class="c2">Register and verify riders, dispatch, retain, extend, exchange and return rides.</span></div></div>
+<div class="row top"><span class="th g">{ic:zap}</span><div class="grow col" style="gap:2px"><span class="h3">Fleet & batteries</span><span class="c2">Swap batteries, inspect vehicles and raise maintenance requests.</span></div></div>
+<div class="row top"><span class="th">{ic:rupee}</span><div class="grow col" style="gap:2px"><span class="h3">Payments & invoices</span><span class="c2">Collect by UPI QR or cash and share invoices instantly.</span></div></div>
+</div>
+<div class="ft">[[btn:p|Get started|a03]]<p class="cap c3 tc">For Evegah employees only</p></div>
+@@ a03 | 03.03 Login
+<div class="ct" style="gap:20px;padding-top:32px">
+<img class="logo" src="{LOGO}" alt="Evegah" style="height:32px">
+<div class="col" style="gap:4px"><h1 class="h1">Employee sign in</h1><p class="c2">Use the employee ID or mobile number registered with your hub.</p></div>
+[[f:|Employee ID or mobile number|EVG-EMP-0142|Your registered email also works|user]]
+[[f:|Password|••••••••••||lock|eye]]
+<div class="row between"><div class="row g8"><span class="cb on">{ic:check:s16}</span><span>Keep me signed in</span></div><button type="button" class="lnk" [[go:a05]]>Forgot password?</button></div>
+</div>
+<div class="ft">[[btn:p|Sign in|a11]]<button type="button" class="lnk tc" [[go:a04]]>Preview: wrong password</button><p class="cap c3 tc">Don’t have an account? Contact your hub admin</p></div>
+@@ a04 | 03.03b Login — Error
+<div class="ct" style="gap:20px;padding-top:32px">
+<img class="logo" src="{LOGO}" alt="Evegah" style="height:32px">
+<div class="col" style="gap:4px"><h1 class="h1">Employee sign in</h1><p class="c2">Use the employee ID or mobile number registered with your hub.</p></div>
+[[bn:er|Incorrect employee ID or password. 2 attempts left before sign-in is locked for 15 minutes.]]
+[[f:err|Employee ID or mobile number|EVG-EMP-0142|Check your employee ID|user]]
+[[f:err|Password|•••••|Password is incorrect|lock|eye]]
+<div class="row between"><div class="row g8"><span class="cb on">{ic:check:s16}</span><span>Keep me signed in</span></div><button type="button" class="lnk" [[go:a05]]>Forgot password?</button></div>
+</div>
+<div class="ft">[[btn:p|Sign in|a03]]<p class="cap c3 tc">Trouble signing in? Call hub support +91 265 245 1200</p></div>
+@@ a05 | 03.04 Forgot Password
+[[bar:|a03]]
+<div class="ct" style="gap:20px">
+<div class="col" style="gap:4px"><h1 class="h1">Reset your password</h1><p class="c2">Enter your employee ID or registered mobile. We’ll send a 6-digit OTP to verify it’s you.</p></div>
+[[f:foc|Employee ID or mobile number|EVG-EMP-0142|Registered with your hub admin|user]]
+[[bn:in|OTP will go to +91 ••••• ••210. Changed your number? Ask your hub admin to update it.]]
+</div>
+<div class="ft">[[btn:p|Send OTP|a06]]</div>
+@@ a06 | 03.04b Verify OTP
+[[bar:|a05]]
+<div class="ct" style="gap:20px">
+<div class="col" style="gap:4px"><h1 class="h1">Enter verification code</h1><p class="c2">Sent to +91 ••••• ••210 · valid for 10 minutes</p></div>
+[[otp:|482|3]]
+<p class="cap c3">Resend OTP in 00:18</p>
+</div>
+<div class="ft">[[btn:p|Verify|a07]]</div>
+@@ a07 | 03.05 Reset Password
+[[bar:|a06]]
+<div class="ct c12">
+<div class="col" style="gap:4px"><h1 class="h1">Create a new password</h1><p class="c2">You’ll use it to sign in on any device.</p></div>
+[[f:|New password|Evegah@2026||lock|eye]]
+[[f:err|Confirm password|•••••|Passwords do not match|lock|eye]]
+<div class="card" style="gap:8px"><span class="lab c2">Password must have</span>
+<div class="row g8"><span class="cok">{ic:check:s16}</span><span>At least 8 characters</span></div>
+<div class="row g8"><span class="cok">{ic:check:s16}</span><span>One uppercase letter</span></div>
+<div class="row g8"><span class="cok">{ic:check:s16}</span><span>One number</span></div>
+<div class="row g8"><span class="cok">{ic:check:s16}</span><span>One special character (@ # $ %)</span></div>
+<div class="row g8"><span class="c3">{ic:x:s16}</span><span class="c2">Not one of your last 3 passwords</span></div>
+</div>
+</div>
+<div class="ft">[[btn:off|Update password]]<button type="button" class="lnk tc" [[go:a08]]>Prototype: passwords match</button></div>
+@@ a08 | 03.05b Password Updated
+<div class="ct mid" style="gap:16px">
+<span class="circ ok">{ic:check:s36}</span>
+<h1 class="h1">Password updated</h1>
+<p class="c2" style="max-width:300px">Changed on 09 Dec 2026, 10:14 AM. You’ve been signed out on other devices.</p>
+</div>
+<div class="ft">[[btn:p|Back to sign in|a03]]</div>
+@@ a09 | 03.06a Account Disabled
+<div class="ct mid" style="gap:16px">
+<span class="circ er">{ic:lock:s36}</span>
+<h1 class="h1">Account disabled</h1>
+<p class="c2" style="max-width:300px">Your hub admin disabled your account on 05 Dec 2026. You can’t access operations until it’s re-enabled.</p>
+<div class="card" style="gap:0;width:100%;text-align:left">[[kv:Employee ID|EVG-EMP-0142]][[kv:Hub admin|Nikhil Desai]][[kv:Support|+91 265 245 1200]][[kv:Reference|ACC-DIS-7781]]</div>
+</div>
+<div class="ft">[[btn:p|Call hub support|]][[btn:t|Back to sign in|a03]]</div>
+@@ a10 | 03.06b Session Expired
+<div class="ct mid" style="gap:16px">
+<span class="circ wn">{ic:clock:s36}</span>
+<h1 class="h1">Session expired</h1>
+<p class="c2" style="max-width:300px">For security you were signed out after 12 hours. Drafts on this device are kept for 24 hours.</p>
+<div class="card" style="gap:0;width:100%;text-align:left">[[kv:Signed out at|08 Dec, 9:02 PM]][[kv:Saved drafts|1 new ride · Rental details]]</div>
+</div>
+<div class="ft">[[btn:p|Sign in again|a03]]</div>
+@@ a11 | 03.07 Permissions
+<div class="ct c12" style="padding-top:24px">
+<div class="col" style="gap:4px"><h1 class="h1">Allow access to work faster</h1><p class="c2">Needed to capture documents, confirm you’re at your hub and alert you about due rides. You can change these later in Settings.</p></div>
+<div class="card" style="flex-direction:row;align-items:flex-start"><span class="th">{ic:camera}</span><div class="grow col" style="gap:4px"><div class="row g8"><span class="h3">Camera</span>[[bdg:wn|Required]]</div><span class="cap c2">KYC documents, rider photos and vehicle photos.</span></div><span class="sw on"></span></div>
+<div class="card" style="flex-direction:row;align-items:flex-start"><span class="th">{ic:pin}</span><div class="grow col" style="gap:4px"><div class="row g8"><span class="h3">Location</span>[[bdg:wn|Required]]</div><span class="cap c2">Clock-in and handovers at your assigned zone.</span></div><span class="sw on"></span></div>
+<div class="card" style="flex-direction:row;align-items:flex-start"><span class="th">{ic:bell}</span><div class="grow col" style="gap:4px"><div class="row g8"><span class="h3">Notifications</span>[[bdg:n|Optional]]</div><span class="cap c2">Due rides, failed payments and new tasks.</span></div><span class="sw"></span></div>
+[[bn:in|Camera and Location are required to dispatch rides.]]
+<div class="row g8" style="justify-content:center"><button type="button" class="lnk" [[go:a09]]>Preview: account disabled</button><button type="button" class="lnk" [[go:a10]]>Preview: session expired</button></div>
+</div>
+<div class="ft">[[btn:p|Continue|@Home]][[btn:t|Not now|@Home]]</div>

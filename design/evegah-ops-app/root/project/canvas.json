@@ -1,0 +1,1707 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-09T09:00:00Z"
+ },
+ "title": "Evegah Employee Operations App",
+ "launch": {
+  "view": "canvas",
+  "page": "p00"
+ },
+ "pages": [
+  {
+   "id": "p00",
+   "name": "00 — Overview (start here)"
+  },
+  {
+   "id": "p03",
+   "name": "03 — Authentication & Onboarding"
+  },
+  {
+   "id": "p04",
+   "name": "04 — Employee Dashboard"
+  },
+  {
+   "id": "p05",
+   "name": "05 — New Ride"
+  },
+  {
+   "id": "p06",
+   "name": "06 — Retain Ride"
+  },
+  {
+   "id": "p07",
+   "name": "07 — Extend Ride"
+  },
+  {
+   "id": "p08",
+   "name": "08 — Exchange Ride"
+  },
+  {
+   "id": "p08r",
+   "name": "08b — Return Ride & Settlement"
+  },
+  {
+   "id": "p09",
+   "name": "09 — Battery Management"
+  },
+  {
+   "id": "p10",
+   "name": "10 — Vehicle Management"
+  },
+  {
+   "id": "p11",
+   "name": "11 — Maintenance"
+  },
+  {
+   "id": "p12",
+   "name": "12 — Transactions & Invoices"
+  },
+  {
+   "id": "p13",
+   "name": "13 — Profile & Settings"
+  },
+  {
+   "id": "p14",
+   "name": "14 — Prototype & User Flows"
+  },
+  {
+   "id": "p15",
+   "name": "15 — Developer Handoff"
+  }
+ ],
+ "boards": {
+  "Auth.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · Splash → login → permissions",
+   "page": "p03",
+   "is_interactive": true
+  },
+  "S03-01.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "03.01 Splash",
+   "page": "p03",
+   "is_interactive": true
+  },
+  "S03-02.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "03.02 Welcome",
+   "page": "p03",
+   "is_interactive": true
+  },
+  "S03-03.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "03.03 Login",
+   "page": "p03",
+   "is_interactive": true
+  },
+  "S03-03b.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "03.03b Login — Error",
+   "page": "p03",
+   "is_interactive": true
+  },
+  "S03-04.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "03.04 Forgot Password",
+   "page": "p03",
+   "is_interactive": true
+  },
+  "S03-04b.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "03.04b Verify OTP",
+   "page": "p03",
+   "is_interactive": true
+  },
+  "S03-05.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "03.05 Reset Password",
+   "page": "p03",
+   "is_interactive": true
+  },
+  "S03-05b.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "03.05b Password Updated",
+   "page": "p03",
+   "is_interactive": true
+  },
+  "S03-06a.dc.html": {
+   "x": 0,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "03.06a Account Disabled",
+   "page": "p03",
+   "is_interactive": true
+  },
+  "S03-06b.dc.html": {
+   "x": 470,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "03.06b Session Expired",
+   "page": "p03",
+   "is_interactive": true
+  },
+  "S03-07.dc.html": {
+   "x": 940,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "03.07 Permissions",
+   "page": "p03",
+   "is_interactive": true
+  },
+  "Home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Prototype start · Home & clock-in",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "S04-01.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "04.01 Home — Off Duty",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "S04-10.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "04.10 Clock-in & Evaluation",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "S04-11.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "04.11 Shift Started",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "S04-01b.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "04.01b Home — On Duty (prototype hub)",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "Dashboard.dc.html": {
+   "x": 0,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · Tasks, activity, notifications, zone, search",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "S04-02.dc.html": {
+   "x": 470,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "04.02 Today’s Tasks",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "S04-03.dc.html": {
+   "x": 940,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "04.03 Recent Activities",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "S04-04.dc.html": {
+   "x": 1410,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "04.04 Notifications",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "S04-05.dc.html": {
+   "x": 1880,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "04.05 Employee Profile (quick sheet)",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "S04-06.dc.html": {
+   "x": 2350,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "04.06 Zone Selection",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "S04-07.dc.html": {
+   "x": 2820,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "04.07 Global Search",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "S04-08.dc.html": {
+   "x": 3290,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "04.08 Search — No Results",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "S04-09.dc.html": {
+   "x": 3760,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "04.09 Home — Offline / Loading",
+   "page": "p04",
+   "is_interactive": true
+  },
+  "NewRideA.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · New Ride steps 1–4 (rider, OTP, KYC, vehicle)",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-01.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "05.01 New Ride Landing",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-02.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "05.02 Rider Details",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-02a.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "05.02a Rider Details — Validation Errors",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-02b.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "05.02b Duplicate Rider Found",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-03.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "05.03 Mobile Verification",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-03b.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "05.03b Mobile Verified",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-04.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "05.04 Identity / KYC Verification",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-05.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "05.05 DigiLocker Verification",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-06.dc.html": {
+   "x": 0,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "05.06 Document Upload",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-07.dc.html": {
+   "x": 470,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "05.07 Vehicle Selection",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-08.dc.html": {
+   "x": 940,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "05.08 Vehicle Details",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-21.dc.html": {
+   "x": 1410,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "05.21 Cancel Registration (dialog)",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "NewRideB.dc.html": {
+   "x": 0,
+   "y": 2088,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · New Ride steps 5–8 (plan, agreement, photos, payment)",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-09.dc.html": {
+   "x": 470,
+   "y": 2088,
+   "w": 390,
+   "h": 844,
+   "title": "05.09 Rental Plan Selection",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-10.dc.html": {
+   "x": 940,
+   "y": 2088,
+   "w": 390,
+   "h": 844,
+   "title": "05.10 Rental Agreement",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-11.dc.html": {
+   "x": 1410,
+   "y": 2088,
+   "w": 390,
+   "h": 844,
+   "title": "05.11 Digital Signature",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-12.dc.html": {
+   "x": 1880,
+   "y": 2088,
+   "w": 390,
+   "h": 844,
+   "title": "05.12 Rider Photo Capture",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-13.dc.html": {
+   "x": 2350,
+   "y": 2088,
+   "w": 390,
+   "h": 844,
+   "title": "05.13 Vehicle Condition Photos",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-14.dc.html": {
+   "x": 2820,
+   "y": 2088,
+   "w": 390,
+   "h": 844,
+   "title": "05.14 Payment Details",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-15.dc.html": {
+   "x": 3290,
+   "y": 2088,
+   "w": 390,
+   "h": 844,
+   "title": "05.15 Payment Processing",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-16.dc.html": {
+   "x": 3760,
+   "y": 2088,
+   "w": 390,
+   "h": 844,
+   "title": "05.16 Payment Success",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-17.dc.html": {
+   "x": 0,
+   "y": 3132,
+   "w": 390,
+   "h": 844,
+   "title": "05.17 Payment Failure",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "NewRideC.dc.html": {
+   "x": 0,
+   "y": 4176,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · New Ride review → success → invoice",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-18.dc.html": {
+   "x": 470,
+   "y": 4176,
+   "w": 390,
+   "h": 844,
+   "title": "05.18 Registration Review",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-19.dc.html": {
+   "x": 940,
+   "y": 4176,
+   "w": 390,
+   "h": 844,
+   "title": "05.19 Registration Success",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-20.dc.html": {
+   "x": 1410,
+   "y": 4176,
+   "w": 390,
+   "h": 844,
+   "title": "05.20 Invoice Preview",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-20b.dc.html": {
+   "x": 1880,
+   "y": 4176,
+   "w": 390,
+   "h": 844,
+   "title": "05.20b Invoice Sharing",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "S05-20c.dc.html": {
+   "x": 2350,
+   "y": 4176,
+   "w": 390,
+   "h": 844,
+   "title": "05.20c Invoice Shared",
+   "page": "p05",
+   "is_interactive": true
+  },
+  "Retain.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · Retain Ride",
+   "page": "p06",
+   "is_interactive": true
+  },
+  "S06-01.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "06.01 Retain Ride Landing",
+   "page": "p06",
+   "is_interactive": true
+  },
+  "S06-02.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "06.02 Search Existing Rider",
+   "page": "p06",
+   "is_interactive": true
+  },
+  "S06-03.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "06.03 Rider Details",
+   "page": "p06",
+   "is_interactive": true
+  },
+  "S06-04.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "06.04 Previous Rental History",
+   "page": "p06",
+   "is_interactive": true
+  },
+  "S06-05.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "06.05 Retention Details",
+   "page": "p06",
+   "is_interactive": true
+  },
+  "S06-06.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "06.06 Payment Details",
+   "page": "p06",
+   "is_interactive": true
+  },
+  "S06-06b.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "06.06b Confirm Payment (dialog)",
+   "page": "p06",
+   "is_interactive": true
+  },
+  "S06-07.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "06.07 Retention Confirmation",
+   "page": "p06",
+   "is_interactive": true
+  },
+  "S06-03b.dc.html": {
+   "x": 0,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "06.03b Rider Not Eligible",
+   "page": "p06",
+   "is_interactive": true
+  },
+  "Extend.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · Extend Ride",
+   "page": "p07",
+   "is_interactive": true
+  },
+  "S07-01.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "07.01 Extend Ride Landing",
+   "page": "p07",
+   "is_interactive": true
+  },
+  "S07-02.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "07.02 Search Active Rental",
+   "page": "p07",
+   "is_interactive": true
+  },
+  "S07-03.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "07.03 Rental Details",
+   "page": "p07",
+   "is_interactive": true
+  },
+  "S07-04.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "07.04 Select Extension Period",
+   "page": "p07",
+   "is_interactive": true
+  },
+  "S07-05.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "07.05 Extension Charges",
+   "page": "p07",
+   "is_interactive": true
+  },
+  "S07-06.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "07.06 Payment Screen",
+   "page": "p07",
+   "is_interactive": true
+  },
+  "S07-06b.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "07.06b Payment Processing",
+   "page": "p07",
+   "is_interactive": true
+  },
+  "S07-06c.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "07.06c Payment Failed",
+   "page": "p07",
+   "is_interactive": true
+  },
+  "S07-07.dc.html": {
+   "x": 0,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "07.07 Extension Success",
+   "page": "p07",
+   "is_interactive": true
+  },
+  "Exchange.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · Exchange Ride",
+   "page": "p08",
+   "is_interactive": true
+  },
+  "S08-01.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08.01 Exchange Ride Landing",
+   "page": "p08",
+   "is_interactive": true
+  },
+  "S08-02.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08.02 Search Existing Rental",
+   "page": "p08",
+   "is_interactive": true
+  },
+  "S08-03.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08.03 Existing Vehicle Details",
+   "page": "p08",
+   "is_interactive": true
+  },
+  "S08-04.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08.04 Old Vehicle Inspection",
+   "page": "p08",
+   "is_interactive": true
+  },
+  "S08-05.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08.05 Old Vehicle Photos",
+   "page": "p08",
+   "is_interactive": true
+  },
+  "S08-06.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08.06 Replacement Vehicle Selection",
+   "page": "p08",
+   "is_interactive": true
+  },
+  "S08-07.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08.07 New Vehicle Details",
+   "page": "p08",
+   "is_interactive": true
+  },
+  "S08-08.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08.08 Payment / Additional Charges",
+   "page": "p08",
+   "is_interactive": true
+  },
+  "S08-09.dc.html": {
+   "x": 0,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "08.09 Exchange Confirmation",
+   "page": "p08",
+   "is_interactive": true
+  },
+  "Return.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · Return Ride & Settlement",
+   "page": "p08r",
+   "is_interactive": true
+  },
+  "S08R-01.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08R.01 Return Ride Landing",
+   "page": "p08r",
+   "is_interactive": true
+  },
+  "S08R-02.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08R.02 Ride Summary",
+   "page": "p08r",
+   "is_interactive": true
+  },
+  "S08R-03.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08R.03 Vehicle Checklist",
+   "page": "p08r",
+   "is_interactive": true
+  },
+  "S08R-04.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08R.04 Return Photos",
+   "page": "p08r",
+   "is_interactive": true
+  },
+  "S08R-05.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08R.05 Admin Settlement",
+   "page": "p08r",
+   "is_interactive": true
+  },
+  "S08R-05b.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08R.05b Settlement — Rider Owes",
+   "page": "p08r",
+   "is_interactive": true
+  },
+  "S08R-06.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08R.06 Awaiting Admin Approval",
+   "page": "p08r",
+   "is_interactive": true
+  },
+  "S08R-07.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08R.07 Return Confirmed",
+   "page": "p08r",
+   "is_interactive": true
+  },
+  "Battery.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · Battery Management & Swap",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "S09-01.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "09.01 Battery Dashboard",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "S09-02.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "09.02 Battery Inventory",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "S09-03.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "09.03 Search Battery",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "S09-04.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "09.04 Battery Details",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "S09-05.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "09.05 Battery Swap Landing",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "S09-06.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "09.06 Select Vehicle",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "S09-07.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "09.07 Current Battery Details",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "S09-08.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "09.08 Replacement Battery Selection",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "S09-09.dc.html": {
+   "x": 0,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "09.09 Battery Condition Inspection",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "S09-10.dc.html": {
+   "x": 470,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "09.10 Swap Confirmation",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "S09-11.dc.html": {
+   "x": 940,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "09.11 Swap Success",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "S09-12.dc.html": {
+   "x": 1410,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "09.12 Battery Swap History",
+   "page": "p09",
+   "is_interactive": true
+  },
+  "Vehicles.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · Vehicle Management",
+   "page": "p10",
+   "is_interactive": true
+  },
+  "S10-01.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "10.01 Vehicle Dashboard",
+   "page": "p10",
+   "is_interactive": true
+  },
+  "S10-02.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "10.02 Vehicle Inventory",
+   "page": "p10",
+   "is_interactive": true
+  },
+  "S10-03.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "10.03 Vehicle Search",
+   "page": "p10",
+   "is_interactive": true
+  },
+  "S10-04.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "10.04 Vehicle Details",
+   "page": "p10",
+   "is_interactive": true
+  },
+  "S10-05.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "10.05 Vehicle Registration",
+   "page": "p10",
+   "is_interactive": true
+  },
+  "S10-06.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "10.06 Vehicle Status",
+   "page": "p10",
+   "is_interactive": true
+  },
+  "S10-07.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "10.07 Vehicle Inspection",
+   "page": "p10",
+   "is_interactive": true
+  },
+  "S10-08.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "10.08 Vehicle Condition Photos",
+   "page": "p10",
+   "is_interactive": true
+  },
+  "S10-09.dc.html": {
+   "x": 0,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "10.09 Vehicle Assignment",
+   "page": "p10",
+   "is_interactive": true
+  },
+  "S10-10.dc.html": {
+   "x": 470,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "10.10 Vehicle History",
+   "page": "p10",
+   "is_interactive": true
+  },
+  "Maintenance.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · Vehicle Maintenance",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "S11-01.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "11.01 Maintenance Dashboard",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "S11-02.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "11.02 Maintenance Request Landing",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "S11-03.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "11.03 Search Vehicle",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "S11-04.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "11.04 Vehicle Details",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "S11-05.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "11.05 Maintenance Issue Selection",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "S11-06.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "11.06 Issue Description",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "S11-07.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "11.07 Photo Upload",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "S11-08.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "11.08 Maintenance Priority",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "S11-09.dc.html": {
+   "x": 0,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "11.09 Submit Maintenance Request",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "S11-10.dc.html": {
+   "x": 470,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "11.10 Maintenance Request Details",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "S11-11.dc.html": {
+   "x": 940,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "11.11 Maintenance Status",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "S11-12.dc.html": {
+   "x": 1410,
+   "y": 1044,
+   "w": 390,
+   "h": 844,
+   "title": "11.12 Maintenance History",
+   "page": "p11",
+   "is_interactive": true
+  },
+  "Transactions.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · Transactions & Invoices",
+   "page": "p12",
+   "is_interactive": true
+  },
+  "S12-01.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "12.01 Transaction Dashboard",
+   "page": "p12",
+   "is_interactive": true
+  },
+  "S12-02.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "12.02 Transaction History",
+   "page": "p12",
+   "is_interactive": true
+  },
+  "S12-03.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "12.03 Transaction Details",
+   "page": "p12",
+   "is_interactive": true
+  },
+  "S12-04.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "12.04 Payment Status",
+   "page": "p12",
+   "is_interactive": true
+  },
+  "S12-05.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "12.05 Invoice List",
+   "page": "p12",
+   "is_interactive": true
+  },
+  "S12-06.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "12.06 Invoice Preview",
+   "page": "p12",
+   "is_interactive": true
+  },
+  "S12-07.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "12.07 Invoice Sharing",
+   "page": "p12",
+   "is_interactive": true
+  },
+  "Profile.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "▶ Flow · Profile & Settings",
+   "page": "p13",
+   "is_interactive": true
+  },
+  "S13-01.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "13.01 Employee Profile",
+   "page": "p13",
+   "is_interactive": true
+  },
+  "S13-02.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "13.02 Employee Information",
+   "page": "p13",
+   "is_interactive": true
+  },
+  "S13-03.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "13.03 Assigned Zone",
+   "page": "p13",
+   "is_interactive": true
+  },
+  "S13-04.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "13.04 Notification Preferences",
+   "page": "p13",
+   "is_interactive": true
+  },
+  "S13-05.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "13.05 App Settings",
+   "page": "p13",
+   "is_interactive": true
+  },
+  "S13-06.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "13.06 Help and Support",
+   "page": "p13",
+   "is_interactive": true
+  },
+  "S13-07.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "13.07 Logout Confirmation",
+   "page": "p13",
+   "is_interactive": true
+  },
+  "Overview.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2400,
+   "title": "Evegah Ops — overview",
+   "page": "p00"
+  },
+  "Flows.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3400,
+   "title": "User journeys & interaction patterns",
+   "page": "p14"
+  },
+  "Handoff.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 4800,
+   "title": "Handoff 1 · inventory, tokens, components",
+   "page": "p15"
+  },
+  "Handoff2.dc.html": {
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 2700,
+   "title": "Handoff 2 · validation, states, export, notes",
+   "page": "p15"
+  }
+ },
+ "order": [
+  "Auth.dc.html",
+  "S03-01.dc.html",
+  "S03-02.dc.html",
+  "S03-03.dc.html",
+  "S03-03b.dc.html",
+  "S03-04.dc.html",
+  "S03-04b.dc.html",
+  "S03-05.dc.html",
+  "S03-05b.dc.html",
+  "S03-06a.dc.html",
+  "S03-06b.dc.html",
+  "S03-07.dc.html",
+  "Home.dc.html",
+  "S04-01.dc.html",
+  "S04-10.dc.html",
+  "S04-11.dc.html",
+  "S04-01b.dc.html",
+  "Dashboard.dc.html",
+  "S04-02.dc.html",
+  "S04-03.dc.html",
+  "S04-04.dc.html",
+  "S04-05.dc.html",
+  "S04-06.dc.html",
+  "S04-07.dc.html",
+  "S04-08.dc.html",
+  "S04-09.dc.html",
+  "NewRideA.dc.html",
+  "S05-01.dc.html",
+  "S05-02.dc.html",
+  "S05-02a.dc.html",
+  "S05-02b.dc.html",
+  "S05-03.dc.html",
+  "S05-03b.dc.html",
+  "S05-04.dc.html",
+  "S05-05.dc.html",
+  "S05-06.dc.html",
+  "S05-07.dc.html",
+  "S05-08.dc.html",
+  "S05-21.dc.html",
+  "NewRideB.dc.html",
+  "S05-09.dc.html",
+  "S05-10.dc.html",
+  "S05-11.dc.html",
+  "S05-12.dc.html",
+  "S05-13.dc.html",
+  "S05-14.dc.html",
+  "S05-15.dc.html",
+  "S05-16.dc.html",
+  "S05-17.dc.html",
+  "NewRideC.dc.html",
+  "S05-18.dc.html",
+  "S05-19.dc.html",
+  "S05-20.dc.html",
+  "S05-20b.dc.html",
+  "S05-20c.dc.html",
+  "Retain.dc.html",
+  "S06-01.dc.html",
+  "S06-02.dc.html",
+  "S06-03.dc.html",
+  "S06-04.dc.html",
+  "S06-05.dc.html",
+  "S06-06.dc.html",
+  "S06-06b.dc.html",
+  "S06-07.dc.html",
+  "S06-03b.dc.html",
+  "Extend.dc.html",
+  "S07-01.dc.html",
+  "S07-02.dc.html",
+  "S07-03.dc.html",
+  "S07-04.dc.html",
+  "S07-05.dc.html",
+  "S07-06.dc.html",
+  "S07-06b.dc.html",
+  "S07-06c.dc.html",
+  "S07-07.dc.html",
+  "Exchange.dc.html",
+  "S08-01.dc.html",
+  "S08-02.dc.html",
+  "S08-03.dc.html",
+  "S08-04.dc.html",
+  "S08-05.dc.html",
+  "S08-06.dc.html",
+  "S08-07.dc.html",
+  "S08-08.dc.html",
+  "S08-09.dc.html",
+  "Return.dc.html",
+  "S08R-01.dc.html",
+  "S08R-02.dc.html",
+  "S08R-03.dc.html",
+  "S08R-04.dc.html",
+  "S08R-05.dc.html",
+  "S08R-05b.dc.html",
+  "S08R-06.dc.html",
+  "S08R-07.dc.html",
+  "Battery.dc.html",
+  "S09-01.dc.html",
+  "S09-02.dc.html",
+  "S09-03.dc.html",
+  "S09-04.dc.html",
+  "S09-05.dc.html",
+  "S09-06.dc.html",
+  "S09-07.dc.html",
+  "S09-08.dc.html",
+  "S09-09.dc.html",
+  "S09-10.dc.html",
+  "S09-11.dc.html",
+  "S09-12.dc.html",
+  "Vehicles.dc.html",
+  "S10-01.dc.html",
+  "S10-02.dc.html",
+  "S10-03.dc.html",
+  "S10-04.dc.html",
+  "S10-05.dc.html",
+  "S10-06.dc.html",
+  "S10-07.dc.html",
+  "S10-08.dc.html",
+  "S10-09.dc.html",
+  "S10-10.dc.html",
+  "Maintenance.dc.html",
+  "S11-01.dc.html",
+  "S11-02.dc.html",
+  "S11-03.dc.html",
+  "S11-04.dc.html",
+  "S11-05.dc.html",
+  "S11-06.dc.html",
+  "S11-07.dc.html",
+  "S11-08.dc.html",
+  "S11-09.dc.html",
+  "S11-10.dc.html",
+  "S11-11.dc.html",
+  "S11-12.dc.html",
+  "Transactions.dc.html",
+  "S12-01.dc.html",
+  "S12-02.dc.html",
+  "S12-03.dc.html",
+  "S12-04.dc.html",
+  "S12-05.dc.html",
+  "S12-06.dc.html",
+  "S12-07.dc.html",
+  "Profile.dc.html",
+  "S13-01.dc.html",
+  "S13-02.dc.html",
+  "S13-03.dc.html",
+  "S13-04.dc.html",
+  "S13-05.dc.html",
+  "S13-06.dc.html",
+  "S13-07.dc.html",
+  "Overview.dc.html",
+  "Flows.dc.html",
+  "Handoff.dc.html",
+  "Handoff2.dc.html"
+ ],
+ "notes": {
+  "t_p03": {
+   "x": 0,
+   "y": -320,
+   "text": "03 — Authentication & Onboarding",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "p03"
+  },
+  "t_p04": {
+   "x": 0,
+   "y": -320,
+   "text": "04 — Employee Dashboard",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "p04"
+  },
+  "t_p05": {
+   "x": 0,
+   "y": -320,
+   "text": "05 — New Ride",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "p05"
+  },
+  "t_p06": {
+   "x": 0,
+   "y": -320,
+   "text": "06 — Retain Ride",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "p06"
+  },
+  "t_p07": {
+   "x": 0,
+   "y": -320,
+   "text": "07 — Extend Ride",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "p07"
+  },
+  "t_p08": {
+   "x": 0,
+   "y": -320,
+   "text": "08 — Exchange Ride",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "p08"
+  },
+  "t_p08r": {
+   "x": 0,
+   "y": -320,
+   "text": "08b — Return Ride & Settlement",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "p08r"
+  },
+  "t_p09": {
+   "x": 0,
+   "y": -320,
+   "text": "09 — Battery Management",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "p09"
+  },
+  "t_p10": {
+   "x": 0,
+   "y": -320,
+   "text": "10 — Vehicle Management",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "p10"
+  },
+  "t_p11": {
+   "x": 0,
+   "y": -320,
+   "text": "11 — Maintenance",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "p11"
+  },
+  "t_p12": {
+   "x": 0,
+   "y": -320,
+   "text": "12 — Transactions & Invoices",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "p12"
+  },
+  "t_p13": {
+   "x": 0,
+   "y": -320,
+   "text": "13 — Profile & Settings",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "p13"
+  },
+  "t_p00": {
+   "x": 0,
+   "y": -320,
+   "text": "00 — Overview (start here)",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "p00"
+  },
+  "t_p14": {
+   "x": 0,
+   "y": -320,
+   "text": "14 — Prototype & User Flows",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "p14"
+  },
+  "t_p15": {
+   "x": 0,
+   "y": -320,
+   "text": "15 — Developer Handoff",
+   "kind": "title1",
+   "maxW": 3000,
+   "page": "p15"
+  }
+ },
+ "designSystems": []
+}

@@ -1,0 +1,148 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Return Ride & Settlement flow</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="evegah.css"><style>
+body{margin:0;background:#E2E8F0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#17251E}
+.pvnav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid #E5EAE6}
+.pvnav a{font:500 13px "Plus Jakarta Sans",sans-serif;color:#475569;text-decoration:none;padding:6px 10px;border-radius:999px}.pvnav a.on{background:#1E1548;color:#fff}
+.pvh{padding:24px 32px 0}.pvh h1{margin:0;font:700 24px "Plus Jakarta Sans",sans-serif}.pvh p{margin:4px 0 0;color:#475569;font-size:14px}
+.pvg{display:flex;flex-wrap:wrap;gap:40px;padding:24px 32px 64px}
+.pv{display:flex;flex-direction:column;gap:8px;scroll-margin-top:72px}.pv>.t{font:600 13px "Plus Jakarta Sans",sans-serif;color:#475569}
+.pv>.scr{box-shadow:0 2px 12px rgba(15,23,42,.12);border-radius:20px;transition:outline-color .3s;outline:3px solid transparent;outline-offset:4px}
+.pv.hit>.scr{outline-color:#1E1548}
+.pvdoc{padding:24px 32px 64px}.pvdoc>.doc{box-shadow:0 2px 12px rgba(15,23,42,.12)}
+</style></head><body><nav class="pvnav"><a href="index.html">All modules</a><a href="Overview.html">Overview</a><a href="Auth.html">Auth</a><a href="Home.html">Home</a><a href="Dashboard.html">Dashboard</a><a href="NewRideA.html">NewRideA</a><a href="NewRideB.html">NewRideB</a><a href="NewRideC.html">NewRideC</a><a href="Retain.html">Retain</a><a href="Extend.html">Extend</a><a href="Exchange.html">Exchange</a><a href="Return.html" class="on">Return</a><a href="Battery.html">Battery</a><a href="Vehicles.html">Vehicles</a><a href="Maintenance.html">Maintenance</a><a href="Transactions.html">Transactions</a><a href="Profile.html">Profile</a><a href="Flows.html">Flows</a><a href="Handoff.html">Handoff</a><a href="Handoff2.html">Handoff2</a></nav><div class="pvh"><h1>Return Ride & Settlement flow</h1><p>8 screens · buttons jump to the target screen · cross-module buttons open that module</p></div><div class="pvg">
+<section class="pv" id="rt01"><div class="t">08R.01 Return Ride Landing</div><div class="scr" aria-label="08R.01 Return Ride Landing">
+<div class="si"></div>
+<div class="ab"><a class="ib" aria-label="Back" href="Home.html"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a><span class="t">Return & operations</span></div>
+<div class="ct c12">
+<div class="seg2"><button type="button" class="on">Return vehicle</button><a href="Extend.html" style="flex:1;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:500 13px var(--font);color:var(--t2);text-decoration:none">Extend ride</a><a href="Exchange.html" style="flex:1;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:500 13px var(--font);color:var(--t2);text-decoration:none">Exchange</a></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 4</span><span class="c2">Select active ride</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i></div></div>
+<div class="box" style="height:48px;border-radius:999px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg><input aria-label="Search active ride" placeholder="Search ride ID, rider, mobile or vehicle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg></div>
+<div class="chips"><button type="button" class="chip on">Active · 18</button><button type="button" class="chip">Due today · 2</button><button type="button" class="chip">Overdue · 4</button></div>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onclick="go('rt02')"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">Ravi Solanki</span><span class="cap c2 ell">EVR-2026-12-06-NR-001 · EVK6026048</span></div><span class="bdg er">16H late</span></div><div class="meta"><div><span>Package</span><b>Daily</b></div><div><span>Due</span><b>₹177</b></div><div><span>Deposit</span><b>₹2,000</b></div></div></button>
+<div class="card"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">Ankit Jain</span><span class="cap c2 ell">EVR-2026-12-01-NR-002 · EVC6026037</span></div><span class="bdg wn">Due today</span></div><div class="meta"><div><span>Package</span><b>Weekly</b></div><div><span>Due</span><b>₹0</b></div><div><span>Deposit</span><b>₹2,000</b></div></div></div>
+<div class="card"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">Meena Parmar</span><span class="cap c2 ell">EVR-2026-11-19-NR-008 · EVC6026046</span></div><span class="bdg er">14D late</span></div><div class="meta"><div><span>Package</span><b>Offer</b></div><div><span>Due</span><b>₹3,615</b></div><div><span>Deposit</span><b>₹2,000</b></div></div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+<section class="pv" id="rt02"><div class="t">08R.02 Ride Summary</div><div class="scr" aria-label="08R.02 Ride Summary">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('rt01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Return ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 4</span><span class="c2">Select active ride</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="card"><div class="row"><span class="av">RS</span><div class="grow col" style="gap:2px"><span class="h3">Ravi Solanki</span><span class="cap c2">+91 97245 10032 · RID-11208</span></div><span class="bdg er">Overdue</span></div><div class="hr"></div><div class="grid2"><div class="col" style="gap:2px"><span class="cap c3">Dispatched</span><span class="bm">06 Dec, 10:56 PM</span></div><div class="col" style="gap:2px"><span class="cap c3">Expected return</span><span class="bm">07 Dec, 10:56 PM</span></div></div></div>
+<div class="card" style="gap:0"><div class="kv"><span>Ride ID</span><b>EVR-2026-12-06-NR-001</b></div><div class="kv"><span>Vehicle</span><b>EVK6026048 · Evegah King</b></div><div class="kv"><span>Package</span><b>Daily · ₹299</b></div><div class="kv"><span>Battery out</span><b>BAT-48V-0233</b></div><div class="kv"><span>Actual delay</span><b>00D 16H 12M</b></div><div class="kv"><span>Late fee so far</span><b>₹177</b></div><div class="kv"><span>Pay-later swaps</span><b>₹0</b></div><div class="kv"><span>Deposit held</span><b>₹2,000</b></div></div>
+<div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01"></path></svg><span>Next: 26-point inspection and 6 return photos. The Super Admin uses them to verify any deduction.</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('rt03')">Start vehicle checklist</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="rt03"><div class="t">08R.03 Vehicle Checklist</div><div class="scr" aria-label="08R.03 Vehicle Checklist">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('rt01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Return ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 2 of 4</span><span class="c2">Vehicle checklist</span></div><div class="seg"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">26-point inspection</h2><p class="c2">EVK6026048 · 24 of 26 checked · 2 issues</p></div>
+<div class="card p0">
+<div class="li"><span class="cok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span class="grow bm">Body & frame</span><span class="cap c2">6 / 6 OK</span><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></div>
+<div class="li"><span class="cok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span class="grow bm">Brakes & tyres</span><span class="cap c2">5 / 5 OK</span><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></div>
+<div class="li"><span class="cer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg></span><span class="grow bm">Lights & electricals</span><span class="cap cer">1 issue</span><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></div>
+</div>
+<div class="card" style="gap:0;border-color:var(--pri)"><div class="row between" style="padding-bottom:6px"><span class="bm">Accessories & documents</span><span class="cap cer">1 issue · 2 pending</span></div>
+<div class="li"><span class="grow">Helmet</span><div class="seg2" style="padding:2px;width:132px"><button type="button">OK</button><button type="button" class="on" style="background:var(--erb);color:var(--ert)">Missing</button></div></div>
+<div class="li" style="padding-top:0;border:0"><span class="grow cap cer">Penalty ₹500 · photo evidence required</span></div>
+<div class="li"><span class="grow">Keys (2)</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow cer bm">Mirrors *</span><div class="seg2" style="padding:2px;width:132px;border-color:var(--er)"><button type="button">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow cer bm">Phone holder *</span><div class="seg2" style="padding:2px;width:132px;border-color:var(--er)"><button type="button">OK</button><button type="button">Issue</button></div></div>
+</div>
+<div class="grid2"><div class="fld"><label>Odometer (km)</label><div class="box"><input aria-label="Odometer (km)" value="4,318"></div><p class="hint">Out: 4,207</p></div><div class="fld ok"><label>Battery SOC</label><div class="box"><input aria-label="Battery SOC" value="22%"></div><p class="hint"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>BAT-0233 scanned</p></div></div>
+<p class="hint cer row g4"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg>Mark Mirrors and Phone holder to continue</p>
+</div>
+<div class="ft"><button type="button" class="btn p" disabled>Continue to photos</button><button type="button" class="lnk tc"  type="button" onclick="go('rt04')">Prototype: continue with checklist complete</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="rt04"><div class="t">08R.04 Return Photos</div><div class="scr" aria-label="08R.04 Return Photos">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('rt01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Return ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 2 of 4</span><span class="c2">Vehicle checklist</span></div><div class="seg"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">Return photos</h2><p class="c2">Capture all 6 angles clearly, plus evidence for each issue. 7 of 8 done.</p></div>
+<div class="grid2">
+<div><div class="slot done"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></div><p class="cap2"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>Front</p></div>
+<div><div class="slot done"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></div><p class="cap2"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>Back</p></div>
+<div><div class="slot done"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></div><p class="cap2"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>Left</p></div>
+<div><div class="slot done"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></div><p class="cap2"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>Right</p></div>
+<div><div class="slot done"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></div><p class="cap2"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>Odometer</p></div>
+<div><div class="slot done"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></div><p class="cap2"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>Battery & SOC</p></div>
+<div><div class="slot done" style="border:2px solid var(--er)"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></div><p class="cap2 cer"><span><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg></span>Evidence · headlight</p></div>
+<div><div class="slot"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z M9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg>Add evidence</div><p class="cap2">Evidence · helmet missing</p></div>
+</div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('rt05')">Continue to settlement</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="rt05"><div class="t">08R.05 Admin Settlement</div><div class="scr" aria-label="08R.05 Admin Settlement">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('rt01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Return ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 3 of 4</span><span class="c2">Admin settlement</span></div><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+<div class="ct c12">
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Settlement</h3><div class="kv"><span>Deposit held</span><b>₹2,000</b></div><div class="kv"><span>Late fee · 16 h</span><b class="cer">− ₹177</b></div><div class="kv"><span>Headlight cracked</span><b class="cer">− ₹350</b></div><div class="kv"><span>Helmet missing</span><b class="cer">− ₹500</b></div><div class="kv"><span>Pay-later battery swaps</span><b>₹0</b></div><div class="kv tot"><span>Refund to rider</span><b>₹973</b></div></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Refund to</h3></div>
+<div class="card p0"><div class="opt"><span class="rb on"></span><div class="grow col"><span class="bm">UPI · ravi.s@okaxis</span><span class="cap c2">Verified on dispatch</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="bm">Cash at hub</span><span class="cap c2">Paid after approval</span></div></div></div>
+<div class="card p0"><div class="li"><div class="grow col" style="gap:2px"><span class="bm">Urgent priority</span><span class="cap c2">Rider is waiting at the hub</span></div><span class="sw on"></span></div></div>
+<div class="bn wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg><span>Deposit refunds go to the Super Admin for OTP / master-password sign-off. The rider is notified when it’s approved.</span></div>
+<button type="button" class="lnk" style="align-self:flex-start"  type="button" onclick="go('rt08')">Preview: dues exceed deposit</button>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('rt06')">Submit for admin approval</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="rt08"><div class="t">08R.05b Settlement — Rider Owes</div><div class="scr" aria-label="08R.05b Settlement — Rider Owes">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('rt01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Return ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 3 of 4</span><span class="c2">Admin settlement</span></div><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+<div class="ct c12">
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Settlement · EVR-2026-11-19-NR-008</h3><div class="kv"><span>Deposit held</span><b>₹2,000</b></div><div class="kv"><span>Late fee · 14 days 10 h</span><b class="cer">− ₹3,615</b></div><div class="kv"><span>Rear panel scratch</span><b class="cer">− ₹450</b></div><div class="kv tot"><span>Rider owes</span><b>₹2,065</b></div></div>
+<div class="bn er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg><span>Dues exceed the deposit. Collect ₹2,065 before the return can be closed.</span></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Collect via</h3></div>
+<div class="card p0"><div class="opt"><span class="rb on"></span><div class="grow col"><span class="">ICICI UPI QR</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="">PayU QR</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="">Cash</span></div></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('rt06')">Collect ₹2,065</button><button class="btn o" type="button" onclick="go('rt05')">Back to refund example</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="rt06"><div class="t">08R.06 Awaiting Admin Approval</div><div class="scr" aria-label="08R.06 Awaiting Admin Approval">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('rt05')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">Settlement</span></div>
+<div class="ct c12">
+<span class="tag">Prototype state · Super Admin approval</span>
+<div class="col" style="align-items:center;gap:8px;padding:8px 0"><span class="circ wn"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 2"></path></svg></span><h2 class="h2">Waiting for approval</h2><p class="c2 tc" style="max-width:300px">Refund ₹973 to Ravi Solanki · urgent · submitted 11:42 AM</p></div>
+<div class="card"><div class="tl">
+<div class="it"><span class="dot ok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Inspection & photos submitted</span><span class="cap c2">11:41 AM · 8 photos</span></div></div>
+<div class="it"><span class="dot cur"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10 M9 12l2 2 4-4"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Super Admin review</span><span class="cap cwn">Urgent · usually under 10 min</span></div></div>
+<div class="it"><span class="dot"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm c2">Refund released</span></div></div>
+</div></div>
+<div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01"></path></svg><span>The vehicle is already marked “Returned” and moved to charging. You can leave this screen; you’ll get a notification.</span></div>
+</div>
+<div class="ft h2b"><button class="btn o" type="button" onclick="go('rt05')">Simulate rejection</button><button class="btn p" type="button" onclick="go('rt07')">Simulate approval</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="rt07"><div class="t">08R.07 Return Confirmed</div><div class="scr" aria-label="08R.07 Return Confirmed">
+<div class="si"></div>
+<div class="ct mid" style="gap:16px">
+<span class="circ ok"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+<h1 class="h1">Return confirmed</h1>
+<p class="c2" style="max-width:300px">EVK6026048 is back at Gotri Zone hub. ₹973 refunded to Ravi Solanki by UPI.</p>
+<div class="card" style="gap:0;width:100%;text-align:left"><div class="kv"><span>Ride ID</span><b>EVR-2026-12-06-NR-001</b></div><div class="kv"><span>Deductions</span><b>₹1,027</b></div><div class="kv"><span>Refund</span><b>₹973 · approved 11:49 AM</b></div><div class="kv"><span>Vehicle status</span><b>Charging → Available</b></div></div>
+</div>
+<div class="ft"><a class="btn p" href="Transactions.html">Share settlement receipt</a><a class="btn o" href="Home.html">Back to home</a></div>
+<div class="gi"></div>
+</div>
+</section>
+</div><script>
+function go(id){var el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});el.classList.add('hit');setTimeout(function(){el.classList.remove('hit')},900);}
+if(location.hash){setTimeout(function(){go(location.hash.slice(1))},300);}
+</script></body></html>

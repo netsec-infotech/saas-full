@@ -58,3 +58,5 @@ backend/public/uploads/
 !/frontend/
 !/backend/
 !/.gitignore
+# Design sources for the employee app (see design/evegah-ops-app/README.md)
+!/design/

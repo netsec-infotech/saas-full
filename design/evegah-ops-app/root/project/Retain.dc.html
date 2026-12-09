@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Retain Ride flow</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./evegah.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden">
+<sc-if value="{{is.r01}}" hint-placeholder-val="{{ true }}">
+<div class="scr" aria-label="06.01 Retain Ride Landing">
+<div class="si"></div>
+<div class="ab"><a class="ib" aria-label="Back" href="Home.dc.html"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></a><span class="t">Retain ride</span></div>
+<div class="ct">
+<div class="col"><h1 class="h1">Welcome back a rider</h1><p class="c2">Start a new rental for a rider who has ridden with Evegah before. KYC and deposit carry over when still valid.</p></div>
+<button type="button" class="box" style="height:48px;border-radius:999px;cursor:pointer;font:inherit"  type="button" onClick="{{go.r02}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg><span class="v c3" style="font-size:14px;text-align:left">Search by mobile, rider ID or name</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scan}}"></path></svg></button>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Recently returned · eligible</h3></div>
+<button type="button" class="card" style="flex-direction:row;align-items:center;text-align:left;font:inherit;cursor:pointer"  type="button" onClick="{{go.r03}}"><span class="av">RS</span><div class="grow col" style="gap:2px"><span class="h3">Rahul Patel</span><span class="cap c2">Returned 01 Dec · 14 rides</span></div><span class="bdg ok">Eligible</span></button>
+<div class="card" style="flex-direction:row;align-items:center"><span class="av">MA</span><div class="grow col" style="gap:2px"><span class="h3">Mohammed Asif</span><span class="cap c2">Returned 05 Dec · 6 rides</span></div><span class="bdg ok">Eligible</span></div>
+<div class="card" style="flex-direction:row;align-items:center"><span class="av">SI</span><div class="grow col" style="gap:2px"><span class="h3">Sneha Iyer</span><span class="cap c2">₹600 overdue · EVR-2026-12-05-NR-003</span></div><span class="bdg er">Dues pending</span></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.r02}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="06.02 Search Existing Rider">
+<div class="si"></div>
+<div class="hdr" style="padding-left:8px"><button type="button" class="ib" aria-label="Back"  type="button" onClick="{{go.r01}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><div class="box grow" style="height:48px;border-radius:999px;border:2px solid var(--pri)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg><input aria-label="Search rider" defaultValue="98765"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></div></div>
+<div class="ct c12">
+<div class="chips"><button type="button" class="chip on">All · 3</button><button type="button" class="chip">Eligible · 2</button><button type="button" class="chip">Dues pending · 1</button></div>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onClick="{{go.r03}}"><div class="row"><span class="av">RS</span><div class="grow col" style="gap:2px"><span class="h3">Rahul Patel</span><span class="cap c2">RID-10482 · +91 98765 43210</span></div><span class="bdg ok">Eligible</span></div><div class="hr"></div><div class="meta"><div><span>Last vehicle</span><b>EVM6025012</b></div><div><span>Returned</span><b>01 Dec</b></div><div><span>Rides</span><b>14</b></div></div></button>
+<div class="card"><div class="row"><span class="av">KM</span><div class="grow col" style="gap:2px"><span class="h3">Karan Mehta</span><span class="cap c2">RID-10977 · +91 98765 11872</span></div><span class="bdg wn">KYC expired</span></div><div class="hr"></div><div class="meta"><div><span>Last vehicle</span><b>EVK6026044</b></div><div><span>Returned</span><b>12 Oct</b></div><div><span>Rides</span><b>3</b></div></div></div>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onClick="{{go.r08}}"><div class="row"><span class="av">SI</span><div class="grow col" style="gap:2px"><span class="h3">Sneha Iyer</span><span class="cap c2">RID-10391 · +91 98765 09931</span></div><span class="bdg er">Dues ₹600</span></div><div class="hr"></div><div class="meta"><div><span>Last vehicle</span><b>EVM6025004</b></div><div><span>Status</span><b>Overdue</b></div><div><span>Rides</span><b>9</b></div></div></button>
+</div>
+<div class="gi bg"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.r03}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="06.03 Rider Details">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.r02}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">Rider details</span></div>
+<div class="ct">
+<div class="row"><span class="av l">RS</span><div class="grow col" style="gap:2px"><span class="h2">Rahul Patel</span><span class="cap c2">RID-10482 · Member since Jun 2026</span></div></div>
+<div class="bn ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg><span>Eligible to retain · no dues · KYC valid until 14 Jun 2027</span></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Account status</h3><div class="kv"><span>Mobile</span><b>+91 98765 43210 ✓</b></div><div class="kv"><span>KYC</span><b>DigiLocker · Verified</b></div><div class="kv"><span>Deposit held</span><b>₹2,000 · carried over</b></div><div class="kv"><span>Outstanding</span><b>₹0</b></div><div class="kv"><span>Last rental</span><b>EVR-2026-12-08-NR-004 · Returned</b></div></div>
+<div class="grid2"><div class="stat"><span class="cap c2">Total rides</span><span class="num">14</span><span class="cap c2">since Jun 2026</span></div><div class="stat"><span class="cap c2">On-time returns</span><span class="num">93%</span><span class="cap cok">Good standing</span></div></div>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;cursor:pointer;text-align:left"  type="button" onClick="{{go.r04}}"><span class="th s40"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.history}}"></path></svg></span><span class="grow bm">Previous rental history</span><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></button>
+</div>
+<div class="ft"><button class="btn p" type="button" onClick="{{go.r05}}">Retain this rider</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.r04}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="06.04 Previous Rental History">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.r03}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">Rental history · Rahul Patel</span></div>
+<div class="ct c12">
+<div class="chips"><button type="button" class="chip on">All · 14</button><button type="button" class="chip">Weekly · 11</button><button type="button" class="chip">Daily · 3</button></div>
+<div class="card"><div class="row"><span class="th s40"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVR-2026-12-08-NR-004 · Weekly</span><span class="cap c2">EVM6025012 · 24 Nov → 01 Dec</span></div><span class="bdg ok">On time</span></div><div class="meta"><div><span>Paid</span><b>₹1,850</b></div><div><span>Distance</span><b>412 km</b></div><div><span>Swaps</span><b>6</b></div></div></div>
+<div class="card"><div class="row"><span class="th s40"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVR-2026-11-17-NR-006 · Weekly</span><span class="cap c2">EVM6025012 · 17 → 24 Nov</span></div><span class="bdg ok">On time</span></div><div class="meta"><div><span>Paid</span><b>₹1,850</b></div><div><span>Distance</span><b>388 km</b></div><div><span>Swaps</span><b>5</b></div></div></div>
+<div class="card"><div class="row"><span class="th s40 wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVR-2026-11-03-NR-004 · Weekly</span><span class="cap c2">EVK6026044 · 03 → 11 Nov</span></div><span class="bdg wn">1 day late</span></div><div class="meta"><div><span>Paid</span><b>₹2,150</b></div><div><span>Distance</span><b>455 km</b></div><div><span>Swaps</span><b>7</b></div></div></div>
+<div class="card"><div class="row"><span class="th s40"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVR-2026-06-14-NR-001 · Daily</span><span class="cap c2">EVM6025019 · 14 Jun</span></div><span class="bdg ok">On time</span></div><div class="meta"><div><span>Paid</span><b>₹299</b></div><div><span>Distance</span><b>48 km</b></div><div><span>Swaps</span><b>1</b></div></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onClick="{{go.r05}}">Retain this rider</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.r05}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="06.05 Retention Details">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onClick="{{go.r03}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></button><span class="t">Retain ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 2</span><span class="c2">Retention details</span></div><div class="seg"><i class="on"></i><i></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">New rental for Rahul</h2><p class="c2">Same vehicle is available. KYC and deposit carry over.</p></div>
+<div class="card sel"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Last used vehicle · 91% · Bay 4</span></div><span class="bdg ok">Available</span></div></div>
+<button type="button" class="lnk" style="align-self:flex-start">Choose a different vehicle</button>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Plan</h3></div>
+<div class="seg2"><button type="button">Daily ₹299</button><button type="button" class="on">Weekly ₹1,850</button><button type="button">Monthly ₹6,499</button></div>
+<div class="fld"><label>Start</label><div class="box"><input aria-label="Start" defaultValue="08 Dec 2026, 11:10 AM"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.calendar}}"></path></svg></div><p class="hint">Ends 15 Dec 2026, 11:10 AM</p></div>
+<div class="bn ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg><span>Returning rider offer: 10% off the first week (₹185) applied automatically.</span></div>
+<div class="card p0"><div class="opt"><span class="cb on"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span><div class="grow col"><span class="bm">Re-confirm agreement EVG-RA-2026.3 with rider</span><span class="cap c2">Signed copy on file from 24 Nov</span></div></div><div class="opt"><span class="cb on"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span><div class="grow col"><span class="bm">Vehicle photos captured at handover</span><span class="cap c2">6 of 6 · no new damage</span></div></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onClick="{{go.r06}}">Continue to payment</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.r06}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="06.06 Payment Details">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onClick="{{go.r03}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></button><span class="t">Retain ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 2 of 2</span><span class="c2">Payment</span></div><div class="seg"><i class="on"></i><i class="on"></i></div></div>
+<div class="ct c12">
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Charges</h3><div class="kv"><span>Weekly plan (7 days)</span><b>₹1,850</b></div><div class="kv"><span>Returning rider 10%</span><b class="cok">− ₹185</b></div><div class="kv"><span>Security deposit</span><b>₹0 · held ₹2,000</b></div><div class="kv"><span>GST 18% on rental</span><b>₹300</b></div><div class="kv tot"><span>Total payable</span><b>₹1,965</b></div></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Payment method</h3></div>
+<div class="card p0"><div class="opt"><span class="rb on"></span><div class="grow col"><span class="bm">ICICI UPI QR</span><span class="cap c2">Rider scans the hub QR with any UPI app</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="bm">PayU QR</span><span class="cap c2">Dynamic QR for the exact amount</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="bm">Cash</span><span class="cap c2">Collect exact amount · receipt auto-generated</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="bm">Pay later (settle at return)</span><span class="cap c2">Added to ride dues · needs manager approval</span></div></div></div>
+<div class="row g8"><span class="c3"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.info}}"></path></svg></span><span class="cap c2">Payment status: not started</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onClick="{{go.r09}}">Collect ₹1,965</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.r09}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="06.06b Confirm Payment (dialog)">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onClick="{{go.r03}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></button><span class="t">Retain ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 2 of 2</span><span class="c2">Payment</span></div><div class="seg"><i class="on"></i><i class="on"></i></div></div>
+<div class="ct c12"><div class="card" style="gap:0"><div class="kv"><span>Weekly plan (7 days)</span><b>₹1,850</b></div><div class="kv tot"><span>Total payable</span><b>₹1,965</b></div></div></div>
+<div class="ft"><button class="btn p" type="button" onClick="{{go.r09}}">Collect ₹1,965</button></div>
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="Confirm payment"><span class="circ p"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.rupee}}"></path></svg></span><h2 class="h2">Collect ₹1,965?</h2><p class="c2">UPI payment from Rahul Patel for a weekly rental of EVM6025012. This creates a transaction and invoice.</p><div class="col g8" style="width:100%"><button class="btn p" type="button" onClick="{{go.r07}}">Confirm & show QR</button><button class="btn t" type="button" onClick="{{go.r06}}">Go back</button></div></div></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.r07}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="06.07 Retention Confirmation">
+<div class="si"></div>
+<div class="ct mid" style="gap:16px">
+<span class="circ ok"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span>
+<h1 class="h1">Rahul is riding again</h1>
+<p class="c2" style="max-width:300px">EVM6025012 is on rent until 15 Dec 2026, 11:10 AM. Payment ₹1,965 received by UPI.</p>
+<div class="card" style="gap:0;width:100%;text-align:left"><div class="kv"><span>Ride ID</span><b>EVR-2026-12-08-NR-007</b></div><div class="kv"><span>Transaction</span><b>TXN-260812-4519</b></div><div class="kv"><span>Payment status</span><b>Success</b></div><div class="kv"><span>Invoice</span><b>INV-26-08436</b></div></div>
+</div>
+<div class="ft"><a class="btn p" href="NewRideC.dc.html">Share invoice</a><a class="btn o" href="Home.dc.html">Back to home</a></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.r08}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="06.03b Rider Not Eligible">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.r02}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">Rider details</span></div>
+<div class="ct">
+<div class="row"><span class="av l">SI</span><div class="grow col" style="gap:2px"><span class="h2">Sneha Iyer</span><span class="cap c2">RID-10391 · +91 98765 09931</span></div></div>
+<div class="bn er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.alert}}"></path></svg><span>Not eligible to retain. Clear ₹600 overdue on EVR-2026-12-05-NR-003 first.</span></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Outstanding</h3><div class="kv"><span>Late return (2 days)</span><b>₹600</b></div><div class="kv"><span>Vehicle</span><b>EVM6025004 · Returned 09 Dec</b></div><div class="kv tot"><span>Due now</span><b>₹600</b></div></div>
+<p class="cap c2">Once dues are paid, the rider becomes eligible immediately.</p>
+</div>
+<div class="ft"><a class="btn p" href="Transactions.dc.html">Collect ₹600 now</a><button class="btn o" type="button" onClick="{{go.r02}}">Back to search</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":null,"default":"r01","tsType":"string"},"$preview":{"width":390,"height":844}}'>
+const ICONS={"search":"M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5","check":"M20 6 9 17l-5-5","x":"M18 6 6 18M6 6l12 12","chevronRight":"M9 18l6-6-6-6","chevronLeft":"M15 18l-6-6 6-6","alert":"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01","info":"M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01","scooter":"M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6","calendar":"M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M16 2v4M8 2v4M3 10h18","scan":"M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10","rupee":"M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10","history":"M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"};
+const IDS=["r01","r02","r03","r04","r05","r06","r09","r07","r08"];
+class Component extends DCLogic {
+  renderVals() {
+    const cur=(this.state&&this.state.scr)||this.props.screen||IDS[0];
+    const is={},go={};
+    IDS.forEach(i=>{is[i]=i===cur;go[i]=()=>this.setState({scr:i});});
+    return { is, go, I: ICONS };
+  }
+}
+</script>
+</body>
+</html>

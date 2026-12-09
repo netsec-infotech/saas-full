@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vehicle Management flow</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./evegah.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden">
+<sc-if value="{{is.v01}}" hint-placeholder-val="{{ true }}">
+<div class="scr" aria-label="10.01 Vehicle Dashboard">
+<div class="si"></div>
+<div class="ab root"><span class="t">Fleet</span><button type="button" class="ib" aria-label="Search"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg></button><button type="button" class="ib" aria-label="More"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.more}}"></path></svg></button></div>
+<div class="ct c12" style="padding-top:0">
+<div class="seg2"><button type="button" class="on">Vehicles</button><a href="Battery.dc.html" style="flex:1;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:500 13px Inter;color:var(--t2);text-decoration:none">Batteries</a></div>
+<div class="grid2">
+<div class="stat"><span class="cap c2">Available</span><span class="num">11</span><span class="cap cok">Inspected today</span></div>
+<div class="stat"><span class="cap c2">On rent</span><span class="num">24</span><span class="cap c2">9 due today</span></div>
+<div class="stat"><span class="cap c2">In service</span><span class="num">3</span><span class="cap cwn">1 awaiting parts</span></div>
+<div class="stat"><span class="cap c2">Idle 24h+</span><span class="num">2</span><span class="cap c2">Review placement</span></div>
+</div>
+<div class="grid3"><button type="button" class="qa" style="font:inherit;cursor:pointer"  type="button" onClick="{{go.v05}}"><span class="th p"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.plus}}"></path></svg></span>Register</button><button type="button" class="qa" style="font:inherit;cursor:pointer"  type="button" onClick="{{go.v07}}"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.shield}}"></path></svg></span>Inspect</button><button type="button" class="qa" style="font:inherit;cursor:pointer"  type="button" onClick="{{go.v09}}"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.userCheck}}"></path></svg></span>Assign</button></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Needs attention</h3></div>
+<div class="card p0">
+<button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer"  type="button" onClick="{{go.v07}}"><span class="th s40 in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.shield}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVC6026031 · returned</span><span class="cap c2">Inspection due by 11:00 AM</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></button>
+<div class="li"><span class="th s40 wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.clock}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVK6026040 · idle 31 h</span><span class="cap c2">Bay 7 · 96% charge</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></div>
+</div>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer"  type="button" onClick="{{go.v02}}"><span class="th s40"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Vehicle inventory</span><span class="cap c2">40 vehicles at Gotri Zone hub</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></button>
+</div>
+<nav class="nav"><a href="Home.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.home}}"></path></svg></span>Home</a><a href="Dashboard.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.tasks}}"></path></svg></span>Tasks</a><a href="Vehicles.dc.html" class="on"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span>Fleet</a><a href="Transactions.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.card}}"></path></svg></span>Payments</a><a href="Profile.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.user}}"></path></svg></span>Profile</a></nav>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.v02}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="10.02 Vehicle Inventory">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.v01}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">Vehicle inventory</span><button type="button" class="ib" aria-label="Search vehicles" onClick="{{go.v03}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg></button><button type="button" class="ib" aria-label="Filter"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.filter}}"></path></svg></button></div>
+<div class="ct c12">
+<div class="chips"><button type="button" class="chip on">All · 40</button><button type="button" class="chip">Available · 11</button><button type="button" class="chip">On rent · 24</button><button type="button" class="chip">Service · 3</button><button type="button" class="chip">Idle · 2</button></div>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onClick="{{go.v04}}"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Evegah Mink · Bay 2</span></div><span class="bdg ok">Available</span></div><div class="meta"><div><span>Battery</span><b>92%</b></div><div><span>Odometer</span><b>3,120 km</b></div><div><span>Service</span><b>30 Nov</b></div></div></button>
+<div class="card"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Evegah Pro · Rahul Patel</span></div><span class="bdg in">On rent</span></div><div class="meta"><div><span>Battery</span><b>98%</b></div><div><span>Odometer</span><b>8,616 km</b></div><div><span>Service</span><b>22 Nov</b></div></div></div>
+<div class="card"><div class="row"><span class="th wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVC6026031</span><span class="cap c2">Evegah Pro · Workshop</span></div><span class="bdg wn">In service</span></div><div class="meta"><div><span>Battery</span><b>18%</b></div><div><span>Odometer</span><b>11,402 km</b></div><div><span>Ticket</span><b>MNT-1187</b></div></div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.v03}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="10.03 Vehicle Search">
+<div class="si"></div>
+<div class="hdr" style="padding-left:8px"><button type="button" class="ib" aria-label="Back"  type="button" onClick="{{go.v02}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><div class="box grow" style="height:48px;border-radius:999px;border:2px solid var(--pri)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg><input aria-label="Search vehicle" defaultValue="4502"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></div></div>
+<div class="ct c12">
+<p class="cap c2">1 result · search by number, chassis, IoT ID or rider</p>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onClick="{{go.v04}}"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Evegah Mink · Bay 2</span></div><span class="bdg ok">Available</span></div></button>
+</div>
+<div class="gi bg"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.v04}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="10.04 Vehicle Details">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.v02}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">EVM6025019</span><button type="button" class="ib" aria-label="More"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.more}}"></path></svg></button></div>
+<div class="ct c12">
+<div class="hero"><svg class="ic s72" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg><span class="bdg ok">Available · Bay 2</span></div>
+<div class="col" style="gap:2px"><span class="h2">Evegah Mink</span><span class="cap c2">2026 · Pearl White · Chassis MA1EVG26M004502</span></div>
+<div class="grid3"><div class="stat"><span class="cap c2">Battery</span><span class="h2">92%</span></div><div class="stat"><span class="cap c2">Km</span><span class="h2">3,120</span></div><div class="stat"><span class="cap c2">Rides</span><span class="h2">37</span></div></div>
+<div class="card" style="gap:0"><div class="kv"><span>Battery ID</span><b>BAT-48V-0377</b></div><div class="kv"><span>IoT device</span><b>EVG-IOT-88142 · online</b></div><div class="kv"><span>Insurance</span><b>Valid till 30 Apr 2027</b></div><div class="kv"><span>Last inspection</span><b>Today 09:20 AM</b></div></div>
+<div class="grid2">
+<button type="button" class="btn o"  type="button" onClick="{{go.v06}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.sliders}}"></path></svg>Change status</button>
+<button type="button" class="btn o"  type="button" onClick="{{go.v07}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.shield}}"></path></svg>Inspect</button>
+<button type="button" class="btn o"  type="button" onClick="{{go.v09}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.userCheck}}"></path></svg>Assign</button>
+<button type="button" class="btn o"  type="button" onClick="{{go.v10}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.history}}"></path></svg>History</button>
+</div>
+<a class="btn s" href="S11-04.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.wrench}}"></path></svg>Raise maintenance request</a>
+</div>
+<div class="gi bg"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.v05}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="10.05 Vehicle Registration">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onClick="{{go.v01}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></button><span class="t">Register vehicle</span><button type="button" class="tlink">Save draft</button></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">Register a vehicle</h2><p class="c2">Adds a new vehicle to Gotri Zone hub. It stays “Pending inspection” until the first inspection passes.</p></div>
+<div class="fld err"><label>Vehicle ID *</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.tag}}"></path></svg><input aria-label="Vehicle ID *" defaultValue="EVM60250"></div><p class="hint"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.alert}}"></path></svg>Use format EVM6025033 (model code + 7 digits)</p></div>
+<div class="fld"><label>Registration number</label><div class="box"><input aria-label="Registration number" defaultValue="GJ06 MX 4621"></div><p class="hint">As on the RC</p></div>
+<div class="fld"><label>Chassis / VIN</label><div class="box"><input aria-label="Chassis / VIN" defaultValue="MA1EVG26M004621"></div><p class="hint">17 characters</p></div>
+<div class="fld"><label>Model</label><div class="box"><span class="v">Evegah Mink</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronDown}}"></path></svg></div></div>
+<div class="fld"><label>Colour</label><div class="box"><span class="v">Pearl White</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronDown}}"></path></svg></div></div>
+<div class="fld ok"><label>Battery ID</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.battery}}"></path></svg><input aria-label="Battery ID" defaultValue="BAT-48V-0419"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scan}}"></path></svg></div><p class="hint"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg>Battery found · 97% · unassigned</p></div>
+<div class="fld"><label>IoT device ID</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.activity}}"></path></svg><input aria-label="IoT device ID" placeholder="Scan the tracker QR"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scan}}"></path></svg></div></div>
+<div class="fld"><label>Insurance valid till</label><div class="box"><input aria-label="Insurance valid till" defaultValue="30 Apr 2027"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.calendar}}"></path></svg></div></div>
+<div class="card dash" style="flex-direction:row;align-items:center"><span class="th s44 n"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.upload}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">RC certificate</span><span class="cap c2">JPG, PNG or PDF · max 5 MB</span></div></div>
+</div>
+<div class="ft"><button type="button" class="btn p" disabled>Register vehicle</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.v06}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="10.06 Vehicle Status">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.v04}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">Change status</span></div>
+<div class="ct c12">
+<div class="card" style="flex-direction:row;align-items:center"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Current status</span></div><span class="bdg ok">Available</span></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">New status</h3></div>
+<div class="card p0"><div class="opt"><span class="rb"></span><div class="grow col"><span class="bm">Available</span><span class="cap c2">Ready to assign</span></div></div><div class="opt"><span class="rb on"></span><div class="grow col"><span class="bm">Hold</span><span class="cap c2">Temporarily not assignable</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="bm">In service</span><span class="cap c2">Opens a maintenance request</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="bm">Retired</span><span class="cap c2">Removed from fleet · admin approval needed</span></div></div></div>
+<div class="fld"><label>Reason</label><div class="box"><span class="v">Reserved for corporate pickup</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronDown}}"></path></svg></div></div>
+<div class="fld"><label>Note</label><div class="box ta"><span class="v">Hold until 2:00 PM for Swiggy fleet pickup (PO-8812).</span></div></div>
+<div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.info}}"></path></svg><span>Riders and other employees see the new status immediately.</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onClick="{{go.v04}}">Update status</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.v07}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="10.07 Vehicle Inspection">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.v01}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">Inspect EVC6026031</span></div>
+<div class="ct c12">
+<p class="c2">Returned 09:40 AM by Vikram Rao · EVR-2026-12-06-NR-001</p>
+<div class="card p0">
+<div class="li"><span class="grow">Brakes</span><div class="seg2" style="padding:2px;width:132px"><button type="button">OK</button><button type="button" class="on" style="background:var(--erb);color:var(--ert)">Issue</button></div></div>
+<div class="li"><span class="grow">Tyres & wheels</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow">Lights & horn</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow">Body & seat</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow">Motor & throttle</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow">IoT tracker online</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+</div>
+<div class="fld"><label>Odometer (km)</label><div class="box"><input aria-label="Odometer (km)" defaultValue="11,402"></div><p class="hint">Previous 10,987 km</p></div>
+<div class="bn wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.alert}}"></path></svg><span>1 issue found. Vehicle will move to “In service” and a maintenance request will be raised.</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onClick="{{go.v08}}">Continue to photos</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.v08}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="10.08 Vehicle Condition Photos">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.v07}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">Condition photos</span></div>
+<div class="ct c12">
+<p class="c2">6 angles required · tap a slot to capture · long-press to retake</p>
+<div class="grid2">
+<div><div class="slot done"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.image}}"></path></svg></div><p class="cap2"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span>Front</p></div>
+<div><div class="slot done"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.image}}"></path></svg></div><p class="cap2"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span>Back</p></div>
+<div><div class="slot done"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.image}}"></path></svg></div><p class="cap2"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span>Left</p></div>
+<div><div class="slot done"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.image}}"></path></svg></div><p class="cap2"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span>Right</p></div>
+<div><div class="slot"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.camera}}"></path></svg>Add photo</div><p class="cap2">Odometer</p></div>
+<div><div class="slot"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.camera}}"></path></svg>Add photo</div><p class="cap2">Brake close-up</p></div>
+</div>
+<p class="hint cer row g4"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.alert}}"></path></svg>2 photos missing</p>
+</div>
+<div class="ft"><button type="button" class="btn p" disabled>Submit inspection</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.v09}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="10.09 Vehicle Assignment">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.v04}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">Assign vehicle</span></div>
+<div class="ct c12">
+<div class="card" style="flex-direction:row;align-items:center"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Evegah Mink · 92%</span></div><span class="bdg ok">Available</span></div>
+<div class="seg2"><button type="button" class="on">To a rental</button><button type="button">To a hub / bay</button></div>
+<div class="fld foc"><label>Ride ID or rider</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg><input aria-label="Ride ID or rider" defaultValue="EVR-2026-12-08-NR-009 · Divya Rao"></div></div>
+<div class="card p0">
+<div class="li"><span class="cok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span><span class="grow">Inspected today (09:20 AM)</span></div>
+<div class="li"><span class="cok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span><span class="grow">Battery ≥ 80% (92%)</span></div>
+<div class="li"><span class="cok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span><span class="grow">No open maintenance tickets</span></div>
+<div class="li"><span class="cer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></span><span class="grow cer">Rider KYC still in review</span></div>
+</div>
+<div class="bn er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.alert}}"></path></svg><span>Can’t assign yet: Divya Rao’s KYC must be verified first.</span></div>
+</div>
+<div class="ft"><button type="button" class="btn p" disabled>Assign vehicle</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.v10}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="10.10 Vehicle History">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.v04}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">History · EVM6025019</span></div>
+<div class="ct c12">
+<div class="chips"><button type="button" class="chip on">All</button><button type="button" class="chip">Rentals</button><button type="button" class="chip">Swaps</button><button type="button" class="chip">Service</button><button type="button" class="chip">Status</button></div>
+<div class="card"><div class="tl">
+<div class="it"><span class="dot ok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.shield}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Inspection passed</span><span class="cap c2">Today 09:20 AM · Vivek Joshi</span></div></div>
+<div class="it"><span class="dot ok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.userCheck}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Returned by Priya Nair</span><span class="cap c2">Yesterday 7:48 PM · exchanged (brake fault)</span></div></div>
+<div class="it"><span class="dot ok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.zap}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Battery swapped</span><span class="cap c2">06 Dec · BAT-0215 → BAT-0377</span></div></div>
+<div class="it"><span class="dot ok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.wrench}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Service completed</span><span class="cap c2">30 Nov · MNT-26-1102 · general service</span></div></div>
+<div class="it"><span class="dot ok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.plus}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Registered</span><span class="cap c2">02 Mar 2026 · Gotri Zone hub</span></div></div>
+</div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":null,"default":"v01","tsType":"string"},"$preview":{"width":390,"height":844}}'>
+const ICONS={"home":"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z","tasks":"M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4","search":"M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5","user":"M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21a8 8 0 0 1 16 0","plus":"M12 5v14M5 12h14","check":"M20 6 9 17l-5-5","x":"M18 6 6 18M6 6l12 12","chevronRight":"M9 18l6-6-6-6","chevronLeft":"M15 18l-6-6 6-6","chevronDown":"M6 9l6 6 6-6","clock":"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 2","userCheck":"M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M2 21a7 7 0 0 1 14 0M16 11l2 2 4-4","battery":"M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4","wrench":"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z","card":"M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z M2 10h20","camera":"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z M9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0","upload":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12","shield":"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10 M9 12l2 2 4-4","zap":"M13 2 3 14h9l-1 8 10-12h-9z","alert":"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01","info":"M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01","scooter":"M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6","filter":"M3 5h18l-7 8v6l-4 2v-8z","sliders":"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6","calendar":"M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M16 2v4M8 2v4M3 10h18","scan":"M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10","image":"M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21","more":"M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","activity":"M22 12h-4l-3 9L9 3l-3 9H2","history":"M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2","tag":"M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z M6.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"};
+const IDS=["v01","v02","v03","v04","v05","v06","v07","v08","v09","v10"];
+class Component extends DCLogic {
+  renderVals() {
+    const cur=(this.state&&this.state.scr)||this.props.screen||IDS[0];
+    const is={},go={};
+    IDS.forEach(i=>{is[i]=i===cur;go[i]=()=>this.setState({scr:i});});
+    return { is, go, I: ICONS };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{"file":"Profile","title":"Profile & Settings flow","page":"p13","pageName":"13 — Profile & Settings","flowTitle":"▶ Flow · Profile & Settings"}
+@@ p01 | 13.01 Employee Profile
+[[root:Profile]]
+<div class="ct c12" style="padding-top:0">
+<div class="card" style="flex-direction:row;align-items:center"><span class="av l">VJ</span><div class="grow col" style="gap:2px"><span class="h2">Vivek Joshi</span><span class="cap c2">Operations Manager</span><span class="cap c3">EVG-EMP-0142</span></div></div>
+[[bn:ok|On duty since 08:58 AM · clocked in at Gotri Zone hub]]
+<div class="grid3"><div class="stat"><span class="cap c2">Rides today</span><span class="h2">6</span></div><div class="stat"><span class="cap c2">Swaps</span><span class="h2">11</span></div><div class="stat"><span class="cap c2">Collected</span><span class="h2">₹14k</span></div></div>
+<div class="card p0">
+<button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer" [[go:p02]]><span class="c2">{ic:user}</span><span class="grow">Employee information</span><span class="c3">{ic:chevron-right}</span></button>
+<button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer" [[go:p03]]><span class="c2">{ic:pin}</span><span class="grow">Assigned zone</span><span class="cap c3">Gotri Zone</span><span class="c3">{ic:chevron-right}</span></button>
+<button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer" [[go:p04]]><span class="c2">{ic:bell}</span><span class="grow">Notification preferences</span><span class="c3">{ic:chevron-right}</span></button>
+<button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer" [[go:p05]]><span class="c2">{ic:sliders}</span><span class="grow">App settings</span><span class="c3">{ic:chevron-right}</span></button>
+<button type="button" class="li" style="width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer" [[go:p06]]><span class="c2">{ic:help}</span><span class="grow">Help and support</span><span class="c3">{ic:chevron-right}</span></button>
+</div>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer;padding:14px 16px" [[go:p07]]><span class="cer">{ic:logout}</span><span class="grow cer bm">Log out</span></button>
+<p class="cap c3 tc">Evegah Ops v2.4.0 (1042)</p>
+</div>
+[[nav:Profile]]
+@@ p02 | 13.02 Employee Information
+[[bar:Employee information|p01]]
+<div class="ct c12">
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Personal</h3>[[kv:Full name|Vivek Joshi]][[kv:Employee ID|EVG-EMP-0142]][[kv:Mobile|+91 98450 33210]][[kv:Email|vivek.j@evegah.com]][[kv:Date of joining|11 Feb 2025]]</div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Role & access</h3>[[kv:Role|Operations Manager]][[kv:Reports to|Nikhil Desai · Hub Manager]][[kv:Shift|09:00 – 18:00 · Mon–Sat]][[kv:Cash limit|₹25,000 / shift]]</div>
+<div class="card" style="gap:6px"><span class="lab c2">Permissions</span><div class="row wrap g8">[[bdg:b|New ride]][[bdg:b|Retain]][[bdg:b|Extend]][[bdg:b|Exchange]][[bdg:b|Battery swap]][[bdg:b|Maintenance]][[bdg:b|Payments]]</div></div>
+<p class="cap c2">To change these details, contact your hub manager. Employee information is managed in the admin dashboard.</p>
+</div>
+@@ p03 | 13.03 Assigned Zone
+[[bar:Assigned zone|p01]]
+<div class="ct c12">
+<div class="hero" style="height:180px;position:relative;overflow:hidden;background:var(--lt)"><svg viewBox="0 0 342 180" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><path d="M0 40H342M0 90H342M0 140H342M60 0V180M150 0V180M240 0V180" stroke="#fff" stroke-width="6"></path><path d="M70 36 L250 22 L300 100 L220 160 L80 150 L40 92 Z" fill="rgba(30,21,72,.10)" stroke="#1E1548" stroke-width="2" stroke-dasharray="6 4"></path></svg><span class="bdg b" style="position:relative;background:var(--pri);color:#fff">Gotri Zone hub</span></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Gotri Zone hub</h3>[[kv:Zone code|VAD-GOT-01]][[kv:Address|Gotri Road, Vadodara 390021]][[kv:Service radius|6 km]][[kv:Hub hours|08:00 – 21:00]][[kv:Hub manager|Nikhil Desai]]</div>
+<div class="grid2"><div class="stat"><span class="cap c2">Vehicles</span><span class="num">40</span><span class="cap c2">11 available</span></div><div class="stat"><span class="cap c2">Batteries</span><span class="num">93</span><span class="cap c2">41 charged</span></div></div>
+[[bn:in|Zone assignments are set by your hub manager. Location is checked during handovers and swaps.]]
+</div>
+@@ p04 | 13.04 Notification Preferences
+[[bar:Notifications|p01]]
+<div class="ct c12">
+<div class="card p0">
+<div class="li"><div class="grow col" style="gap:2px"><span class="bm">Rentals due & overdue</span><span class="cap c2">2 h before return time</span></div><span class="sw on"></span></div>
+<div class="li"><div class="grow col" style="gap:2px"><span class="bm">Payment updates</span><span class="cap c2">Success, failure, pending over 5 min</span></div><span class="sw on"></span></div>
+<div class="li"><div class="grow col" style="gap:2px"><span class="bm">New tasks assigned</span><span class="cap c2">From your hub manager</span></div><span class="sw on"></span></div>
+<div class="li"><div class="grow col" style="gap:2px"><span class="bm">Low battery alerts</span><span class="cap c2">Vehicles below 20% in your zone</span></div><span class="sw on"></span></div>
+<div class="li"><div class="grow col" style="gap:2px"><span class="bm">Maintenance updates</span><span class="cap c2">Status changes on requests you raised</span></div><span class="sw"></span></div>
+<div class="li"><div class="grow col" style="gap:2px"><span class="bm">Announcements</span><span class="cap c2">Company news and offers</span></div><span class="sw"></span></div>
+</div>
+[[st:Quiet hours]]
+<div class="card p0"><div class="li"><div class="grow col" style="gap:2px"><span class="bm">Mute outside shift</span><span class="cap c2">18:00 – 09:00 · critical alerts still ring</span></div><span class="sw on"></span></div></div>
+</div>
+@@ p05 | 13.05 App Settings
+[[bar:App settings|p01]]
+<div class="ct c12">
+[[sel:|Language|English]]
+<div class="fld"><label>Text size</label><div class="seg2"><button type="button">Small</button><button type="button" class="on">Default</button><button type="button">Large</button></div></div>
+<div class="card p0">
+<div class="li"><div class="grow col" style="gap:2px"><span class="bm">Save drafts offline</span><span class="cap c2">Continue registrations without network</span></div><span class="sw on"></span></div>
+<div class="li"><div class="grow col" style="gap:2px"><span class="bm">Upload photos on Wi-Fi only</span><span class="cap c2">Queued photos sync later</span></div><span class="sw"></span></div>
+<div class="li"><div class="grow col" style="gap:2px"><span class="bm">Biometric unlock</span><span class="cap c2">Fingerprint instead of password</span></div><span class="sw on"></span></div>
+<div class="li"><div class="grow col" style="gap:2px"><span class="bm">Camera quality</span><span class="cap c2">High · ~1.5 MB per photo</span></div><span class="c3">{ic:chevron-right}</span></div>
+</div>
+<div class="card" style="gap:0">[[kv:Offline queue|0 items]][[kv:Storage used|184 MB]][[kv:App version|2.4.0 (1042)]]</div>
+<button type="button" class="btn o">Clear cache</button>
+</div>
+@@ p06 | 13.06 Help and Support
+[[bar:Help and support|p01]]
+<div class="ct c12">
+<div class="grid2"><button type="button" class="btn p">{ic:phone}Call hub support</button><button type="button" class="btn s">{ic:message}WhatsApp</button></div>
+<p class="cap c2">Support desk 08:00 – 22:00 · +91 80 4567 1200</p>
+[[st:Common questions]]
+<div class="card p0">
+<div class="li"><span class="grow">DigiLocker isn’t responding</span><span class="c3">{ic:chevron-down}</span></div>
+<div class="li"><span class="grow">Rider paid but status is pending</span><span class="c3">{ic:chevron-down}</span></div>
+<div class="li"><span class="grow">Battery ID doesn’t match the vehicle</span><span class="c3">{ic:chevron-down}</span></div>
+<div class="li"><span class="grow">How to correct a wrong vehicle assignment</span><span class="c3">{ic:chevron-down}</span></div>
+</div>
+[[st:Report a problem]]
+[[sel:|Category|App issue]]
+[[ta:|What happened?|~Describe the problem. A screenshot and app logs are attached automatically.]]
+[[btn:o|Send report|]]
+</div>
+@@ p07 | 13.07 Logout Confirmation
+[[root:Profile]]
+<div class="ct c12" style="padding-top:0"><div class="card" style="flex-direction:row;align-items:center"><span class="av l">VJ</span><div class="grow col" style="gap:2px"><span class="h2">Vivek Joshi</span><span class="cap c2">Operations Manager</span></div></div></div>
+[[nav:Profile]]
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="Log out?"><span class="circ er">{ic:logout:s28}</span><h2 class="h2">Log out?</h2><p class="c2">You’re on duty. Clock out first so your shift hours are recorded. 1 draft registration stays saved on this device.</p><div class="col g8" style="width:100%">[[btn:d|Log out|p01]][[btn:t|Stay signed in|p01]]</div></div></div>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Ride — review, success, invoice</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./evegah.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden">
+<sc-if value="{{is.n18}}" hint-placeholder-val="{{ true }}">
+<div class="scr" aria-label="05.18 Registration Review">
+<div class="si"></div>
+<div class="ab"><a class="ib" aria-label="Back" href="NewRideB.dc.html"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></a><span class="t">Review & confirm</span></div>
+<div class="stp"><div class="h"><span class="cp">Step 5 of 5</span><span class="c2">Review & confirm</span></div><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+<div class="ct c12">
+<div class="bn ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg><span>Payment received · ₹4,233 · TXN-260812-4471</span></div>
+<p class="c2">Check everything with the rider before handing over the vehicle. Tap Edit to change a section.</p>
+<div class="card" style="gap:0"><div class="row between" style="margin-bottom:6px"><h3 class="h3">Rider</h3><button type="button" class="lnk">Edit</button></div><div class="kv"><span>Name</span><b>Rahul Patel</b></div><div class="kv"><span>Mobile</span><b>+91 98765 43210 ✓</b></div><div class="kv"><span>Date of birth</span><b>14 Mar 1998</b></div><div class="kv"><span>KYC</span><b>DigiLocker · Verified</b></div></div>
+<div class="card" style="gap:0"><div class="row between" style="margin-bottom:6px"><h3 class="h3">Vehicle & plan</h3><button type="button" class="lnk">Edit</button></div><div class="kv"><span>Vehicle</span><b>EVM6025012 · Evegah Pro</b></div><div class="kv"><span>Battery</span><b>BAT-48V-0291 · 88%</b></div><div class="kv"><span>Plan</span><b>Weekly · 08–15 Dec 2026</b></div><div class="kv"><span>Add-ons</span><b>Helmet</b></div></div>
+<div class="card" style="gap:0"><div class="row between" style="margin-bottom:6px"><h3 class="h3">Agreement & photos</h3><button type="button" class="lnk">Edit</button></div><div class="kv"><span>Agreement</span><b>EVG-RA-2026.3 · Signed</b></div><div class="kv"><span>Rider photo</span><b>Face match 96%</b></div><div class="kv"><span>Vehicle photos</span><b>6 of 6 · 1 scratch noted</b></div><div class="kv"><span>Odometer</span><b>8,214 km</b></div></div>
+<div class="card p0"><div class="opt"><span class="cb on"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span><div class="grow col"><span class="">Helmet and keys handed over to rider</span></div></div><div class="opt"><span class="cb on"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span><div class="grow col"><span class="">Rider shown how to swap batteries and contact support</span></div></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onClick="{{go.n19}}">Submit registration</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.n19}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="05.19 Registration Success">
+<div class="si"></div>
+<div class="ct mid" style="gap:16px">
+<span class="circ ok"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span>
+<h1 class="h1">Ride dispatched</h1>
+<p class="c2" style="max-width:300px">Rahul Patel is registered and EVM6025012 is now on rent until 15 Dec 2026, 10:45 AM.</p>
+<div class="card" style="gap:0;width:100%;text-align:left"><div class="kv"><span>Rider ID</span><b>RID-10482</b></div><div class="kv"><span>Ride ID</span><b>EVR-2026-12-08-NR-004</b></div><div class="kv"><span>Invoice</span><b>INV-26-08411</b></div><div class="kv"><span>Return to</span><b>Gotri Zone hub</b></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onClick="{{go.n20}}">View & share invoice</button><a class="btn o" href="Home.dc.html">Back to home</a></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.n20}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="05.20 Invoice Preview">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.n19}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">Invoice INV-26-08411</span><button type="button" class="ib" aria-label="Download PDF"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.download}}"></path></svg></button></div>
+<div class="ct c12">
+<div class="inv">
+<div class="row between"><div class="row g8"><span class="th s36 p"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.zap}}"></path></svg></span><div class="col" style="gap:0"><b>Evegah Mobility Pvt. Ltd.</b><span class="cap c2">GSTIN 29AAHCE4521K1Z8</span></div></div><span class="bdg ok">Paid</span></div>
+<div class="hr"></div>
+<div class="grid2"><div class="col"><span class="cap c3">Billed to</span><span class="bm">Rahul Patel</span><span class="cap c2">RID-10482 · +91 98765 43210</span></div><div class="col" style="text-align:right"><span class="cap c3">Invoice date</span><span class="bm">08 Dec 2026</span><span class="cap c2">Gotri Zone hub</span></div></div>
+<div class="hr"></div>
+<div style="font-size:13px"><div class="kv"><span>Weekly plan · EVM6025012</span><b>₹1,850</b></div><div class="kv"><span>Security deposit (refundable)</span><b>₹2,000</b></div><div class="kv"><span>Helmet add-on</span><b>₹150</b></div><div class="kv"><span>Coupon EVG100</span><b class="cok">− ₹100</b></div><div class="kv"><span>CGST 9%</span><b>₹166.50</b></div><div class="kv"><span>SGST 9%</span><b>₹166.50</b></div></div>
+<div class="kv tot"><span>Total paid</span><b>₹4,233</b></div>
+<p class="cap c3">Paid by UPI · TXN-260812-4471 · 08 Dec 2026, 10:47 AM</p>
+</div>
+</div>
+<div class="ft"><button class="btn p" type="button" onClick="{{go.n21}}">Share invoice</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.n21}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="05.20b Invoice Sharing">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.n19}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">Invoice INV-26-08411</span></div>
+<div class="ct c12"><div class="inv"><div class="row between"><b>Evegah Mobility Pvt. Ltd.</b><span class="bdg ok">Paid</span></div><div class="hr"></div><div class="kv"><span>Billed to</span><b>Rahul Patel</b></div><div class="kv"><span>Total paid</span><b>₹4,233</b></div></div></div>
+<div class="ft"><button class="btn p" type="button" onClick="{{go.n21}}">Share invoice</button></div>
+<div class="scrim bot"><div class="sheet" role="dialog" aria-label="Share invoice"><span class="handle"></span><h2 class="h2">Share invoice</h2><p class="c2" style="margin-top:-8px">INV-26-08411 · ₹4,233 · to Rahul Patel</p>
+<div class="card p0">
+<button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;cursor:pointer;text-align:left"  type="button" onClick="{{go.n22}}"><span class="th s40 ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.message}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">WhatsApp</span><span class="cap c2">+91 98765 43210</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></button>
+<div class="li"><span class="th s40 in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.phone}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">SMS link</span><span class="cap c2">+91 98765 43210</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></div>
+<div class="li"><span class="th s40"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.mail}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Email</span><span class="cap c2">rahul.patel@example.com</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></div>
+<div class="li"><span class="th s40 n"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.download}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Download PDF</span><span class="cap c2">Saved to device · 84 KB</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></div>
+</div>
+<button class="btn t" type="button" onClick="{{go.n20}}">Cancel</button></div></div>
+</div>
+</sc-if>
+<sc-if value="{{is.n22}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="05.20c Invoice Shared">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onClick="{{go.n19}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><span class="t">Invoice INV-26-08411</span></div>
+<div class="ct c12"><div class="inv"><div class="row between"><b>Evegah Mobility Pvt. Ltd.</b><span class="bdg ok">Paid</span></div><div class="hr"></div><div class="kv"><span>Billed to</span><b>Rahul Patel</b></div><div class="kv"><span>Total paid</span><b>₹4,233</b></div><div class="kv"><span>Last shared</span><b>WhatsApp · 10:49 AM</b></div></div></div>
+<div class="ft"><a class="btn p" href="Home.dc.html">Done</a><button class="btn o" type="button" onClick="{{go.n21}}">Share again</button></div>
+<div class="snack" role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg><span class="grow">Invoice sent on WhatsApp</span><button type="button" class="lnk" style="color:var(--lt)">UNDO</button></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":null,"default":"n18","tsType":"string"},"$preview":{"width":390,"height":844}}'>
+const ICONS={"check":"M20 6 9 17l-5-5","chevronRight":"M9 18l6-6-6-6","chevronLeft":"M15 18l-6-6 6-6","phone":"M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2z M11 18h2","download":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3","zap":"M13 2 3 14h9l-1 8 10-12h-9z","message":"M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.5 8.5 0 1 1 21 11.5z","mail":"M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z M22 7l-10 6L2 7"};
+const IDS=["n18","n19","n20","n21","n22"];
+class Component extends DCLogic {
+  renderVals() {
+    const cur=(this.state&&this.state.scr)||this.props.screen||IDS[0];
+    const is={},go={};
+    IDS.forEach(i=>{is[i]=i===cur;go[i]=()=>this.setState({scr:i});});
+    return { is, go, I: ICONS };
+  }
+}
+</script>
+</body>
+</html>
