@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>/*EVEGAH_CSS*/</style>
 <style>
 html,body{margin:0}
@@ -100,12 +100,23 @@ function textLeaf(tn, el, base) {
   } else { node.x = left - base.left; node.w = right - left; }
   return node;
 }
+function gradOf(bi) {
+  if (!bi || bi === 'none' || bi.indexOf('gradient(') < 0) return null;
+  const last = bi.slice(bi.lastIndexOf('-gradient(') + 10);
+  const cols = (last.match(/rgba?\([^)]*\)/g) || []).map(rgba).filter(Boolean);
+  return cols.length >= 2 ? cols : null;
+}
 function svgLeaf(el, r, base) {
   const cs = getComputedStyle(el);
   const c = el.cloneNode(true);
   c.setAttribute('width', r.width); c.setAttribute('height', r.height);
   c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   c.removeAttribute('style'); c.removeAttribute('aria-hidden'); c.removeAttribute('role');
+  const os = el.querySelectorAll('*'), ks = c.querySelectorAll('*');
+  os.forEach((o, i) => { const k = ks[i]; if (!k) return; const s = getComputedStyle(o);
+    [['fill','fill'],['stroke','stroke'],['strokeWidth','stroke-width'],['strokeLinecap','stroke-linecap'],['strokeLinejoin','stroke-linejoin'],['strokeDasharray','stroke-dasharray'],['opacity','opacity'],['fillOpacity','fill-opacity'],['strokeOpacity','stroke-opacity']]
+      .forEach(([p, a]) => { const v = s[p]; if (v && v !== 'normal') k.setAttribute(a, String(v).replace(/"/g, '')); });
+    k.removeAttribute('class'); k.removeAttribute('data-ride'); });
   if (el.classList.contains('ic')) {
     c.removeAttribute('class');
     c.setAttribute('fill', 'none'); c.setAttribute('stroke', cs.color); c.setAttribute('stroke-width', cs.strokeWidth || '1.75');
@@ -119,7 +130,7 @@ function walk(el, base, out, ctx, isRoot) {
   const r = el.getBoundingClientRect();
   const tag = el.tagName.toUpperCase();
   if (tag === 'SVG') { if (r.width >= 1 && r.height >= 1) out.push(svgLeaf(el, r, base)); return; }
-  if (tag === 'IMG') { out.push({ t: 'img', name: el.getAttribute('alt') || 'Image', x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }); return; }
+  if (tag === 'IMG') { out.push({ t: 'img', key: el.getAttribute('data-key') || '', name: el.getAttribute('alt') || 'Image', x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }); return; }
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
     const val = el.value || el.getAttribute('value') || '', ph = el.getAttribute('placeholder') || '';
     const txt = val || ph; if (!txt) return;
@@ -136,12 +147,14 @@ function walk(el, base, out, ctx, isRoot) {
   const link = linkOf(el, ctx.mod);
   const sh = shadow(cs.boxShadow);
   const op = parseFloat(cs.opacity);
-  let make = isRoot || hasBg || hasBorder || clip || link || sh || op < 1;
+  const grad = gradOf(cs.backgroundImage);
+  let make = isRoot || hasBg || grad || hasBorder || clip || link || sh || op < 1;
   if (make && !isRoot && (r.width < 1 || r.height < 1)) return;
   let target = out, nb = base;
   if (make) {
     const node = { t: 'frame', name: nameOf(el), x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height, children: [] };
     if (hasBg) node.fill = bg;
+    if (grad) node.grad = grad;
     if (hasBorder) { const si = bw.findIndex(w => w > 0); node.stroke = { w: bw, color: rgba(cs['border' + sides[si] + 'Color']) || { r: 0.9, g: 0.9, b: 0.9, a: 1 }, dashed: cs['border' + sides[si] + 'Style'] === 'dashed' }; }
     node.radius = [rad(cs.borderTopLeftRadius, r.width, r.height), rad(cs.borderTopRightRadius, r.width, r.height), rad(cs.borderBottomRightRadius, r.width, r.height), rad(cs.borderBottomLeftRadius, r.width, r.height)];
     if (isRoot) node.clip = true; else if (clip) node.clip = true;
@@ -160,6 +173,7 @@ async function toTree(html, mod, width) {
   const stage = $('#stage'); stage.style.width = width + 'px';
   stage.innerHTML = html;
   const root = stage.firstElementChild;
+  stage.querySelectorAll('img').forEach(i => { const k = i.getAttribute('src'); if (DATA.images[k]) { i.setAttribute('data-key', k); i.src = 'data:image/png;base64,' + DATA.images[k]; } });
   await Promise.all(Array.from(stage.querySelectorAll('img')).map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
   materialize(root);
   const out = []; walk(root, root.getBoundingClientRect(), out, { mod }, true);
@@ -168,7 +182,7 @@ async function toTree(html, mod, width) {
 function count(n) { return 1 + (n.children || []).reduce((a, c) => a + count(c), 0); }
 
 // ---------- actions
-async function init() { const bytes = Array.from(Uint8Array.from(atob(DATA.logo), c => c.charCodeAt(0))); await ask({ type: 'init', logo: bytes }); }
+async function init() { await ask({ type: 'init', images: DATA.images }); }
 $('#retheme').onclick = async () => { $('#retheme').disabled = true; await ask({ type: 'retheme' }); $('#retheme').disabled = false; };
 $('#close').onclick = () => send({ type: 'close' });
 $('#go').onclick = async () => {

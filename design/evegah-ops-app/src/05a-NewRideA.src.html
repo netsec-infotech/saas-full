@@ -1,17 +1,20 @@
 {"file":"NewRideA","title":"New Ride — steps 1–4","page":"p05","pageName":"05 — New Ride","flowTitle":"▶ Flow · New Ride steps 1–4 (rider, OTP, KYC, vehicle)"}
 @@ n01 | 05.01 New Ride Landing
-[[bar:New ride|@Home]]
-<div class="ct">
-<div class="col"><h1 class="h1">Register a new rider</h1><p class="c2">5 stages: KYC verification, rental details, documents, payment & charges, review. Drafts are kept for 24 hours.</p></div>
-<div class="card" style="gap:4px"><h3 class="h3" style="margin-bottom:4px">Keep these ready</h3>
-<div class="li"><span class="cp">{ic:phone}</span><span class="grow">Rider’s mobile phone for OTP</span></div>
-<div class="li"><span class="cp">{ic:id}</span><span class="grow">Aadhaar and driving licence, or DigiLocker access</span></div>
-<div class="li"><span class="cp">{ic:rupee}</span><span class="grow">Deposit ₹2,000 + first plan payment</span></div>
-<div class="li"><span class="cp">{ic:camera}</span><span class="grow">Rider photo and 6 vehicle photos</span></div></div>
-[[bn:in|Rider already registered with Evegah? Use Retain Ride to avoid duplicate accounts.]]
-[[st:Resume a draft|2 drafts]]
-<button type="button" class="card" style="flex-direction:row;align-items:center;text-align:left;font:inherit;cursor:pointer" [[go:n07]]><div class="grow col" style="gap:2px"><span class="h3">Karan Mehta</span><span class="cap c2">Step 4 of 8 · Vehicle selection</span><span class="cap c3">Saved 09:50 AM</span></div><span class="c3">{ic:chevron-right}</span></button>
-<button type="button" class="card" style="flex-direction:row;align-items:center;text-align:left;font:inherit;cursor:pointer" [[go:n06]]><div class="grow col" style="gap:2px"><span class="h3">Divya Rao</span><span class="cap c2">Step 3 of 8 · KYC documents</span><span class="cap c3">Saved yesterday, 6:10 PM</span></div><span class="c3">{ic:chevron-right}</span></button>
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 24px">
+<div class="ab"><a class="ib" href="Home.dc.html" aria-label="Back">{ic:chevron-left:s24}</a><span class="t">New ride</span></div>
+<div class="row" style="align-items:flex-end;gap:0"><div class="grow col" style="gap:6px"><h1 class="h1">Register &<br>dispatch</h1><span class="cap c2">5 stages · about 6 minutes</span></div><img class="prod" src="{IMG:mink}" alt="Evegah Mink" style="height:150px;margin:-10px -12px -30px 0"></div>
+<div class="row" style="gap:4px;margin-top:16px"><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px;background:var(--lime);color:var(--pri)">KYC</span><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px">Rental</span><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px">Docs</span><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px">Pay</span><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px">Review</span></div>
+</div>
+<div class="ct" style="padding-top:16px">
+<div class="card" style="gap:4px" data-rise="1"><h3 class="h3" style="margin-bottom:4px">Keep these ready</h3>
+<div class="li"><span class="th s36">{ic:phone:s16}</span><span class="grow">Rider’s phone for the OTP</span></div>
+<div class="li"><span class="th s36">{ic:id:s16}</span><span class="grow">Aadhaar or DigiLocker access</span></div>
+<div class="li"><span class="th s36">{ic:rupee:s16}</span><span class="grow">Deposit <span class="mono">₹2,000</span> + first package</span></div></div>
+[[st:Resume a draft|expires in 24 h]]
+<button type="button" class="ride" style="font:inherit;text-align:left;cursor:pointer;border:0" [[go:n07]] data-rise="1"><span class="av">KM</span><div class="grow col" style="gap:2px"><span class="bm">Karan Mehta</span><span class="cap c2">Stage 2 · Rental details</span><div class="track" style="margin-top:6px"><i class="a" style="width:40%"></i></div></div><span class="cap c3 mono">18h</span></button>
+<button type="button" class="ride" style="font:inherit;text-align:left;cursor:pointer;border:0" [[go:n06]] data-rise="1"><span class="av">DR</span><div class="grow col" style="gap:2px"><span class="bm">Divya Rao</span><span class="cap c2">Stage 3 · Documents</span><div class="track" style="margin-top:6px"><i class="a" style="width:60%"></i></div></div><span class="cap c3 mono">5h</span></button>
+[[bn:in|Rider already registered? Use Retain Ride to avoid duplicate accounts.]]
 </div>
 <div class="ft">[[btn:p|Start registration|n02]]</div>
 @@ n02 | 05.02 Rider Details
@@ -130,22 +133,27 @@
 [[close:New ride|n90]]
 [[step:2/5|Rental details]]
 <div class="ct c12">
-<div class="col"><h2 class="h2">Select a vehicle</h2><p class="c2">Only available vehicles charged above 80% and inspected today can be assigned.</p></div>
-<div class="box" style="height:48px;border-radius:999px">{ic:search}<input aria-label="Search vehicle number" placeholder="Search vehicle number">{ic:scan}</div>
-[[chips:0|Available · 11|Evegah Pro|Mink|King|Nemo]]
-<button type="button" class="card sel" style="text-align:left;font:inherit;cursor:pointer" [[go:n08]]><div class="row"><span class="th">{ic:scooter}</span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Evegah Pro · Bay 4</span></div>[[bdg:ok|Available]]</div><div class="meta"><div><span>Battery</span><b>88%</b></div><div><span>Odometer</span><b>8,214 km</b></div><div><span>Inspected</span><b>09:12 AM</b></div></div></button>
-<div class="card"><div class="row"><span class="th">{ic:scooter}</span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Evegah Mink · Bay 2</span></div>[[bdg:ok|Available]]</div><div class="meta"><div><span>Battery</span><b>92%</b></div><div><span>Odometer</span><b>3,120 km</b></div><div><span>Inspected</span><b>09:20 AM</b></div></div></div>
-<div class="card dim" aria-disabled="true"><div class="row"><span class="th wn">{ic:scooter}</span><div class="grow col" style="gap:2px"><span class="h3">EVC6026031</span><span class="cap c2">Evegah Pro · Brake repair</span></div>[[bdg:wn|In service]]</div><p class="cap c2">Not assignable until maintenance is closed.</p></div>
+<div class="col"><h2 class="h2">Pick a vehicle</h2><p class="c2">Available, charged above 80% and inspected today.</p></div>
+<div class="box" style="height:48px;border-radius:999px">{ic:search}<input aria-label="Search vehicle ID" placeholder="Search vehicle ID">{ic:scan}</div>
+[[chips:0|Available · 14|Mink|Pro|King]]
+<button type="button" class="card sel" style="text-align:left;font:inherit;cursor:pointer;gap:10px" [[go:n08]] data-rise="1"><div class="row"><span class="thimg lg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVM6025012</span><span class="cap c2">Evegah Mink · Bay 4</span>[[bdg:ok|Available]]</div></div><div class="row between"><span class="cap c3">Charge</span><span class="mono bm">88%</span></div>[[cells:88|bare]]</button>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer;gap:10px" data-rise="1"><div class="row"><span class="thimg lg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVM6025019</span><span class="cap c2">Evegah Mink · Bay 2</span>[[bdg:ok|Available]]</div></div><div class="row between"><span class="cap c3">Charge</span><span class="mono bm">92%</span></div>[[cells:92|bare]]</button>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer;gap:10px" data-rise="1"><div class="row"><span class="thimg lg"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVC6026037</span><span class="cap c2">Evegah Pro · Bay 6</span>[[bdg:ok|Available]]</div></div><div class="row between"><span class="cap c3">Charge</span><span class="mono bm">81%</span></div>[[cells:81|bare]]</button>
+<div class="card dim" aria-disabled="true"><div class="row"><span class="thimg wn"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVC6026031</span><span class="cap c2">Brake repair · not assignable</span></div>[[bdg:wn|In service]]</div></div>
 </div>
 <div class="ft">[[btn:p|Select EVM6025012|n08]]</div>
 @@ n08 | 05.08 Vehicle Details
-[[bar:Vehicle details|n07]]
-<div class="ct">
-<div class="hero">{ic:scooter:s72}[[bdg:ok|Available · Bay 4]]</div>
-<div class="col"><h1 class="h1">EVM6025012</h1><p class="c2">Evegah Pro · 2025 · Midnight Green</p></div>
-<div class="grid2"><div class="stat"><span class="cap c2">Battery</span><span class="num">88%</span><span class="cap c2">~85 km range</span></div><div class="stat"><span class="cap c2">Odometer</span><span class="num">8,214</span><span class="cap c2">km</span></div></div>
-<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Specifications</h3>[[kv:Battery ID|BAT-48V-0291]][[kv:Top speed|45 km/h]][[kv:Last service|22 Nov 2026]][[kv:Insurance valid till|31 Mar 2027]][[kv:RC / permit|Valid]]</div>
-<div class="card p0">
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 22px">
+<div class="ab"><button type="button" class="ib" aria-label="Back" [[go:n07]]>{ic:chevron-left:s24}</button><span class="t">Vehicle details</span>[[bdg:ok|Available · Bay 4]]</div>
+<div class="prodstage" style="height:230px"><img class="prod" src="{IMG:mink}" alt="Evegah Mink EVM6025012"></div>
+<div class="row between" style="margin-top:8px"><div class="col" style="gap:0"><span class="h2 mono">EVM6025012</span><span class="cap c2">Evegah Mink · 2025 · Violet</span></div><div class="col" style="gap:0;text-align:right"><span class="mega" data-count="88" data-suf="%">88%</span><span class="cap c2">~85 km range</span></div></div>
+<div style="margin-top:10px">[[cells:88|bare]]</div>
+</div>
+<div class="ct c12" style="padding-top:16px">
+<div class="grid3" data-rise="1"><div class="stat"><span class="cap c2">Odometer</span><b class="mono">8,214</b><span class="cap c3">km</span></div><div class="stat"><span class="cap c2">Top speed</span><b class="mono">45</b><span class="cap c3">km/h</span></div><div class="stat"><span class="cap c2">Serviced</span><b class="mono">22 Nov</b><span class="cap c3">2026</span></div></div>
+<div class="card" style="gap:0" data-rise="1">[[kv:Battery|BAT-48V-0291]][[kv:Insurance valid till|31 Mar 2027]][[kv:RC / permit|Valid]]</div>
+<div class="card p0" data-rise="1">
 <div class="li"><span class="cok">{ic:check}</span><span class="grow">Tyres & brakes · checked 09:12 AM</span></div>
 <div class="li"><span class="cok">{ic:check}</span><span class="grow">Lights & horn</span></div>
 <div class="li"><span class="cwn">{ic:alert}</span><span class="grow">Minor scratch, left side panel</span>[[bdg:wn|Logged]]</div>

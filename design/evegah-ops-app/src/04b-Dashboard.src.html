@@ -1,17 +1,21 @@
 {"file":"Dashboard","title":"Employee Dashboard screens","page":"p04","pageName":"04 — Employee Dashboard","flowTitle":"▶ Flow · Tasks, activity, notifications, zone, search"}
 @@ d01 | 04.02 Today’s Tasks
-[[root:Today’s tasks]]
-<div class="ct c12" style="padding-top:0">
+<div class="si ind"></div>
+<div class="cluster" style="padding-bottom:20px">
+<div class="row between" style="padding:10px 0 4px"><h1 class="h1">Today’s tasks</h1><span class="pill"><span class="livedot"></span>Live</span></div>
+<div class="row" style="gap:16px;margin-top:6px">[[ring:5|12|done|sm]]<div class="grow col" style="gap:8px"><div class="glass row between"><span class="cap c2">Overdue</span><span class="h3 mono" style="color:#FECACA">2</span></div><div class="glass row between"><span class="cap c2">Due today</span><span class="h3 mono">3</span></div><div class="glass row between"><span class="cap c2">Next</span><span class="cap mono">11:00 · inspection</span></div></div></div>
+</div>
+<div class="ct c12" style="padding-top:14px">
 [[chips:0|All · 12|Pending · 7|Overdue · 2|Done · 5]]
 [[st:Overdue]]
-<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="cb"></span><div class="grow col" style="gap:2px"><span class="bm">Collect ride due · Meena Parmar</span><span class="cap c2">EVR-2026-11-19-NR-008 · ₹3,615</span></div>[[bdg:er|14D late]]</div>
-<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="cb"></span><div class="grow col" style="gap:2px"><span class="bm">Return check-in · Ravi Solanki</span><span class="cap c2">EVR-2026-12-06-NR-001 · EVK6026048</span></div>[[bdg:er|16H late]]</div>
+<a class="ride" href="Return.dc.html" data-rise="1">[[map:a|64px|64px]]<div class="grow col" style="gap:2px"><div class="row between"><span class="bm">Collect ride due</span>[[bdg:er|14D late]]</div><span class="cap c2">Meena Parmar · <span class="mono">₹3,615</span></span></div></a>
+<a class="ride" href="Return.dc.html" data-rise="1">[[map:c|64px|64px]]<div class="grow col" style="gap:2px"><div class="row between"><span class="bm">Return check-in</span>[[bdg:er|16H late]]</div><span class="cap c2">Ravi Solanki · <span class="mono">EVK6026048</span></span></div></a>
 [[st:Due today]]
-<a class="card" href="S09-05.dc.html" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="cb"></span><div class="grow col" style="gap:2px"><span class="bm">Charge 5 low batteries</span><span class="cap c2">BAT-0291, 0302, 0318 +2</span></div>[[bdg:wn|1:00 PM]]</a>
-<a class="card" href="S10-07.dc.html" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="cb"></span><div class="grow col" style="gap:2px"><span class="bm">Inspect returned EVC6026031</span><span class="cap c2">Bay 3 · brake issue reported</span></div>[[bdg:wn|11:00 AM]]</a>
-<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="cb"></span><div class="grow col" style="gap:2px"><span class="bm">Verify KYC · Karan Mehta</span><span class="cap c2">Draft · expires in 18 h</span></div>[[bdg:in|3:00 PM]]</div>
+<a class="card" href="S09-05.dc.html" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="th g">{ic:zap}</span><div class="grow col" style="gap:6px"><div class="row between"><span class="bm">Charge 5 low batteries</span>[[bdg:wn|1:00 PM]]</div>[[cells:20|low bare]]</div></a>
+<a class="card" href="S10-07.dc.html" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="thimg"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="bm">Inspect returned EVC6026031</span><span class="cap c2">Bay 3 · brake issue reported</span></div>[[bdg:wn|11:00]]</a>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="th">{ic:shield}</span><div class="grow col" style="gap:2px"><span class="bm">Verify KYC · Karan Mehta</span><span class="cap c2">Draft · expires in 18 h</span></div>[[bdg:in|3:00 PM]]</div>
 [[st:Completed]]
-<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="cb on">{ic:check:s16}</span><div class="grow col" style="gap:2px"><span class="bm c3">Morning fleet count · 49 EVs</span><span class="cap c2">08:58 AM · at clock-in</span></div></div>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px;opacity:.7"><span class="cb on">{ic:check:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Morning fleet count · 49 EVs</span><span class="cap c2">08:58 AM · at clock-in</span></div></div>
 </div>
 [[nav:Tasks]]
 @@ d02 | 04.03 Recent Activities
@@ -53,15 +57,17 @@ NOGI
 </div>
 [[btn:t|Close|@Home]]</div></div>
 @@ d05 | 04.06 Zone Selection
-[[bar:Your zones|@Home]]
-<div class="ct c12">
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 16px 18px">
+<div class="ab"><a class="ib" href="Home.dc.html" aria-label="Back">{ic:chevron-left:s24}</a><span class="t">Your zones</span></div>
+<div style="position:relative;margin-top:4px">[[map:a|100%|196px|ride]]<span class="pill lime" style="position:absolute;left:12px;top:12px">{ic:pin:s16}Gotri Zone hub</span><span class="pill" style="position:absolute;right:12px;bottom:12px;background:rgba(30,21,72,.7)">Radius <span class="mono">6 km</span></span></div>
+</div>
+<div class="ct c12" style="padding-top:14px">
 <p class="c2">You can work only in zones assigned to you. Rides, swaps and payments are recorded against the selected zone.</p>
-<div class="card sel"><div class="row g8"><span class="rb on"></span><div class="grow col" style="gap:2px"><span class="h3">Gotri Zone</span><span class="cap c2">VAD-GOT-01 · primary · you’re here</span></div>[[bdg:ok|Active]]</div></div>
-<div class="card"><div class="row g8"><span class="rb"></span><div class="grow col" style="gap:2px"><span class="h3">Alkapuri Zone</span><span class="cap c2">VAD-ALK-02 · cover shifts</span></div>[[bdg:n|4.2 km away]]</div></div>
+<div class="card sel" data-rise="1"><div class="row g8"><span class="rb on"></span><div class="grow col" style="gap:2px"><span class="h3">Gotri Zone</span><span class="cap c2"><span class="mono">VAD-GOT-01</span> · primary · you’re here</span></div>[[bdg:ok|Active]]</div><div class="grid3" style="margin-top:4px"><div class="col" style="gap:0"><span class="cap c3">Fleet</span><b class="mono">49 EVs</b></div><div class="col" style="gap:0"><span class="cap c3">Available</span><b class="mono">14</b></div><div class="col" style="gap:0"><span class="cap c3">Charged</span><b class="mono">31</b></div></div></div>
+<div class="card" data-rise="1"><div class="row g8"><span class="rb"></span><div class="grow col" style="gap:2px"><span class="h3">Alkapuri Zone</span><span class="cap c2"><span class="mono">VAD-ALK-02</span> · cover shifts</span></div>[[bdg:n|4.2 km away]]</div></div>
 <div class="card dim" aria-disabled="true"><div class="row g8">{ic:lock}<div class="grow col" style="gap:2px"><span class="h3">Manjalpur Zone</span><span class="cap c2">Not assigned · ask your manager</span></div></div></div>
-[[st:Gotri Zone]]
-<div class="hero" style="height:150px;position:relative;overflow:hidden"><svg viewBox="0 0 342 150" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><path d="M0 35H342M0 80H342M0 125H342M60 0V150M150 0V150M240 0V150" stroke="#fff" stroke-width="6"></path><path d="M70 28 L250 18 L300 85 L220 135 L80 126 L40 78 Z" fill="rgba(30,21,72,.10)" stroke="#1E1548" stroke-width="2" stroke-dasharray="6 4"></path></svg><span class="bdg" style="position:relative;background:var(--pri);color:#fff">Gotri Zone hub</span></div>
-<div class="card" style="gap:0">[[kv:Address|Gotri Road, Vadodara 390021]][[kv:Hub hours|08:00 – 21:00]][[kv:Fleet|49 EVs · 14 available]][[kv:Batteries|Charged > 80%: 31]][[kv:Zone manager|Nikhil Desai]]</div>
+<div class="card" style="gap:0">[[kv:Address|Gotri Road, Vadodara 390021]][[kv:Hub hours|08:00 – 21:00]][[kv:Zone manager|Nikhil Desai]]</div>
 </div>
 <div class="ft">[[btn:p|Continue in Gotri Zone|@Home]]</div>
 @@ d06 | 04.07 Global Search
@@ -69,8 +75,8 @@ NOGI
 <div class="ct c12">
 [[chips:0|All · 4|Riders · 1|Vehicles · 2|Transactions · 1]]
 [[st:Vehicles]]
-<a class="card" href="S10-04.dc.html"><div class="row"><span class="th">{ic:scooter}</span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Evegah Mink · with Rahul Patel</span></div>[[bdg:in|On ride]]</div></a>
-<a class="card" href="S10-04.dc.html"><div class="row"><span class="th">{ic:scooter}</span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Evegah Mink · Bay 2</span></div>[[bdg:ok|Available]]</div></a>
+<a class="card" href="S10-04.dc.html"><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Evegah Mink · with Rahul Patel</span></div>[[bdg:in|On ride]]</div></a>
+<a class="card" href="S10-04.dc.html"><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Evegah Mink · Bay 2</span></div>[[bdg:ok|Available]]</div></a>
 [[st:Riders]]
 <a class="card" href="S06-03.dc.html"><div class="row"><span class="av">RP</span><div class="grow col" style="gap:2px"><span class="h3">Rahul Patel</span><span class="cap c2">RID-10482 · +91 98765 43210</span></div>[[bdg:ok|Active ride]]</div></a>
 [[st:Transactions]]

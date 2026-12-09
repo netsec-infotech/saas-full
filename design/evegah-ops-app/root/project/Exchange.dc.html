@@ -5,11 +5,12 @@
 <title>Exchange Ride flow</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./evegah.css">
+<link rel="stylesheet" href="./theme-v2.css">
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>body{margin:0}</style>
 </helmet>
 <div style="width: 390px; height: 844px; overflow: hidden">
@@ -45,11 +46,14 @@
 <sc-if value="{{is.x03}}" hint-placeholder-val="{{ false }}">
 <div class="scr" aria-label="08.03 Existing Vehicle Details">
 <div class="si"></div>
-<div class="ab"><button class="ib" aria-label="Cancel" type="button" onClick="{{go.x02}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></button><span class="t">Exchange ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 22px">
+<div class="ab"><button type="button" class="ib" aria-label="Cancel"  type="button" onClick="{{go.x02}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></button><span class="t">Exchange ride</span><span class="bdg in">On ride</span></div>
 <div class="stp"><div class="h"><span class="cp">Step 1 of 5</span><span class="c2">Current vehicle</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
-<div class="ct c12">
-<div class="card"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Evegah Mink · with Priya Nair</span></div><span class="bdg in">On rent</span></div><div class="meta"><div><span>Battery</span><b>71%</b></div><div><span>Odometer</span><b>3,544 km</b></div><div><span>Issued</span><b>05 Dec</b></div></div></div>
-<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Rental</h3><div class="kv"><span>Ride ID</span><b>EVR-2026-12-05-NR-002</b></div><div class="kv"><span>Plan</span><b>Weekly · ₹1,850</b></div><div class="kv"><span>Expiry</span><b>12 Dec 2026, 8:00 PM</b></div><div class="kv"><span>Deposit held</span><b>₹2,000</b></div></div>
+<div class="row" style="align-items:flex-end;gap:0;margin-top:4px"><div class="grow col" style="gap:4px"><span class="h2 mono">EVM6025019</span><span class="cap c2">Evegah Mink · with Priya Nair</span><span class="cap c2">Battery <span class="mono">71%</span> · <span class="mono">3,544 km</span></span></div><img class="prod" src="/_blob/a1ec5953b16879eb5737c8957bf93da4" alt="" style="height:120px;margin:-8px -10px -24px 0"></div>
+</div>
+<div class="ct c12" style="padding-top:16px">
+<div class="card" style="gap:0" data-rise="1"><div class="kv"><span>Ride ID</span><b>EVR-2026-12-05-NR-002</b></div><div class="kv"><span>Package</span><b>Weekly · ₹1,850</b></div><div class="kv"><span>Return due</span><b>12 Dec, 8:00 PM</b></div><div class="kv"><span>Deposit held</span><b>₹2,000</b></div></div>
 <div class="fld"><label>Reason for exchange</label><div class="box"><span class="v">Breakdown — brakes not holding</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronDown}}"></path></svg></div><p class="hint">Decides who pays for repairs</p></div>
 <div class="fld"><label>Rider’s description</label><div class="box ta"><span class="v">Rear brake lever goes all the way to the handle. Started this morning.</span></div></div>
 </div>
@@ -109,9 +113,9 @@
 <div class="ct c12">
 <div class="col"><h2 class="h2">Choose replacement</h2><p class="c2">Same model keeps the price. A different model changes the rate for the remaining 3 days.</p></div>
 <div class="chips"><button type="button" class="chip on">Same model · 2</button><button type="button" class="chip">All available · 9</button></div>
-<button type="button" class="card sel" style="text-align:left;font:inherit;cursor:pointer"  type="button" onClick="{{go.x07}}"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025027</span><span class="cap c2">Evegah Mink · Bay 1</span></div><span class="bdg ok">Available</span></div><div class="meta"><div><span>Battery</span><b>95%</b></div><div><span>Odometer</span><b>1,208 km</b></div><div><span>Price change</span><b>₹0</b></div></div></button>
-<div class="card"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025029</span><span class="cap c2">Evegah Mink · Bay 6</span></div><span class="bdg ok">Available</span></div><div class="meta"><div><span>Battery</span><b>83%</b></div><div><span>Odometer</span><b>2,077 km</b></div><div><span>Price change</span><b>₹0</b></div></div></div>
-<div class="card"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Evegah Pro · upgrade</span></div><span class="bdg ok">Available</span></div><div class="meta"><div><span>Battery</span><b>91%</b></div><div><span>Odometer</span><b>8,390 km</b></div><div><span>Price change</span><b>+₹120</b></div></div></div>
+<button type="button" class="card sel" style="text-align:left;font:inherit;cursor:pointer"  type="button" onClick="{{go.x07}}"><div class="row"><span class="thimg"><img src="/_blob/a1ec5953b16879eb5737c8957bf93da4" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025027</span><span class="cap c2">Evegah Mink · Bay 1</span></div><span class="bdg ok">Available</span></div><div class="meta"><div><span>Battery</span><b>95%</b></div><div><span>Odometer</span><b>1,208 km</b></div><div><span>Price change</span><b>₹0</b></div></div></button>
+<div class="card"><div class="row"><span class="thimg"><img src="/_blob/a1ec5953b16879eb5737c8957bf93da4" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025029</span><span class="cap c2">Evegah Mink · Bay 6</span></div><span class="bdg ok">Available</span></div><div class="meta"><div><span>Battery</span><b>83%</b></div><div><span>Odometer</span><b>2,077 km</b></div><div><span>Price change</span><b>₹0</b></div></div></div>
+<div class="card"><div class="row"><span class="thimg"><img src="/_blob/a1ec5953b16879eb5737c8957bf93da4" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Evegah Pro · upgrade</span></div><span class="bdg ok">Available</span></div><div class="meta"><div><span>Battery</span><b>91%</b></div><div><span>Odometer</span><b>8,390 km</b></div><div><span>Price change</span><b>+₹120</b></div></div></div>
 </div>
 <div class="ft"><button class="btn p" type="button" onClick="{{go.x07}}">Select EVM6025027</button></div>
 <div class="gi"></div>
@@ -149,11 +153,11 @@
 <sc-if value="{{is.x09}}" hint-placeholder-val="{{ false }}">
 <div class="scr" aria-label="08.09 Exchange Confirmation">
 <div class="si"></div>
-<div class="ct mid" style="gap:16px">
-<span class="circ ok"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span>
-<h1 class="h1">Vehicle exchanged</h1>
-<p class="c2" style="max-width:300px">Priya Nair now has EVM6025027. EVM6025019 is sent to maintenance with a brake job card.</p>
-<div class="card" style="gap:0;width:100%;text-align:left"><div class="kv"><span>Rental</span><b>EVR-2026-12-05-NR-002 · unchanged</b></div><div class="kv"><span>Expiry</span><b>12 Dec 2026, 8:00 PM</b></div><div class="kv"><span>Charges paid</span><b>₹531 · UPI</b></div><div class="kv"><span>Maintenance ticket</span><b>MNT-26-1187</b></div></div>
+<div class="ct mid" style="gap:14px">
+<span class="circ ok"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.swap}}"></path></svg></span>
+<h1 class="d1">Vehicle exchanged</h1>
+<div class="swapstage" style="width:100%" data-rise="1"><div class="col" style="align-items:center;gap:4px;opacity:.55"><span class="thimg lg"><img src="/_blob/a1ec5953b16879eb5737c8957bf93da4" alt=""></span><span class="cap mono">EVM6025019</span><span class="cap c3">to service</span></div><span class="arrow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.arrowRight}}"></path></svg></span><div class="col" style="align-items:center;gap:4px"><span class="thimg lg"><img src="/_blob/a1ec5953b16879eb5737c8957bf93da4" alt=""></span><span class="cap mono bm">EVM6025027</span><span class="cap cok">with Priya</span></div></div>
+<div class="card" style="gap:0;width:100%;text-align:left" data-rise="1"><div class="kv"><span>Ride</span><b>EVR-2026-12-05-NR-002 · unchanged</b></div><div class="kv"><span>Return due</span><b>12 Dec, 8:00 PM</b></div><div class="kv"><span>Charges paid</span><b>₹531 · UPI</b></div><div class="kv"><span>Service ticket</span><b>MNT-26-1187</b></div></div>
 </div>
 <div class="ft"><a class="btn p" href="NewRideC.dc.html">Share invoice</a><a class="btn o" href="Home.dc.html">Back to home</a></div>
 <div class="gi"></div>
@@ -162,7 +166,7 @@
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":null,"default":"x01","tsType":"string"},"$preview":{"width":390,"height":844}}'>
-const ICONS={"search":"M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5","user":"M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21a8 8 0 0 1 16 0","check":"M20 6 9 17l-5-5","x":"M18 6 6 18M6 6l12 12","chevronLeft":"M15 18l-6-6 6-6","chevronDown":"M6 9l6 6 6-6","swap":"M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4","battery":"M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4","wrench":"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z","camera":"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z M9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0","alert":"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01","info":"M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01","scooter":"M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6","calendar":"M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M16 2v4M8 2v4M3 10h18","scan":"M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10","image":"M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"};
+const ICONS={"search":"M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5","user":"M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21a8 8 0 0 1 16 0","check":"M20 6 9 17l-5-5","x":"M18 6 6 18M6 6l12 12","chevronLeft":"M15 18l-6-6 6-6","chevronDown":"M6 9l6 6 6-6","swap":"M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4","battery":"M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4","wrench":"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z","camera":"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z M9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0","alert":"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01","info":"M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01","scooter":"M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6","calendar":"M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M16 2v4M8 2v4M3 10h18","scan":"M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10","image":"M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21","arrowRight":"M5 12h14M12 5l7 7-7 7"};
 const IDS=["x01","x02","x03","x04","x05","x06","x07","x08","x09"];
 class Component extends DCLogic {
   renderVals() {
