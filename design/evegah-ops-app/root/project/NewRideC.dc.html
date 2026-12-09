@@ -5,11 +5,12 @@
 <title>New Ride — review, success, invoice</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./evegah.css">
+<link rel="stylesheet" href="./theme-v2.css">
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>body{margin:0}</style>
 </helmet>
 <div style="width: 390px; height: 844px; overflow: hidden">
@@ -33,11 +34,12 @@
 <sc-if value="{{is.n19}}" hint-placeholder-val="{{ false }}">
 <div class="scr" aria-label="05.19 Registration Success">
 <div class="si"></div>
-<div class="ct mid" style="gap:16px">
+<div class="ct mid" style="gap:12px;background:radial-gradient(70% 40% at 50% 40%,#E6E0FB 0%,rgba(244,243,250,0) 100%)">
 <span class="circ ok"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span>
-<h1 class="h1">Ride dispatched</h1>
-<p class="c2" style="max-width:300px">Rahul Patel is registered and EVM6025012 is now on rent until 15 Dec 2026, 10:45 AM.</p>
-<div class="card" style="gap:0;width:100%;text-align:left"><div class="kv"><span>Rider ID</span><b>RID-10482</b></div><div class="kv"><span>Ride ID</span><b>EVR-2026-12-08-NR-004</b></div><div class="kv"><span>Invoice</span><b>INV-26-08411</b></div><div class="kv"><span>Return to</span><b>Gotri Zone hub</b></div></div>
+<h1 class="d1">Ride dispatched</h1>
+<p class="c2" style="max-width:290px">Rahul Patel is on <span class="mono">EVM6025012</span> until 15 Dec, 10:45 AM.</p>
+<div class="prodstage" style="height:170px;width:100%"><img class="prod" src="/_blob/a1ec5953b16879eb5737c8957bf93da4" alt=""></div>
+<div class="card" style="gap:0;width:100%;text-align:left" data-rise="1"><div class="kv"><span>Rider ID</span><b>RID-10482</b></div><div class="kv"><span>Ride ID</span><b>EVR-2026-12-08-NR-004</b></div><div class="kv"><span>Invoice</span><b>INV-26-08411</b></div></div>
 </div>
 <div class="ft"><button class="btn p" type="button" onClick="{{go.n20}}">View & share invoice</button><a class="btn o" href="Home.dc.html">Back to home</a></div>
 <div class="gi"></div>

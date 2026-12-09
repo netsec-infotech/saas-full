@@ -1,19 +1,24 @@
 {"file":"Home","title":"Home — prototype hub","page":"p04","pageName":"04 — Employee Dashboard","flowTitle":"▶ Prototype start · Home & clock-in"}
 @@ h01 | 04.01 Home — Off Duty
-<div class="hdr"><a class="av" href="S04-05.dc.html" aria-label="Open profile">VJ</a><div class="grow col" style="gap:2px"><img class="logo" src="{LOGO}" alt="Evegah" style="height:20px"><a class="cap c2 row g4" href="S04-06.dc.html" style="text-decoration:none">{ic:pin:s16}Gotri Zone · Operations Manager{ic:chevron-down:s16}</a></div><a class="ib tonal dotb" href="S04-04.dc.html" aria-label="Notifications, 2 unread">{ic:bell}</a></div>
-<div class="ct c12" style="padding-top:4px">
-<div class="shift"><div class="row between"><div class="col" style="gap:2px"><span class="cap" style="color:#C7C2E8">Good morning, Vivek</span><span class="h2">Off duty</span><span class="cap" style="color:#C7C2E8">Shift 09:00 – 18:00 · Gotri Zone hub</span></div><span class="h3">00h 00m</span></div><button type="button" class="btn lime" [[go:h02]]>{ic:clock}Clock-in & evaluation</button></div>
-<div class="grid2"><div class="stat"><span class="cap c2">Rides dispatched</span><span class="num">36</span><span class="cap c2">1–31 Dec</span></div><div class="stat"><span class="cap c2">Ride due</span><span class="num">4</span><span class="cap cer">₹4,062 pending</span></div></div>
+<div class="si ind"></div>
+<div class="cluster">
+<div class="row" style="padding:6px 0 2px"><a class="av" href="S04-05.dc.html" aria-label="Open profile">VJ</a><div class="grow col" style="gap:0"><span class="cap c2">Good morning</span><span class="h3">Vivek Joshi</span></div><a class="ib dotb" href="S04-04.dc.html" aria-label="Notifications, 2 unread">{ic:bell}</a></div>
+<div class="row between" style="margin:8px 0 0"><a class="pill" href="S04-06.dc.html" style="text-decoration:none">{ic:pin:s16}Gotri Zone{ic:chevron-down:s16}</a><span class="pill">Shift <span class="mono">09:00–18:00</span></span></div>
+<div style="margin-top:6px">[[ring:0|9|hours on duty · off duty now|]]</div>
+<button type="button" class="btn lime" style="margin-top:-4px" [[go:h02]]>{ic:clock}Clock-in & evaluation</button>
+</div>
+<div class="ct c12" style="padding-top:16px">
+<div class="grid2" data-rise="1"><div class="stat"><span class="cap c2">Rides dispatched</span><span class="num" data-count="36">36</span><span class="cap c3">1–31 Dec</span></div><div class="stat"><span class="cap c2">Ride due</span><span class="num cer" data-count="4062" data-pre="₹" data-inr="1">₹4,062</span><span class="cap c3">4 rides pending</span></div></div>
 [[st:Quick actions]]
-<div class="grid4">
-<a class="qa" href="NewRideA.dc.html"><span class="th p">{ic:plus}</span>New Ride</a>
+<div class="grid4" data-rise="1">
+<a class="qa" href="NewRideA.dc.html"><span class="th p">{ic:plus}</span>New ride</a>
 <a class="qa" href="Retain.dc.html"><span class="th">{ic:user-check}</span>Retain</a>
 <a class="qa" href="Extend.dc.html"><span class="th">{ic:clock}</span>Extend</a>
-<a class="qa" href="Return.dc.html"><span class="th g">{ic:check}</span>Return</a>
+<a class="qa" href="Return.dc.html"><span class="th">{ic:check}</span>Return</a>
 <a class="qa" href="Exchange.dc.html"><span class="th">{ic:swap}</span>Exchange</a>
 <a class="qa" href="S09-05.dc.html"><span class="th">{ic:zap}</span>Battery</a>
 <a class="qa" href="S11-02.dc.html"><span class="th">{ic:wrench}</span>Service</a>
-<button type="button" class="qa" style="font:inherit;cursor:pointer" [[go:h02]]><span class="th">{ic:calendar}</span>Attendance</button>
+<a class="qa" href="S04-02.dc.html"><span class="th">{ic:tasks}</span>Tasks</a>
 </div>
 [[bn:in|Clock in so today’s dispatches, swaps and returns are recorded against your shift.]]
 </div>
@@ -21,16 +26,15 @@
 @@ h02 | 04.10 Clock-in & Evaluation
 [[bar:Clock-in & evaluation|h01]]
 <div class="ct c12">
-<div class="card" style="flex-direction:row;align-items:center"><span class="th g">{ic:pin}</span><div class="grow col" style="gap:2px"><span class="bm">At Gotri Zone hub</span><span class="cap c2">Location verified · 42 m from hub</span></div>[[bdg:ok|Verified]]</div>
-<div class="row"><div class="slot done" style="width:96px;height:96px;flex:none">{ic:user:s28}</div><div class="grow col" style="gap:4px"><span class="bm">Attendance selfie</span><span class="cap c2">Captured 08:57 AM · face match 98%</span><button type="button" class="lnk" style="align-self:flex-start">Retake</button></div></div>
+<div class="card" style="padding:0;overflow:hidden;gap:0" data-rise="1"><div style="position:relative">[[map:b|100%|168px|ride]]<span class="pill lime" style="position:absolute;left:12px;bottom:12px">{ic:pin:s16}You’re at Gotri Zone hub · <span class="mono">42 m</span></span></div><div class="row between" style="padding:12px 16px"><span class="bm">Location verified</span>[[bdg:ok|Inside hub radius]]</div></div>
+<div class="card" style="flex-direction:row;align-items:center" data-rise="1"><div class="thimg lg" style="align-items:center">{ic:user:s36}</div><div class="grow col" style="gap:4px"><span class="bm">Attendance selfie</span><span class="cap c2">Captured 08:57 AM · face match <span class="mono">98%</span></span><button type="button" class="lnk" style="align-self:flex-start">Retake</button></div></div>
 [[st:Opening evaluation]]
-<div class="card p0">
+<div class="card p0" data-rise="1">
 <div class="li"><span class="cok">{ic:check}</span><div class="grow col" style="gap:2px"><span class="bm">Fleet count</span><span class="cap c2">49 EVs counted · matches system</span></div></div>
 <div class="li"><span class="cok">{ic:check}</span><div class="grow col" style="gap:2px"><span class="bm">Batteries on charge</span><span class="cap c2">Charging bay checked · no overheating</span></div></div>
 <div class="li"><span class="cwn">{ic:alert}</span><div class="grow col" style="gap:2px"><span class="bm">Vehicles needing attention</span><span class="cap c2">EVC6026031 brake issue reported</span></div>[[bdg:wn|1]]</div>
 </div>
 [[f:|Opening cash float (₹)|2,000|Counted at the hub cash box]]
-[[ta:|Handover notes from previous shift|~Optional]]
 </div>
 <div class="ft">[[btn:p|Clock in at 08:58 AM|h03]]</div>
 @@ h03 | 04.11 Shift Started
@@ -42,33 +46,30 @@
 </div>
 <div class="ft">[[btn:p|Go to dashboard|h04]]</div>
 @@ h04 | 04.01b Home — On Duty (prototype hub)
-<div class="hdr"><a class="av" href="S04-05.dc.html" aria-label="Open profile">VJ</a><div class="grow col" style="gap:2px"><img class="logo" src="{LOGO}" alt="Evegah" style="height:20px"><a class="cap c2 row g4" href="S04-06.dc.html" style="text-decoration:none">{ic:pin:s16}Gotri Zone · Operations Manager{ic:chevron-down:s16}</a></div><a class="ib tonal dotb" href="S04-04.dc.html" aria-label="Notifications, 2 unread">{ic:bell}</a></div>
-<div class="ct c12" style="padding-top:4px">
-<div class="shift" style="flex-direction:row;align-items:center;padding:12px 16px"><span class="bdg" style="background:var(--lime);color:var(--pri)">On duty</span><span class="grow bm">03h 42m · since 08:58 AM</span><button type="button" class="lnk" style="color:#fff" [[go:h01]]>Clock out</button></div>
-<a class="box" href="S04-07.dc.html" style="height:48px;border-radius:999px;text-decoration:none">{ic:search}<span class="v c3" style="font-size:14px">Search rider, vehicle, ride ID</span>{ic:scan}</a>
-<div class="grid2">
-<div class="stat"><span class="cap c2">Active rides</span><span class="num">18</span><span class="cap c2">Vehicles on road</span></div>
-<div class="stat"><span class="cap c2">Ride due</span><span class="num">4</span><span class="cap cer">₹4,062 pending</span></div>
-<div class="stat"><span class="cap c2">Battery swaps</span><span class="num">12</span><span class="cap c2">This month</span></div>
-<div class="stat"><span class="cap c2">Returns processed</span><span class="num">13</span><span class="cap c2">Returned & inspected</span></div>
+<div class="si ind"></div>
+<div class="cluster">
+<div class="row" style="padding:6px 0 2px"><a class="av" href="S04-05.dc.html" aria-label="Open profile">VJ</a><div class="grow col" style="gap:0"><span class="cap c2">Good morning</span><span class="h3">Vivek Joshi</span></div><a class="ib dotb" href="S04-04.dc.html" aria-label="Notifications, 2 unread">{ic:bell}</a></div>
+<div class="row between" style="margin:8px 0 0"><a class="pill" href="S04-06.dc.html" style="text-decoration:none">{ic:pin:s16}Gotri Zone{ic:chevron-down:s16}</a><span class="pill"><span class="livedot"></span>On duty · <span class="mono">03:42</span></span></div>
+<div style="margin-top:6px">[[ring:14|49|EVs ready to dispatch · of 49|]]</div>
+<div class="row" style="justify-content:center;gap:6px;margin-top:-6px"><span class="pill"><span class="mono">28</span> on ride</span><span class="pill"><span class="mono">0</span> charging</span><span class="pill"><span class="mono">6</span> in service</span></div>
 </div>
-[[st:Quick actions]]
-<div class="grid4">
-<a class="qa" href="NewRideA.dc.html"><span class="th p">{ic:plus}</span>New Ride</a>
+<div class="ct c12 lift" style="padding-top:0">
+<a class="ctastrip" href="NewRideA.dc.html" data-rise="1"><img src="{IMG:mink}" alt="" style="width:54px;height:54px;object-fit:contain"><div class="col" style="gap:0"><span class="bm">Walk-in rider?</span><span class="cap c2">Register &amp; dispatch · ~6 min</span></div><span class="go">New ride{ic:arrow-right:s16}</span></a>
+<div class="grid4" data-rise="1">
 <a class="qa" href="Retain.dc.html"><span class="th">{ic:user-check}</span>Retain</a>
 <a class="qa" href="Extend.dc.html"><span class="th">{ic:clock}</span>Extend</a>
-<a class="qa" href="Return.dc.html"><span class="th g">{ic:check}</span>Return</a>
+<a class="qa" href="Return.dc.html"><span class="th p">{ic:check}</span>Return</a>
 <a class="qa" href="Exchange.dc.html"><span class="th">{ic:swap}</span>Exchange</a>
 <a class="qa" href="S09-05.dc.html"><span class="th">{ic:zap}</span>Battery</a>
 <a class="qa" href="S11-02.dc.html"><span class="th">{ic:wrench}</span>Service</a>
-<button type="button" class="qa" style="font:inherit;cursor:pointer" [[go:h02]]><span class="th">{ic:calendar}</span>Attendance</button>
+<a class="qa" href="S04-02.dc.html"><span class="th">{ic:tasks}</span>Tasks</a>
+<button type="button" class="qa" style="font:inherit;cursor:pointer" [[go:h02]]><span class="th">{ic:calendar}</span>Shift</button>
 </div>
-[[st:Fleet status · 49 EVs]]
-<div class="card" style="gap:10px"><div class="row" style="gap:3px;height:10px;border-radius:999px;overflow:hidden"><i style="flex:14;height:10px;background:var(--ok)"></i><i style="flex:28;height:10px;background:var(--pri)"></i><i style="flex:6;height:10px;background:var(--wn)"></i></div><div class="grid2" style="gap:6px 12px"><span class="cap row g4"><i style="width:8px;height:8px;border-radius:50%;background:var(--ok)"></i>Available <b>14</b></span><span class="cap row g4"><i style="width:8px;height:8px;border-radius:50%;background:var(--pri)"></i>On ride <b>28</b></span><span class="cap row g4"><i style="width:8px;height:8px;border-radius:50%;background:var(--in)"></i>Charging <b>0</b></span><span class="cap row g4"><i style="width:8px;height:8px;border-radius:50%;background:var(--wn)"></i>Maintenance <b>6</b></span></div></div>
-[[st:Ride due & overdue|Manage returns]]
-<div class="card" style="gap:10px"><div class="row"><div class="grow col" style="gap:2px"><span class="bm ell">EVR-2026-11-19-NR-008</span><span class="cap c2">EVC6026046 · Offer package</span></div>[[bdg:er|14D 10H late]]</div><div class="row between"><span class="h3 cer">₹3,615 due</span><div class="row g8"><a class="btn o sm" href="Extend.dc.html">Extend</a><a class="btn p sm" href="Return.dc.html">Return</a></div></div></div>
-<div class="card" style="gap:10px"><div class="row"><div class="grow col" style="gap:2px"><span class="bm ell">EVR-2026-12-06-NR-001</span><span class="cap c2">EVK6026048 · Daily</span></div>[[bdg:er|16H late]]</div><div class="row between"><span class="h3 cer">₹177 due</span><div class="row g8"><a class="btn o sm" href="Extend.dc.html">Extend</a><a class="btn p sm" href="Return.dc.html">Return</a></div></div></div>
-[[st:Drafts & pending KYC|New rider]]
-<a class="card" href="NewRideA.dc.html" style="flex-direction:row;align-items:center"><span class="th s40 wn">{ic:file}</span><div class="grow col" style="gap:2px"><span class="bm">Karan Mehta · Rental details</span><span class="cap c2">KYC done · draft expires in 18 h</span></div><span class="c3">{ic:chevron-right}</span></a>
+<div class="grid3" data-rise="1"><div class="stat"><span class="cap c2">Ride due</span><span class="h2 cer" data-count="4062" data-pre="₹" data-inr="1">₹4,062</span><span class="cap c3">4 rides</span></div><div class="stat"><span class="cap c2">Swaps</span><span class="h2" data-count="12">12</span><span class="cap c3">this month</span></div><div class="stat"><span class="cap c2">Returns</span><span class="h2" data-count="13">13</span><span class="cap c3">inspected</span></div></div>
+[[st:Due & overdue rides|Manage returns]]
+<a class="ride" href="Return.dc.html" data-rise="1">[[map:a|76px|76px|ride]]<div class="grow col" style="gap:0"><div class="row between"><span class="bm">Meena Parmar</span>[[bdg:er|14D late]]</div><span class="cap c3 mono">EVR-2026-11-19-NR-008</span><div class="rm"><span>Vehicle</span><span>Package</span><span>Due</span><b>EVC6026046</b><b>Offer</b><b class="cer">₹3,615</b></div></div></a>
+<a class="ride" href="Return.dc.html" data-rise="1">[[map:c|76px|76px]]<div class="grow col" style="gap:0"><div class="row between"><span class="bm">Ravi Solanki</span>[[bdg:er|16H late]]</div><span class="cap c3 mono">EVR-2026-12-06-NR-001</span><div class="rm"><span>Vehicle</span><span>Package</span><span>Due</span><b>EVK6026048</b><b>Daily</b><b class="cer">₹177</b></div></div></a>
+[[st:Hub batteries]]
+<div class="card" data-rise="1" style="gap:8px"><div class="row between"><span class="bm">31 of 49 charged above 80%</span><span class="mono cok">63%</span></div>[[cells:63|]]</div>
 </div>
 [[nav:Home]]

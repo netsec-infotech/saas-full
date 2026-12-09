@@ -14,7 +14,10 @@ High-fidelity design for the Evegah employee operations app (Android, 390 × 844
 | Path | What it is |
 |---|---|
 | `src/*.src.html` | Screen sources, one file per module. Line 1 is JSON metadata; each screen starts with `@@ id \| code title`. Shorthand macros (`[[f:…]]`, `[[btn:…]]`, `{ic:name}`) are expanded by `build.js`. |
-| `root/project/evegah.css` | Shared styles and design tokens (CSS variables). |
+| `root/project/evegah.css` | Base styles and design tokens (CSS variables). |
+| `root/project/theme-v2.css` | v2 visual system: indigo cluster panels, energy ring, charge cells, route maps, product hero, floating nav. |
+| `root/project/motion.js` | GSAP + Lenis motion layer for the preview (off with reduced motion or `?static`). |
+| `assets/`, `vendor/` | Product cut-outs (Mink, Pro) and vendored GSAP / Lenis with licences. |
 | `build.js` | Builds one flow file per module plus one file per screen into `root/project/` (design-canvas format) and writes `modules.json`. |
 | `gen-pages.js` | Builds the Overview, Flows and Handoff boards and `extra.json`. |
 | `index.js` | Writes `root/project/canvas.json` (pages and layout). |

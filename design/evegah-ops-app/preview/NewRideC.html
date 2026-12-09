@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New Ride — review, success, invoice · Evegah Ops design preview</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="evegah.css"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New Ride — review, success, invoice · Evegah Ops design preview</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="evegah.css"><link rel="stylesheet" href="theme-v2.css"><style>
 body{margin:0;background:#E2E8F0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#17251E}
 .pvnav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid #E5EAE6}
 .pvnav a{font:500 13px "Plus Jakarta Sans",sans-serif;color:#475569;text-decoration:none;padding:6px 10px;border-radius:999px}.pvnav a.on{background:#1E1548;color:#fff}
@@ -27,11 +27,12 @@ body{margin:0;background:#E2E8F0;font-family:"Plus Jakarta Sans",system-ui,sans-
 </section>
 <section class="pv" id="n19"><div class="t">05.19 Registration Success</div><div class="scr" aria-label="05.19 Registration Success">
 <div class="si"></div>
-<div class="ct mid" style="gap:16px">
+<div class="ct mid" style="gap:12px;background:radial-gradient(70% 40% at 50% 40%,#E6E0FB 0%,rgba(244,243,250,0) 100%)">
 <span class="circ ok"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
-<h1 class="h1">Ride dispatched</h1>
-<p class="c2" style="max-width:300px">Rahul Patel is registered and EVM6025012 is now on rent until 15 Dec 2026, 10:45 AM.</p>
-<div class="card" style="gap:0;width:100%;text-align:left"><div class="kv"><span>Rider ID</span><b>RID-10482</b></div><div class="kv"><span>Ride ID</span><b>EVR-2026-12-08-NR-004</b></div><div class="kv"><span>Invoice</span><b>INV-26-08411</b></div><div class="kv"><span>Return to</span><b>Gotri Zone hub</b></div></div>
+<h1 class="d1">Ride dispatched</h1>
+<p class="c2" style="max-width:290px">Rahul Patel is on <span class="mono">EVM6025012</span> until 15 Dec, 10:45 AM.</p>
+<div class="prodstage" style="height:170px;width:100%"><img class="prod" src="img/mink.png" alt=""></div>
+<div class="card" style="gap:0;width:100%;text-align:left" data-rise="1"><div class="kv"><span>Rider ID</span><b>RID-10482</b></div><div class="kv"><span>Ride ID</span><b>EVR-2026-12-08-NR-004</b></div><div class="kv"><span>Invoice</span><b>INV-26-08411</b></div></div>
 </div>
 <div class="ft"><button class="btn p" type="button" onclick="go('n20')">View & share invoice</button><a class="btn o" href="Home.html">Back to home</a></div>
 <div class="gi"></div>
@@ -82,4 +83,4 @@ body{margin:0;background:#E2E8F0;font-family:"Plus Jakarta Sans",system-ui,sans-
 </div><script>
 function go(id){var el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});el.classList.add('hit');setTimeout(function(){el.classList.remove('hit')},900);}
 if(location.hash){setTimeout(function(){go(location.hash.slice(1))},300);}
-</script></body></html>
+</script><script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="vendor/DrawSVGPlugin.min.js"></script><script src="vendor/MotionPathPlugin.min.js"></script><script src="vendor/lenis.min.js"></script><script src="motion.js"></script></body></html>

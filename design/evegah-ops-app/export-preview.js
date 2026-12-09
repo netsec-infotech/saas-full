@@ -6,5 +6,5 @@ const DEST = path.join(__dirname, '..', '..', 'frontend', 'public', 'employee-ap
 fs.rmSync(DEST, { recursive: true, force: true });
 fs.mkdirSync(DEST, { recursive: true });
 let n = 0;
-for (const f of fs.readdirSync(SRC)) { fs.copyFileSync(path.join(SRC, f), path.join(DEST, f)); n++; }
+fs.cpSync(SRC, DEST, { recursive: true }); n = fs.readdirSync(DEST).length;
 console.log('exported', n, 'files to', path.relative(path.join(__dirname, '..', '..'), DEST));

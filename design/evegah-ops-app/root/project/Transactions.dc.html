@@ -5,29 +5,33 @@
 <title>Transactions &amp; Invoices flow</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./evegah.css">
+<link rel="stylesheet" href="./theme-v2.css">
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>body{margin:0}</style>
 </helmet>
 <div style="width: 390px; height: 844px; overflow: hidden">
 <sc-if value="{{is.t01}}" hint-placeholder-val="{{ true }}">
 <div class="scr" aria-label="12.01 Transaction Dashboard">
 <div class="si"></div>
-<div class="ab root"><span class="t">Payments</span><button type="button" class="ib" aria-label="Search"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg></button><button type="button" class="ib" aria-label="More"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.more}}"></path></svg></button></div>
-<div class="ct c12" style="padding-top:0">
-<div class="card" style="background:var(--pri);border-color:var(--pri);color:#fff;gap:4px"><span class="cap" style="color:#C7C2E8">Collected today · Gotri Zone hub</span><span class="num">₹38,450</span><span class="cap" style="color:#C7C2E8">26 payments · updated 11:30 AM</span></div>
-<div class="grid2"><button type="button" class="stat" style="font:inherit;text-align:left;cursor:pointer"  type="button" onClick="{{go.t04}}"><span class="cap c2">Pending</span><span class="num">2</span><span class="cap cwn">₹2,450 awaiting</span></button><div class="stat"><span class="cap c2">Failed</span><span class="num">1</span><span class="cap cer">Retry or switch</span></div></div>
-<div class="card" style="gap:10px"><h3 class="h3">By method</h3>
-<div class="row g8"><span style="width:68px" class="cap c2">ICICI UPI</span><div class="bar"><i style="width:58%"></i></div><span class="cap bm" style="width:64px;text-align:right">₹22,300</span></div>
-<div class="row g8"><span style="width:68px" class="cap c2">Cash</span><div class="bar"><i style="width:19%"></i></div><span class="cap bm" style="width:64px;text-align:right">₹7,320</span></div>
-<div class="row g8"><span style="width:68px" class="cap c2">PayU QR</span><div class="bar"><i style="width:23%"></i></div><span class="cap bm" style="width:64px;text-align:right">₹8,830</span></div></div>
-<div class="grid2"><button type="button" class="btn o"  type="button" onClick="{{go.t02}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.history}}"></path></svg>History</button><button type="button" class="btn o"  type="button" onClick="{{go.t05}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.file}}"></path></svg>Invoices</button></div>
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 22px">
+<div class="row between" style="padding:10px 0 4px"><h1 class="h1">Payments</h1><span class="pill"><span class="livedot"></span>11:30 AM</span></div>
+<span class="cap c2" style="margin-top:6px;display:block">Collected today · Gotri hub</span>
+<span class="mega" style="font-size:48px;line-height:54px" data-count="38450" data-pre="₹" data-inr="1">₹38,450</span>
+<span class="cap c2">26 payments</span>
+<div class="row" style="gap:3px;height:12px;border-radius:999px;overflow:hidden;margin-top:14px"><i style="flex:58;height:12px;background:var(--lime)"></i><i style="flex:23;height:12px;background:#A29BFE"></i><i style="flex:19;height:12px;background:#fff"></i></div>
+<div class="row between cap c2" style="margin-top:8px"><span><b style="color:var(--lime)">●</b> ICICI UPI <span class="mono">₹22,300</span></span><span><b style="color:#A29BFE">●</b> PayU <span class="mono">₹8,830</span></span><span><b style="color:#fff">●</b> Cash <span class="mono">₹7,320</span></span></div>
+</div>
+<div class="ct c12" style="padding-top:16px">
+<div class="grid2" data-rise="1"><button type="button" class="stat" style="font:inherit;text-align:left;cursor:pointer"  type="button" onClick="{{go.t04}}"><span class="cap c2">Pending</span><span class="num" data-count="2">2</span><span class="cap cwn mono">₹2,450 waiting</span></button><div class="stat"><span class="cap c2">Failed</span><span class="num" data-count="1">1</span><span class="cap cer">Retry or switch</span></div></div>
+<div class="grid2" data-rise="1"><button type="button" class="btn o"  type="button" onClick="{{go.t02}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.history}}"></path></svg>History</button><button type="button" class="btn o"  type="button" onClick="{{go.t05}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.file}}"></path></svg>Invoices</button></div>
 <div class="row between" style="padding-top:8px"><h3 class="h3">Recent</h3></div>
-<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer;padding:14px 16px"  type="button" onClick="{{go.t03}}"><span class="th s40 ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.rupee}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">New ride · UPI</span><span class="cap c2">Rahul Patel · 10:47 AM</span></div><span class="h3">₹4,233</span></button>
-<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="th s40 wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.rupee}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Exchange charges · UPI</span><span class="cap c2">Karan Mehta · pending</span></div><span class="h3">₹2,450</span></div>
+<button type="button" class="ride" style="font:inherit;text-align:left;cursor:pointer;border:0"  type="button" onClick="{{go.t03}}" data-rise="1"><span class="th g"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.rupee}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">New ride · ICICI UPI</span><span class="cap c2">Rahul Patel · 10:47 AM</span></div><span class="h3 mono">₹4,233</span></button>
+<div class="ride" data-rise="1"><span class="th wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.clock}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Exchange · PayU QR</span><span class="cap c2">Karan Mehta · pending</span></div><span class="h3 mono">₹2,450</span></div>
 </div>
 <nav class="nav"><a href="Home.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.home}}"></path></svg></span>Home</a><a href="Dashboard.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.tasks}}"></path></svg></span>Tasks</a><a href="Vehicles.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span>Fleet</a><a href="Transactions.dc.html" class="on"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.card}}"></path></svg></span>Payments</a><a href="Profile.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.user}}"></path></svg></span>Profile</a></nav>
 <div class="gi"></div>
@@ -133,7 +137,7 @@
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":null,"default":"t01","tsType":"string"},"$preview":{"width":390,"height":844}}'>
-const ICONS={"home":"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z","tasks":"M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4","search":"M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5","user":"M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21a8 8 0 0 1 16 0","check":"M20 6 9 17l-5-5","chevronLeft":"M15 18l-6-6 6-6","clock":"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 2","card":"M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z M2 10h20","file":"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5","phone":"M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2z M11 18h2","download":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3","zap":"M13 2 3 14h9l-1 8 10-12h-9z","info":"M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01","scooter":"M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6","filter":"M3 5h18l-7 8v6l-4 2v-8z","more":"M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","rupee":"M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10","message":"M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.5 8.5 0 1 1 21 11.5z","mail":"M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z M22 7l-10 6L2 7","history":"M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"};
+const ICONS={"home":"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z","tasks":"M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4","search":"M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5","user":"M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21a8 8 0 0 1 16 0","check":"M20 6 9 17l-5-5","chevronLeft":"M15 18l-6-6 6-6","clock":"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 2","card":"M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z M2 10h20","file":"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5","phone":"M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2z M11 18h2","download":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3","zap":"M13 2 3 14h9l-1 8 10-12h-9z","info":"M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01","scooter":"M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6","filter":"M3 5h18l-7 8v6l-4 2v-8z","rupee":"M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10","message":"M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.5 8.5 0 1 1 21 11.5z","mail":"M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z M22 7l-10 6L2 7","history":"M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"};
 const IDS=["t01","t02","t03","t04","t05","t06","t07"];
 class Component extends DCLogic {
   renderVals() {

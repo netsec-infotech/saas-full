@@ -80,6 +80,25 @@ Sources committed under `design/` with a `.gitignore` exception. Real names and 
 
 ---
 
+## Visual direction v2 — “EV instrument cluster in daylight”
+
+The first version read as generic, so every screen was redesigned around one concept: the dashboard of an electric scooter, in a light theme.
+
+| Lever | Decision |
+|---|---|
+| Type | Plus Jakarta Sans 800 display (brand), Plus Jakarta Sans text, **Geist Mono** for IDs, %, ₹ and km |
+| Palette | lilac-white paper `#F4F3FA`, borderless white cards, **indigo cluster panels** `#1E1548`, **lime `#D4F542` only for energy** (ring arc, charge cells, active nav, clock-in) |
+| Surface | soft indigo-tinted shadows, radius 22; indigo panels carry a faint contour-map texture and a lime glow |
+| Graphics | real Evegah **Mink** and **Pro** product cut-outs, drawn route maps, segmented charge cells — no stock illustration |
+| Signature | the **energy ring** (fleet availability, charge, shift hours) that draws in and counts up |
+| Motion | GSAP on hero pieces only (ring, counters, cells, routes with a moving dot, floating product, first cards); **Lenis** smooth scroll on pages and inside each phone; all static under reduced motion or with `?static` |
+
+29 hero screens were rebuilt by hand (dashboards, vehicle and battery details, zone map, success screens, sign-in…); every other screen picks up the system through `theme-v2.css`, and all vehicle rows now show the real product photo.
+
+GSAP 3.15 and Lenis 1.3 are vendored in `evegah-ops-app/vendor/` (with their licences) so the preview needs no external scripts.
+
+---
+
 ## 4. Screen inventory (132)
 
 | Code | Module | Screens |

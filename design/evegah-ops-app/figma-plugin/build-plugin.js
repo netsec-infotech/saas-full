@@ -6,7 +6,7 @@ const PREV = path.join(ROOT, 'preview');
 const mods = require(path.join(ROOT, 'modules.json'));
 const logo = fs.readFileSync(path.join(ROOT, '..', '..', 'frontend', 'public', 'evegah_logo_clean.png'));
 const LOGO_URI = 'data:image/png;base64,' + logo.toString('base64');
-const fixImg = h => h.split('src="evegah_logo.png"').join('src="' + LOGO_URI + '"');
+const fixImg = h => h; // images are swapped in by key at render time (DATA.images)
 const order = ['Auth', 'Home', 'Dashboard', 'NewRideA', 'NewRideB', 'NewRideC', 'Retain', 'Extend', 'Exchange', 'Return', 'Battery', 'Vehicles', 'Maintenance', 'Transactions', 'Profile'];
 const byFile = {}; for (const m of mods) byFile[m.file.replace('.dc.html', '')] = m;
 const modules = [];
@@ -24,8 +24,9 @@ const docs = [['Overview', '00 — Overview (live brand)'], ['Flows', '14 — Pr
   const a = html.indexOf('<div class="pvdoc">') + '<div class="pvdoc">'.length, b = html.lastIndexOf('</div><script>');
   return { key, section, id: '', title: key === 'Handoff2' ? 'Handoff · part 2' : key === 'Handoff' ? 'Handoff · part 1' : key, w: 1440, html: fixImg(html.slice(a, b).trim()) };
 });
-const css = fs.readFileSync(path.join(ROOT, 'root', 'project', 'evegah.css'), 'utf8');
-const DATA = { modules, docs, logo: logo.toString('base64') };
+const css = ['evegah.css', 'theme-v2.css'].map(f => fs.readFileSync(path.join(ROOT, 'root', 'project', f), 'utf8')).join(String.fromCharCode(10));
+const IMG = p => fs.readFileSync(path.join(ROOT, 'assets', p)).toString('base64');
+const DATA = { modules, docs, images: { 'evegah_logo.png': logo.toString('base64'), 'img/mink.png': IMG('mink.png'), 'img/pro.png': IMG('pro.png') } };
 let ui = fs.readFileSync(path.join(__dirname, 'ui-template.html'), 'utf8');
 ui = ui.replace('/*EVEGAH_CSS*/', () => css).replace('/*DATA*/', () => JSON.stringify(DATA).replace(/<\/script/g, '<\\/script'));
 fs.writeFileSync(path.join(__dirname, 'ui.html'), ui);

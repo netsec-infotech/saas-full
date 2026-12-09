@@ -5,30 +5,29 @@
 <title>Vehicle Maintenance flow</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./evegah.css">
+<link rel="stylesheet" href="./theme-v2.css">
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>body{margin:0}</style>
 </helmet>
 <div style="width: 390px; height: 844px; overflow: hidden">
 <sc-if value="{{is.m01}}" hint-placeholder-val="{{ true }}">
 <div class="scr" aria-label="11.01 Maintenance Dashboard">
 <div class="si"></div>
-<div class="ab"><a class="ib" aria-label="Back" href="Home.dc.html"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></a><span class="t">Maintenance</span></div>
-<div class="ct c12">
-<div class="grid2">
-<div class="stat"><span class="cap c2">Open</span><span class="num">7</span><span class="cap cer">2 high priority</span></div>
-<div class="stat"><span class="cap c2">In progress</span><span class="num">3</span><span class="cap c2">At Makarpura workshop</span></div>
-<div class="stat"><span class="cap c2">Awaiting parts</span><span class="num">2</span><span class="cap cwn">ETA 10 Dec</span></div>
-<div class="stat"><span class="cap c2">Closed this week</span><span class="num">14</span><span class="cap cok">Avg 26 h</span></div>
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 20px">
+<div class="ab"><a class="ib" href="Home.dc.html" aria-label="Back"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></a><span class="t">Maintenance</span><span class="pill"><span class="mono">14</span> closed this week</span></div>
+<div class="row" style="gap:14px;margin-top:6px"><div class="ringwrap sm" role="img" aria-label="in the workshop: 3 of 10"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="evgLime" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EEFF9E"></stop><stop offset="1" stop-color="#B8E62E"></stop></linearGradient></defs><g transform="rotate(135 100 100)"><circle class="tk" cx="100" cy="100" r="99" pathLength="100" stroke-dasharray="0.35 1.5"></circle><circle class="tr" cx="100" cy="100" r="84" pathLength="100" stroke-dasharray="75 100"></circle><circle class="va" cx="100" cy="100" r="84" pathLength="100" stroke-dasharray="22.50 100" data-v="22.50"></circle></g></svg><div class="ringc"><span class="big" data-count="3">3</span><span class="lbl">in the workshop</span></div></div><div class="grow col" style="gap:8px"><div class="glass row between"><span class="cap c2">Open</span><b class="mono">7</b></div><div class="glass row between"><span class="cap c2">High priority</span><b class="mono" style="color:#FECACA">2</b></div><div class="glass row between"><span class="cap c2">Avg fix time</span><b class="mono">26 h</b></div></div></div>
 </div>
+<div class="ct c12" style="padding-top:16px">
 <button class="btn p" type="button" onClick="{{go.m02}}">New maintenance request</button>
 <div class="row between" style="padding-top:8px"><h3 class="h3">Open requests</h3><button type="button" class="lnk">View all</button></div>
-<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onClick="{{go.m10}}"><div class="row"><span class="th er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.wrench}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">MNT-26-1187 · Rear brake</span><span class="cap c2">EVM6025019 · raised 2 h ago</span></div><span class="bdg er">High</span></div></button>
-<div class="card"><div class="row"><span class="th wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.wrench}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">MNT-26-1179 · Throttle lag</span><span class="cap c2">EVC6026031 · in progress</span></div><span class="bdg wn">Medium</span></div></div>
-<div class="card"><div class="row"><span class="th n"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.wrench}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">MNT-26-1170 · Mirror loose</span><span class="cap c2">EVM6025004 · awaiting parts</span></div><span class="bdg n">Low</span></div></div>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer;gap:8px"  type="button" onClick="{{go.m10}}" data-rise="1"><div class="row"><span class="thimg"><img src="/_blob/a1ec5953b16879eb5737c8957bf93da4" alt=""></span><div class="grow col" style="gap:2px"><span class="bm">Rear brake · <span class="mono">MNT-26-1187</span></span><span class="cap c2 mono">EVM6025019 · 2 h ago</span></div><span class="bdg er">High</span></div><div class="row between cap c3"><span>SLA 8 h</span><span class="mono">5h 48m left</span></div><div class="track"><i class="a" style="width:28%;background:var(--er)"></i></div></button>
+<div class="card" style="gap:8px" data-rise="1"><div class="row"><span class="thimg"><img src="/_blob/56eda9482ba4771d98d12bace1d4d254" alt=""></span><div class="grow col" style="gap:2px"><span class="bm">Throttle lag · <span class="mono">MNT-26-1179</span></span><span class="cap c2 mono">EVC6026031 · in progress</span></div><span class="bdg wn">Medium</span></div><div class="row between cap c3"><span>SLA 24 h</span><span class="mono">ETA 4:00 PM</span></div><div class="track"><i class="a" style="width:70%;background:var(--wn)"></i></div></div>
+<div class="card" style="gap:8px" data-rise="1"><div class="row"><span class="thimg"><img src="/_blob/a1ec5953b16879eb5737c8957bf93da4" alt=""></span><div class="grow col" style="gap:2px"><span class="bm">Mirror loose · <span class="mono">MNT-26-1170</span></span><span class="cap c2 mono">EVM6025004 · awaiting parts</span></div><span class="bdg n">Low</span></div></div>
 </div>
 <div class="gi bg"></div>
 </div>
@@ -42,7 +41,7 @@
 <button type="button" class="card sel" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer"  type="button" onClick="{{go.m03}}"><span class="th p"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scan}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">Scan vehicle QR</span><span class="cap c2">Fastest way to pick the vehicle</span></div><span class="cp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></button>
 <button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer"  type="button" onClick="{{go.m03}}"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">Search vehicle</span><span class="cap c2">By number, rider or rental</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></button>
 <div class="row between" style="padding-top:8px"><h3 class="h3">Recently inspected with issues</h3></div>
-<div class="card p0"><button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer"  type="button" onClick="{{go.m04}}"><span class="th s40 wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVC6026031</span><span class="cap c2">Brakes flagged at 09:52 AM</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></button></div>
+<div class="card p0"><button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer"  type="button" onClick="{{go.m04}}"><span class="thimg wn"><img src="/_blob/56eda9482ba4771d98d12bace1d4d254" alt=""></span><div class="grow col" style="gap:2px"><span class="bm">EVC6026031</span><span class="cap c2">Brakes flagged at 09:52 AM</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></button></div>
 </div>
 <div class="gi bg"></div>
 </div>
@@ -52,7 +51,7 @@
 <div class="si"></div>
 <div class="hdr" style="padding-left:8px"><button type="button" class="ib" aria-label="Back"  type="button" onClick="{{go.m02}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><div class="box grow" style="height:48px;border-radius:999px;border:2px solid var(--pri)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg><input aria-label="Search vehicle" defaultValue="1132"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></div></div>
 <div class="ct c12">
-<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onClick="{{go.m04}}"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVC6026031</span><span class="cap c2">Evegah Pro · Bay 3 · returned 09:40</span></div><span class="bdg ok">Available</span></div></button>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onClick="{{go.m04}}"><div class="row"><span class="thimg"><img src="/_blob/56eda9482ba4771d98d12bace1d4d254" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVC6026031</span><span class="cap c2">Evegah Pro · Bay 3 · returned 09:40</span></div><span class="bdg ok">Available</span></div></button>
 </div>
 <div class="gi bg"></div>
 </div>
@@ -63,7 +62,7 @@
 <div class="ab"><button class="ib" aria-label="Cancel" type="button" onClick="{{go.m01}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></button><span class="t">New request</span><button type="button" class="tlink">Save draft</button></div>
 <div class="stp"><div class="h"><span class="cp">Step 1 of 5</span><span class="c2">Vehicle</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
 <div class="ct c12">
-<div class="card"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVC6026031</span><span class="cap c2">Evegah Pro · 2025</span></div><span class="bdg ok">Available</span></div><div class="meta"><div><span>Odometer</span><b>11,402 km</b></div><div><span>Battery</span><b>18%</b></div><div><span>Last service</span><b>04 Nov</b></div></div></div>
+<div class="card"><div class="row"><span class="thimg"><img src="/_blob/56eda9482ba4771d98d12bace1d4d254" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVC6026031</span><span class="cap c2">Evegah Pro · 2025</span></div><span class="bdg ok">Available</span></div><div class="meta"><div><span>Odometer</span><b>11,402 km</b></div><div><span>Battery</span><b>18%</b></div><div><span>Last service</span><b>04 Nov</b></div></div></div>
 <div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Maintenance status</h3><div class="kv"><span>Open tickets</span><b>None</b></div><div class="kv"><span>Next scheduled service</span><b>12,000 km</b></div><div class="kv"><span>Warranty</span><b>Valid till Feb 2027</b></div></div>
 <div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.info}}"></path></svg><span>Raising a request moves the vehicle to “In service” so it can’t be assigned.</span></div>
 </div>

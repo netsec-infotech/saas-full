@@ -7,7 +7,13 @@ let FAMILY = null;
 const screenIds = {};     // "Module#id" -> frame id ; "Module#" -> first frame of module
 const links = [];         // [nodeId, targetKey]
 const sections = {};      // section name -> { node, count, top }
-let logoHash = null;
+let IMAGES = {};          // key -> base64 PNG
+const imgHash = {};       // key -> Figma image hash
+function hashFor(key) {
+  if (!IMAGES[key]) return null;
+  if (!imgHash[key]) imgHash[key] = figma.createImage(figma.base64Decode(IMAGES[key])).hash;
+  return imgHash[key];
+}
 let created = 0;
 
 function paint(c) {
@@ -46,7 +52,8 @@ async function build(n, parent) {
     node = figma.createFrame();
     node.name = n.name || 'Frame';
     node.resize(Math.max(1, n.w), Math.max(1, n.h));
-    node.fills = n.fill ? [paint(n.fill)] : [];
+    node.fills = (n.fill ? [paint(n.fill)] : []).concat(n.grad ? [{ type: 'GRADIENT_LINEAR', gradientTransform: [[0, 1, 0], [-1, 0, 1]],
+      gradientStops: n.grad.map((g, i) => ({ position: i / (n.grad.length - 1), color: { r: g.r, g: g.g, b: g.b, a: g.a == null ? 1 : g.a } })) }] : []);
     if (n.stroke) {
       node.strokes = [paint(n.stroke.color)];
       node.strokeAlign = 'INSIDE';
@@ -89,7 +96,8 @@ async function build(n, parent) {
     node = figma.createRectangle();
     node.name = n.name || 'Image';
     node.resize(Math.max(1, n.w), Math.max(1, n.h));
-    node.fills = logoHash ? [{ type: 'IMAGE', imageHash: logoHash, scaleMode: 'FIT' }] : [];
+    const h = hashFor(n.key);
+    node.fills = h ? [{ type: 'IMAGE', imageHash: h, scaleMode: 'FIT' }] : [];
     parent.appendChild(node);
     node.x = n.x; node.y = n.y;
   }
@@ -183,7 +191,7 @@ figma.ui.onmessage = async (msg) => {
   try {
     if (msg.type === 'init') {
       const fam = await loadFonts();
-      if (msg.logo) logoHash = figma.createImage(new Uint8Array(msg.logo)).hash;
+      IMAGES = msg.images || {};
       figma.ui.postMessage({ type: 'ready', family: fam, page: figma.currentPage.name });
     } else if (msg.type === 'screen') {
       const id = await addScreen(msg);

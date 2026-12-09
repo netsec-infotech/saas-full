@@ -1,22 +1,18 @@
 {"file":"Battery","title":"Battery Management flow","page":"p09","pageName":"09 — Battery Management","flowTitle":"▶ Flow · Battery Management & Swap"}
 @@ b01 | 09.01 Battery Dashboard
-[[root:Fleet]]
-<div class="ct c12" style="padding-top:0">
-<div class="seg2"><a href="Vehicles.dc.html" style="flex:1;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:500 13px Inter;color:var(--t2);text-decoration:none">Vehicles</a><button type="button" class="on">Batteries</button></div>
-<div class="grid2">
-<div class="stat"><span class="cap c2">Charged > 80%</span><span class="num">41</span><span class="cap cok">Ready to swap</span></div>
-<div class="stat"><span class="cap c2">Charging</span><span class="num">12</span><span class="cap c2">~45 min avg</span></div>
-<div class="stat"><span class="cap c2">In vehicles</span><span class="num">38</span><span class="cap c2">5 below 20%</span></div>
-<div class="stat"><span class="cap c2">Faulty</span><span class="num">2</span><span class="cap cer">Sent to service</span></div>
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 20px">
+<div class="row between" style="padding:10px 0 4px"><h1 class="h1">Fleet</h1><span class="pill"><span class="livedot"></span>Gotri hub</span></div>
+<div class="seg2" style="margin:6px 0 4px"><a href="Vehicles.dc.html" style="flex:1;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:500 13px var(--font);color:#C9C3EE;text-decoration:none">Vehicles</a><button type="button" class="on">Batteries</button></div>
+<div class="row" style="gap:14px;margin-top:10px">[[ring:41|93|charged & ready|sm]]<div class="grow col" style="gap:8px"><div class="glass row between"><span class="cap c2">Charging</span><b class="mono">12</b></div><div class="glass row between"><span class="cap c2">In vehicles</span><b class="mono">38</b></div><div class="glass row between"><span class="cap c2">Faulty</span><b class="mono" style="color:#FECACA">2</b></div></div></div>
 </div>
-<div class="grid2"><button type="button" class="btn p" [[go:b05]]>{ic:zap}Swap battery</button><button type="button" class="btn s" [[go:b02]]>{ic:battery}Inventory</button></div>
+<div class="ct c12" style="padding-top:16px">
+<div class="grid2" data-rise="1"><button type="button" class="btn p" [[go:b05]]>{ic:zap}Swap battery</button><button type="button" class="btn o" [[go:b02]]>{ic:battery}Inventory</button></div>
 [[st:Needs attention|View all]]
-<div class="card p0">
-<button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer" [[go:b04]]><span class="th s40 er">{ic:battery}</span><div class="grow col" style="gap:2px"><span class="bm">BAT-48V-0291 · 14%</span><span class="cap c2">In EVM6025012 · Rahul Patel</span></div>[[bdg:er|Low]]</button>
-<div class="li"><span class="th s40 er">{ic:battery}</span><div class="grow col" style="gap:2px"><span class="bm">BAT-48V-0302 · 17%</span><span class="cap c2">In EVK6026044 · Priya Nair</span></div>[[bdg:er|Low]]</div>
-<div class="li"><span class="th s40 wn">{ic:thermo}</span><div class="grow col" style="gap:2px"><span class="bm">BAT-48V-0144 · 46 °C</span><span class="cap c2">Rack C-02 · high temperature</span></div>[[bdg:wn|Check]]</div>
-</div>
-<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer" [[go:b12]]><span class="th s40">{ic:history}</span><div class="grow col" style="gap:2px"><span class="bm">Swap history</span><span class="cap c2">23 swaps today</span></div><span class="c3">{ic:chevron-right}</span></button>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer;gap:8px" [[go:b04]] data-rise="1"><div class="row between"><span class="bm mono">BAT-48V-0291</span>[[bdg:er|14%]]</div><span class="cap c2">In EVM6025012 · Rahul Patel</span>[[cells:14|low bare]]</button>
+<div class="card" style="gap:8px" data-rise="1"><div class="row between"><span class="bm mono">BAT-48V-0302</span>[[bdg:er|17%]]</div><span class="cap c2">In EVK6026044 · Priya Nair</span>[[cells:17|low bare]]</div>
+<div class="card" style="flex-direction:row;align-items:center" data-rise="1"><span class="th wn">{ic:thermo}</span><div class="grow col" style="gap:2px"><span class="bm mono">BAT-48V-0144 · 46 °C</span><span class="cap c2">Rack C-02 · high temperature</span></div>[[bdg:wn|Check]]</div>
+<button type="button" class="ride" style="font:inherit;text-align:left;cursor:pointer;border:0" [[go:b12]]><span class="th">{ic:history}</span><div class="grow col" style="gap:2px"><span class="bm">Swap history</span><span class="cap c2">23 swaps today</span></div><span class="c3">{ic:chevron-right}</span></button>
 </div>
 [[nav:Fleet]]
 @@ b02 | 09.02 Battery Inventory
@@ -37,13 +33,16 @@
 <div class="card p0"><div class="li"><span class="c3">{ic:clock}</span><span class="grow">BAT-48V-0388</span></div><div class="li"><span class="c3">{ic:clock}</span><span class="grow">BAT-48V-0144</span></div></div>
 </div>
 @@ b04 | 09.04 Battery Details
-[[bar:BAT-48V-0291|b02]]
-<div class="ct c12">
-<div class="hero" style="background:var(--erb);color:var(--er)">{ic:battery:s72}<span class="num" style="color:var(--t1)">14%</span></div>
-<div class="row between"><div class="col" style="gap:2px"><span class="h2">BAT-48V-0291</span><span class="cap c2">48V 30Ah Li-ion · Lot 2025-07</span></div>[[bdg:er|Needs charging]]</div>
-<div class="grid3"><div class="stat"><span class="cap c2">Health</span><span class="h2">89%</span></div><div class="stat"><span class="cap c2">Cycles</span><span class="h2">412</span></div><div class="stat"><span class="cap c2">Temp</span><span class="h2">31°C</span></div></div>
-<div class="card" style="gap:0">[[kv:Assigned vehicle|EVM6025012]][[kv:Rider|Rahul Patel]][[kv:Last swap|07 Dec, 4:12 PM]][[kv:Home rack|B-04 · Gotri Zone]][[kv:Warranty|Till Jul 2028]]</div>
-<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Recent swaps</h3>[[kv:07 Dec · into EVM6025012|98% → 14%]][[kv:06 Dec · into EVK6026048|97% → 22%]]</div>
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 22px">
+<div class="ab"><button type="button" class="ib" aria-label="Back" [[go:b02]]>{ic:chevron-left:s24}</button><span class="t mono">BAT-48V-0291</span>[[bdg:er|Needs charging]]</div>
+<div style="margin-top:2px" class="lowring">[[ring:14|100|% charge · ~12 km left|]]</div>
+<div class="grid3" style="margin-top:6px"><div class="glass col" style="gap:0"><span class="cap c2">Health</span><b class="mono">89%</b></div><div class="glass col" style="gap:0"><span class="cap c2">Cycles</span><b class="mono">412</b></div><div class="glass col" style="gap:0"><span class="cap c2">Temp</span><b class="mono">31°C</b></div></div>
+</div>
+<div class="ct c12" style="padding-top:16px">
+<div class="card" style="gap:0" data-rise="1">[[kv:Assigned vehicle|EVM6025012]][[kv:Rider|Rahul Patel]][[kv:Last swap|07 Dec, 4:12 PM]][[kv:Home rack|B-04 · Gotri]][[kv:Warranty|Till Jul 2028]]</div>
+[[st:Recent swaps]]
+<div class="card" style="gap:6px" data-rise="1"><div class="row between"><span class="cap c2">07 Dec · into EVM6025012</span><span class="mono cap">98% → 14%</span></div><div class="track"><i class="a" style="width:84%;background:var(--er)"></i></div><div class="row between" style="margin-top:6px"><span class="cap c2">06 Dec · into EVK6026048</span><span class="mono cap">97% → 22%</span></div><div class="track"><i class="a" style="width:75%;background:var(--wn)"></i></div></div>
 </div>
 <div class="ft">[[btn:p|Swap this battery out|b06]]</div>
 @@ b05 | 09.05 Battery Swap Landing
@@ -66,28 +65,28 @@
 <div class="ct c12">
 <div class="box" style="height:48px;border-radius:999px">{ic:search}<input aria-label="Search vehicle" placeholder="Search vehicle or rider">{ic:scan}</div>
 <p class="cap c2">Lowest charge first · at this hub now</p>
-<button type="button" class="card sel" style="text-align:left;font:inherit;cursor:pointer" [[go:b07]]><div class="row"><span class="th">{ic:scooter}</span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Rahul Patel · at hub 11:02 AM</span></div>[[bdg:er|14%]]</div></button>
-<div class="card"><div class="row"><span class="th">{ic:scooter}</span><div class="grow col" style="gap:2px"><span class="h3">EVK6026044</span><span class="cap c2">Priya Nair · at hub 10:58 AM</span></div>[[bdg:er|17%]]</div></div>
-<div class="card"><div class="row"><span class="th">{ic:scooter}</span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Not on rent · Bay 2</span></div>[[bdg:wn|41%]]</div></div>
+<button type="button" class="card sel" style="text-align:left;font:inherit;cursor:pointer" [[go:b07]]><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Rahul Patel · at hub 11:02 AM</span></div>[[bdg:er|14%]]</div></button>
+<div class="card"><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVK6026044</span><span class="cap c2">Priya Nair · at hub 10:58 AM</span></div>[[bdg:er|17%]]</div></div>
+<div class="card"><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Not on rent · Bay 2</span></div>[[bdg:wn|41%]]</div></div>
 </div>
 <div class="ft">[[btn:p|Continue with EVM6025012|b07]]</div>
 @@ b07 | 09.07 Current Battery Details
 [[close:Battery swap|b05]]
 [[step:1/4|Current battery]]
 <div class="ct c12">
-<div class="card"><div class="row"><span class="th er">{ic:battery}</span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0291</span><span class="cap c2">In EVM6025012 since 07 Dec, 4:12 PM</span></div></div>[[bar2:14|er]]<div class="meta"><div><span>Health</span><b>89%</b></div><div><span>Temp</span><b>31°C</b></div><div><span>Since swap</span><b>74 km</b></div></div></div>
+<div class="card" style="gap:10px" data-rise="1"><div class="row"><span class="thimg lg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVM6025012</span><span class="cap c2">Rahul Patel · at hub 11:02 AM</span></div></div><div class="row between"><span class="bm mono">BAT-48V-0291</span><span class="mono bm cer">14%</span></div>[[cells:14|low]]<div class="meta"><div><span>Health</span><b>89%</b></div><div><span>Temp</span><b>31°C</b></div><div><span>Since swap</span><b>74 km</b></div></div></div>
 [[f:|Odometer (km)|8,616|Last recorded 8,542 km]]
-[[bn:in|Battery ID verified by scanning the casing QR. If the ID doesn’t match, stop and report.]]
+[[bn:in|Battery ID verified by scanning the casing QR. If it doesn’t match, stop and report.]]
 </div>
-<div class="ft">[[btn:p|Choose replacement|b08]]</div>
+<div class="ft">[[btn:p|Choose a charged battery|b08]]</div>
 @@ b08 | 09.08 Replacement Battery Selection
 [[close:Battery swap|b05]]
 [[step:2/4|Replacement]]
 <div class="ct c12">
-<div class="col"><h2 class="h2">Pick a charged battery</h2><p class="c2">Only batteries ≥ 80% charge (SOC) with health ≥ 80% are listed.</p></div>
-<div class="card sel"><div class="row g8"><span class="rb on"></span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0388</span><span class="cap c2">Rack B-04 · Health 96%</span></div>[[bdg:b|Recommended]]</div>[[bar2:98|ok]]</div>
-<div class="card"><div class="row g8"><span class="rb"></span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0377</span><span class="cap c2">Rack B-05 · Health 94%</span></div></div>[[bar2:95|ok]]</div>
-<div class="card"><div class="row g8"><span class="rb"></span><div class="grow col" style="gap:2px"><span class="h3">BAT-48V-0402</span><span class="cap c2">Rack B-01 · Health 92%</span></div></div>[[bar2:91|ok]]</div>
+<div class="col"><h2 class="h2">Pick a charged battery</h2><p class="c2">SOC ≥ 80% and health ≥ 80% only.</p></div>
+<div class="card sel" style="gap:8px"><div class="row g8"><span class="rb on"></span><div class="grow col" style="gap:2px"><span class="h3 mono">BAT-48V-0388</span><span class="cap c2">Rack B-04 · health 96%</span></div>[[bdg:b|Recommended]]<span class="mono bm">98%</span></div>[[cells:98|bare]]</div>
+<div class="card" style="gap:8px"><div class="row g8"><span class="rb"></span><div class="grow col" style="gap:2px"><span class="h3 mono">BAT-48V-0377</span><span class="cap c2">Rack B-05 · health 94%</span></div><span class="mono bm">95%</span></div>[[cells:95|bare]]</div>
+<div class="card" style="gap:8px"><div class="row g8"><span class="rb"></span><div class="grow col" style="gap:2px"><span class="h3 mono">BAT-48V-0402</span><span class="cap c2">Rack B-01 · health 92%</span></div><span class="mono bm">91%</span></div>[[cells:91|bare]]</div>
 </div>
 <div class="ft">[[btn:p|Continue|b09]]</div>
 @@ b09 | 09.09 Battery Condition Inspection
@@ -103,19 +102,21 @@
 [[close:Battery swap|b05]]
 [[step:4/4|Confirm]]
 <div class="ct c12">
-<div class="col"><h2 class="h2">Confirm swap</h2><p class="c2">EVM6025012 · Rahul Patel</p></div>
-<div class="card"><div class="row between"><div class="col" style="gap:2px"><span class="cap c3">Removing</span><span class="bm">BAT-0291</span><span class="cap cer">14%</span></div><span class="cp">{ic:swap:s24}</span><div class="col" style="gap:2px;text-align:right"><span class="cap c3">Installing</span><span class="bm cp">BAT-0388</span><span class="cap cok">98%</span></div></div></div>
-<div class="card" style="gap:0">[[kv:Odometer|8,616 km]][[kv:Removed battery goes to|Gotri charging bay · slot 03]][[kv:Inspection|Passed]][[kv:Technician|Vivek Joshi]][[kv:Time in → out|11:02 → 11:06 AM]]</div>
+<div class="col"><h2 class="h2">Confirm swap</h2><p class="c2"><span class="mono">EVM6025012</span> · Rahul Patel</p></div>
+<div class="card" style="gap:12px" data-rise="1"><div class="swapstage"><div class="col" style="gap:6px"><span class="cap c3">Removing</span><span class="bm mono">BAT-0291</span>[[cells:14|low bare]]<span class="cap cer mono">14%</span></div><span class="arrow">{ic:arrow-right}</span><div class="col" style="gap:6px"><span class="cap c3">Installing</span><span class="bm mono">BAT-0388</span>[[cells:98|bare]]<span class="cap cok mono">98%</span></div></div></div>
+<div class="card" style="gap:0" data-rise="1">[[kv:Odometer|8,616 km]][[kv:Removed battery to|Charging bay · slot 03]][[kv:Inspection|Passed]][[kv:Technician|Vivek Joshi]][[kv:Time in → out|11:02 → 11:06 AM]]</div>
 [[st:Swap fee]]
 <div class="seg2"><button type="button" class="on">Free (₹0)</button><button type="button">Manual price</button></div>
-<div class="card p0">[[opt:r|1|Included in plan|No payment needed]][[opt:r|0|Pay later (settle at return)|Added to ride dues]]</div>
+<div class="card p0">[[opt:r|1|Included in package|No payment needed]][[opt:r|0|Pay later (settle at return)|Added to ride dues]]</div>
 </div>
 <div class="ft">[[btn:p|Confirm swap|b11]]</div>
 @@ b11 | 09.11 Swap Success
-<div class="ct mid" style="gap:16px">
-<span class="circ ok">{ic:zap:s36}</span><h1 class="h1">Battery swapped</h1>
-<p class="c2" style="max-width:300px">EVM6025012 now runs on BAT-48V-0388 (98%). Estimated range ~85 km.</p>
-<div class="card" style="gap:0;width:100%;text-align:left">[[kv:Swap ID|SWP-26-22917]][[kv:Time|08 Dec, 11:06 AM]][[kv:By|Vivek Joshi]]</div>
+<div class="ct mid" style="gap:12px">
+<span class="circ ok">{ic:zap:s36}</span>
+<h1 class="d1">Battery swapped</h1>
+<p class="c2" style="max-width:290px"><span class="mono">EVM6025012</span> now runs on <span class="mono">BAT-48V-0388</span>.</p>
+<div class="card" style="width:100%;gap:8px" data-rise="1"><div class="row between"><span class="cap c2">New charge</span><span class="mega" data-count="98" data-suf="%">98%</span></div>[[cells:98|]]<span class="cap c3">~85 km range</span></div>
+<div class="card" style="gap:0;width:100%;text-align:left" data-rise="1">[[kv:Swap ID|SWP-26-22917]][[kv:Time|08 Dec, 11:06 AM]][[kv:By|Vivek Joshi]]</div>
 </div>
 <div class="ft">[[btn:p|Swap another battery|b06]][[btn:o|Back to batteries|b01]]</div>
 @@ b12 | 09.12 Battery Swap History

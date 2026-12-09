@@ -6,7 +6,7 @@
   "title": "Authentication & Onboarding flow",
   "flowTitle": "▶ Flow · Splash → login → permissions",
   "row": 0,
-  "size": 17557,
+  "size": 18812,
   "wraps": [
    {
     "file": "S03-01.dc.html",
@@ -61,7 +61,7 @@
   "title": "Home — prototype hub",
   "flowTitle": "▶ Prototype start · Home & clock-in",
   "row": 0,
-  "size": 17699,
+  "size": 22001,
   "wraps": [
    {
     "file": "S04-01.dc.html",
@@ -88,7 +88,7 @@
   "title": "Employee Dashboard screens",
   "flowTitle": "▶ Flow · Tasks, activity, notifications, zone, search",
   "row": 0,
-  "size": 24238,
+  "size": 29657,
   "wraps": [
    {
     "file": "S04-02.dc.html",
@@ -131,7 +131,7 @@
   "title": "New Ride — steps 1–4",
   "flowTitle": "▶ Flow · New Ride steps 1–4 (rider, OTP, KYC, vehicle)",
   "row": 0,
-  "size": 34708,
+  "size": 37212,
   "wraps": [
    {
     "file": "S05-01.dc.html",
@@ -190,7 +190,7 @@
   "title": "New Ride — steps 5–8",
   "flowTitle": "▶ Flow · New Ride steps 5–8 (plan, agreement, photos, payment)",
   "row": 0,
-  "size": 20055,
+  "size": 20136,
   "wraps": [
    {
     "file": "S05-09.dc.html",
@@ -237,7 +237,7 @@
   "title": "New Ride — review, success, invoice",
   "flowTitle": "▶ Flow · New Ride review → success → invoice",
   "row": 0,
-  "size": 11386,
+  "size": 11626,
   "wraps": [
    {
     "file": "S05-18.dc.html",
@@ -268,7 +268,7 @@
   "title": "Retain Ride flow",
   "flowTitle": "▶ Flow · Retain Ride",
   "row": 0,
-  "size": 20039,
+  "size": 21816,
   "wraps": [
    {
     "file": "S06-01.dc.html",
@@ -315,7 +315,7 @@
   "title": "Extend Ride flow",
   "flowTitle": "▶ Flow · Extend Ride",
   "row": 0,
-  "size": 15693,
+  "size": 16863,
   "wraps": [
    {
     "file": "S07-01.dc.html",
@@ -362,7 +362,7 @@
   "title": "Exchange Ride flow",
   "flowTitle": "▶ Flow · Exchange Ride",
   "row": 0,
-  "size": 21936,
+  "size": 22501,
   "wraps": [
    {
     "file": "S08-01.dc.html",
@@ -409,7 +409,7 @@
   "title": "Return Ride & Settlement flow",
   "flowTitle": "▶ Flow · Return Ride & Settlement",
   "row": 0,
-  "size": 21897,
+  "size": 23434,
   "wraps": [
    {
     "file": "S08R-01.dc.html",
@@ -452,7 +452,7 @@
   "title": "Battery Management flow",
   "flowTitle": "▶ Flow · Battery Management & Swap",
   "row": 0,
-  "size": 29258,
+  "size": 33612,
   "wraps": [
    {
     "file": "S09-01.dc.html",
@@ -511,7 +511,7 @@
   "title": "Vehicle Management flow",
   "flowTitle": "▶ Flow · Vehicle Management",
   "row": 0,
-  "size": 28963,
+  "size": 29941,
   "wraps": [
    {
     "file": "S10-01.dc.html",
@@ -562,7 +562,7 @@
   "title": "Vehicle Maintenance flow",
   "flowTitle": "▶ Flow · Vehicle Maintenance",
   "row": 0,
-  "size": 26780,
+  "size": 27998,
   "wraps": [
    {
     "file": "S11-01.dc.html",
@@ -621,7 +621,7 @@
   "title": "Transactions & Invoices flow",
   "flowTitle": "▶ Flow · Transactions & Invoices",
   "row": 0,
-  "size": 20499,
+  "size": 20193,
   "wraps": [
    {
     "file": "S12-01.dc.html",
@@ -660,7 +660,7 @@
   "title": "Profile & Settings flow",
   "flowTitle": "▶ Flow · Profile & Settings",
   "row": 0,
-  "size": 19550,
+  "size": 20375,
   "wraps": [
    {
     "file": "S13-01.dc.html",
