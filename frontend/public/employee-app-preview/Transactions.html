@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transactions & Invoices flow · Evegah Ops design preview</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="evegah.css"><style>
+body{margin:0;background:#E2E8F0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#17251E}
+.pvnav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid #E5EAE6}
+.pvnav a{font:500 13px "Plus Jakarta Sans",sans-serif;color:#475569;text-decoration:none;padding:6px 10px;border-radius:999px}.pvnav a.on{background:#1E1548;color:#fff}
+.pvh{padding:24px 32px 0}.pvh h1{margin:0;font:700 24px "Plus Jakarta Sans",sans-serif}.pvh p{margin:4px 0 0;color:#475569;font-size:14px}
+.pvg{display:flex;flex-wrap:wrap;gap:40px;padding:24px 32px 64px}
+.pv{display:flex;flex-direction:column;gap:8px;scroll-margin-top:72px}.pv>.t{font:600 13px "Plus Jakarta Sans",sans-serif;color:#475569}
+.pv>.scr{box-shadow:0 2px 12px rgba(15,23,42,.12);border-radius:20px;transition:outline-color .3s;outline:3px solid transparent;outline-offset:4px}
+.pv.hit>.scr{outline-color:#1E1548}
+.pvdoc{padding:24px 32px 64px}.pvdoc>.doc{box-shadow:0 2px 12px rgba(15,23,42,.12)}
+</style></head><body><nav class="pvnav"><span style="font:600 12px sans-serif;color:#fff;background:#1E1548;border-radius:999px;padding:6px 10px">DESIGN PREVIEW · sample data</span><a href="index.html">All modules</a><a href="All.html">All screens</a><a href="Overview.html">Overview</a><a href="Auth.html">Auth</a><a href="Home.html">Home</a><a href="Dashboard.html">Dashboard</a><a href="NewRideA.html">NewRideA</a><a href="NewRideB.html">NewRideB</a><a href="NewRideC.html">NewRideC</a><a href="Retain.html">Retain</a><a href="Extend.html">Extend</a><a href="Exchange.html">Exchange</a><a href="Return.html">Return</a><a href="Battery.html">Battery</a><a href="Vehicles.html">Vehicles</a><a href="Maintenance.html">Maintenance</a><a href="Transactions.html" class="on">Transactions</a><a href="Profile.html">Profile</a><a href="Flows.html">Flows</a><a href="Handoff.html">Handoff</a><a href="Handoff2.html">Handoff2</a></nav><div class="pvh"><h1>Transactions & Invoices flow</h1><p>7 screens · buttons jump to the target screen · cross-module buttons open that module</p></div><div class="pvg">
+<section class="pv" id="t01"><div class="t">12.01 Transaction Dashboard</div><div class="scr" aria-label="12.01 Transaction Dashboard">
+<div class="si"></div>
+<div class="ab root"><span class="t">Payments</span><button type="button" class="ib" aria-label="Search"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg></button><button type="button" class="ib" aria-label="More"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></button></div>
+<div class="ct c12" style="padding-top:0">
+<div class="card" style="background:var(--pri);border-color:var(--pri);color:#fff;gap:4px"><span class="cap" style="color:#C7C2E8">Collected today · Gotri Zone hub</span><span class="num">₹38,450</span><span class="cap" style="color:#C7C2E8">26 payments · updated 11:30 AM</span></div>
+<div class="grid2"><button type="button" class="stat" style="font:inherit;text-align:left;cursor:pointer"  type="button" onclick="go('t04')"><span class="cap c2">Pending</span><span class="num">2</span><span class="cap cwn">₹2,450 awaiting</span></button><div class="stat"><span class="cap c2">Failed</span><span class="num">1</span><span class="cap cer">Retry or switch</span></div></div>
+<div class="card" style="gap:10px"><h3 class="h3">By method</h3>
+<div class="row g8"><span style="width:68px" class="cap c2">ICICI UPI</span><div class="bar"><i style="width:58%"></i></div><span class="cap bm" style="width:64px;text-align:right">₹22,300</span></div>
+<div class="row g8"><span style="width:68px" class="cap c2">Cash</span><div class="bar"><i style="width:19%"></i></div><span class="cap bm" style="width:64px;text-align:right">₹7,320</span></div>
+<div class="row g8"><span style="width:68px" class="cap c2">PayU QR</span><div class="bar"><i style="width:23%"></i></div><span class="cap bm" style="width:64px;text-align:right">₹8,830</span></div></div>
+<div class="grid2"><button type="button" class="btn o"  type="button" onclick="go('t02')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"></path></svg>History</button><button type="button" class="btn o"  type="button" onclick="go('t05')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"></path></svg>Invoices</button></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Recent</h3></div>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer;padding:14px 16px"  type="button" onclick="go('t03')"><span class="th s40 ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">New ride · UPI</span><span class="cap c2">Rahul Patel · 10:47 AM</span></div><span class="h3">₹4,233</span></button>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="th s40 wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Exchange charges · UPI</span><span class="cap c2">Karan Mehta · pending</span></div><span class="h3">₹2,450</span></div>
+</div>
+<nav class="nav"><a href="Home.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>Home</a><a href="Dashboard.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4"></path></svg></span>Tasks</a><a href="Vehicles.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6"></path></svg></span>Fleet</a><a href="Transactions.html" class="on"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z M2 10h20"></path></svg></span>Payments</a><a href="Profile.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21a8 8 0 0 1 16 0"></path></svg></span>Profile</a></nav>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="t02"><div class="t">12.02 Transaction History</div><div class="scr" aria-label="12.02 Transaction History">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('t01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">Transactions</span><button type="button" class="ib" aria-label="Filter"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"></path></svg></button></div>
+<div class="ct c12">
+<div class="box" style="height:48px;border-radius:999px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg><input aria-label="Search transactions" placeholder="Search txn ID, rider or amount"></div>
+<div class="chips"><button type="button" class="chip on">All</button><button type="button" class="chip">Success</button><button type="button" class="chip">Pending</button><button type="button" class="chip">Failed</button><button type="button" class="chip">Cash</button><button type="button" class="chip">UPI</button></div>
+<span class="ov c2">Today · 08 Dec</span>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer;padding:14px 16px"  type="button" onclick="go('t03')"><span class="th s40 ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">New ride · UPI</span><span class="cap c2 ell">TXN-260812-4471 · Rahul Patel</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹4,233</span><span class="bdg ok">Success</span></div></button>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer;padding:14px 16px"  type="button" onclick="go('t04')"><span class="th s40 wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Exchange · UPI</span><span class="cap c2 ell">TXN-260812-4588 · Karan Mehta</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹2,450</span><span class="bdg wn">Pending</span></div></button>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="th s40 er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Extension · UPI</span><span class="cap c2 ell">TXN-260812-4566 · Ankit Jain</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹920</span><span class="bdg er">Failed</span></div></div>
+<span class="ov c2">Yesterday · 07 Dec</span>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="th s40 ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Weekly · Cash</span><span class="cap c2 ell">TXN-260712-4402 · Mohammed Asif</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹1,850</span><span class="bdg ok">Success</span></div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+<section class="pv" id="t03"><div class="t">12.03 Transaction Details</div><div class="scr" aria-label="12.03 Transaction Details">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('t02')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">TXN-260812-4471</span></div>
+<div class="ct c12">
+<div class="col" style="align-items:center;gap:6px;padding:8px 0"><span class="circ ok" style="width:56px;height:56px"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span class="d1">₹4,233</span><span class="bdg ok">Success</span></div>
+<div class="card" style="gap:0"><div class="kv"><span>Type</span><b>New ride · weekly</b></div><div class="kv"><span>Rider</span><b>Rahul Patel · RID-10482</b></div><div class="kv"><span>Rental</span><b>EVR-2026-12-08-NR-004</b></div><div class="kv"><span>Method</span><b>UPI · rahul.p@okicici</b></div><div class="kv"><span>UPI reference</span><b>634218907712</b></div><div class="kv"><span>Date</span><b>08 Dec 2026, 10:47 AM</b></div><div class="kv"><span>Collected by</span><b>Vivek Joshi</b></div></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Breakdown</h3><div class="kv"><span>Plan</span><b>₹1,850</b></div><div class="kv"><span>Deposit</span><b>₹2,000</b></div><div class="kv"><span>Add-ons − coupon</span><b>₹50</b></div><div class="kv"><span>GST</span><b>₹333</b></div></div>
+</div>
+<div class="ft h2b"><button class="btn o" type="button">Report issue</button><button class="btn p" type="button" onclick="go('t06')">View invoice</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="t04"><div class="t">12.04 Payment Status</div><div class="scr" aria-label="12.04 Payment Status">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('t02')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">Payment status</span></div>
+<div class="ct c12">
+<div class="col" style="align-items:center;gap:6px;padding:8px 0"><span class="circ wn" style="width:56px;height:56px"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 2"></path></svg></span><span class="d1">₹2,450</span><span class="bdg wn">Pending · 6 min</span></div>
+<div class="card" style="gap:0"><div class="kv"><span>Transaction</span><b>TXN-260812-4588</b></div><div class="kv"><span>Rider</span><b>Karan Mehta</b></div><div class="kv"><span>Method</span><b>UPI collect request</b></div><div class="kv"><span>Requested</span><b>11:24 AM</b></div></div>
+<div class="card"><div class="tl">
+<div class="it"><span class="dot ok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Request sent to rider</span><span class="cap c2">11:24 AM</span></div></div>
+<div class="it"><span class="dot cur"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 2"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Waiting for bank confirmation</span><span class="cap c2">Usually under 2 minutes</span></div></div>
+<div class="it"><span class="dot"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span class="bm c2">Settled</span></div>
+</div></div>
+<div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01"></path></svg><span>Never mark a UPI payment as received without bank confirmation. If the rider pays cash instead, cancel this request first.</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('t03')">Refresh status</button><button class="btn o" type="button" onclick="go('t02')">Cancel request & collect cash</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="t05"><div class="t">12.05 Invoice List</div><div class="scr" aria-label="12.05 Invoice List">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('t01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">Invoices</span></div>
+<div class="ct c12">
+<div class="box" style="height:48px;border-radius:999px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg><input aria-label="Search invoices" placeholder="Search invoice no. or rider"></div>
+<div class="chips"><button type="button" class="chip on">All</button><button type="button" class="chip">Rentals</button><button type="button" class="chip">Extensions</button><button type="button" class="chip">Exchanges</button><button type="button" class="chip">Damage</button></div>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer;padding:14px 16px"  type="button" onclick="go('t06')"><span class="th s40"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">INV-26-08411</span><span class="cap c2">Rahul Patel · 08 Dec</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹4,233</span><span class="cap cok">Shared</span></div></button>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="th s40"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">INV-26-08436</span><span class="cap c2">Rahul Patel · 08 Dec · retain</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹1,965</span><span class="cap cwn">Not shared</span></div></div>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="th s40"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">INV-26-08398</span><span class="cap c2">Mohammed Asif · 07 Dec</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹1,850</span><span class="cap cok">Shared</span></div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+<section class="pv" id="t06"><div class="t">12.06 Invoice Preview</div><div class="scr" aria-label="12.06 Invoice Preview">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('t05')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">INV-26-08411</span><button type="button" class="ib" aria-label="Download PDF"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></button></div>
+<div class="ct c12">
+<div class="inv">
+<div class="row between"><div class="row g8"><span class="th s36 p"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg></span><div class="col" style="gap:0"><b>Evegah Mobility Pvt. Ltd.</b><span class="cap c2">GSTIN 29AAHCE4521K1Z8</span></div></div><span class="bdg ok">Paid</span></div>
+<div class="hr"></div>
+<div class="grid2"><div class="col"><span class="cap c3">Billed to</span><span class="bm">Rahul Patel</span><span class="cap c2">RID-10482</span></div><div class="col" style="text-align:right"><span class="cap c3">Date</span><span class="bm">08 Dec 2026</span><span class="cap c2">Gotri Zone hub</span></div></div>
+<div class="hr"></div>
+<div style="font-size:13px"><div class="kv"><span>Weekly plan · EVM6025012</span><b>₹1,850</b></div><div class="kv"><span>Security deposit</span><b>₹2,000</b></div><div class="kv"><span>Helmet add-on</span><b>₹150</b></div><div class="kv"><span>Coupon EVG100</span><b>− ₹100</b></div><div class="kv"><span>CGST 9% + SGST 9%</span><b>₹333</b></div></div>
+<div class="kv tot"><span>Total paid</span><b>₹4,233</b></div>
+<p class="cap c3">UPI · TXN-260812-4471</p>
+</div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('t07')">Share invoice</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="t07"><div class="t">12.07 Invoice Sharing</div><div class="scr" aria-label="12.07 Invoice Sharing">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('t05')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">INV-26-08411</span></div>
+<div class="ct c12"><div class="inv"><div class="row between"><b>Evegah Mobility Pvt. Ltd.</b><span class="bdg ok">Paid</span></div><div class="hr"></div><div class="kv"><span>Billed to</span><b>Rahul Patel</b></div><div class="kv"><span>Total paid</span><b>₹4,233</b></div></div></div>
+<div class="scrim bot"><div class="sheet" role="dialog" aria-label="Share invoice"><span class="handle"></span><h2 class="h2">Share invoice</h2>
+<div class="grid3" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<button type="button" class="qa" style="font:inherit;border:0;padding:6px 0;cursor:pointer"><span class="th ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.5 8.5 0 1 1 21 11.5z"></path></svg></span>WhatsApp</button>
+<button type="button" class="qa" style="font:inherit;border:0;padding:6px 0;cursor:pointer"><span class="th in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2z M11 18h2"></path></svg></span>SMS</button>
+<button type="button" class="qa" style="font:inherit;border:0;padding:6px 0;cursor:pointer"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z M22 7l-10 6L2 7"></path></svg></span>Email</button>
+<button type="button" class="qa" style="font:inherit;border:0;padding:6px 0;cursor:pointer"><span class="th n"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></span>PDF</button>
+</div>
+<div class="fld"><label>Send to</label><div class="box"><input aria-label="Send to" value="+91 98765 43210"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2z M11 18h2"></path></svg></div><p class="hint">Rider’s verified mobile</p></div>
+<button class="btn p" type="button" onclick="go('t06')">Send on WhatsApp</button><button class="btn t" type="button" onclick="go('t06')">Cancel</button></div></div>
+</div>
+</section>
+</div><script>
+function go(id){var el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});el.classList.add('hit');setTimeout(function(){el.classList.remove('hit')},900);}
+if(location.hash){setTimeout(function(){go(location.hash.slice(1))},300);}
+</script></body></html>

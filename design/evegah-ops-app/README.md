@@ -6,6 +6,7 @@ High-fidelity design for the Evegah employee operations app (Android, 390 × 844
 - All people, riders and ride records are invented sample data.
 
 ## View it
+- **On the live site:** https://evegah.cloud/employee-app-preview (served from `frontend/public/employee-app-preview/`; appears after the frontend is deployed).
 - **Local preview:** `node serve.js` then open http://localhost:5178 — every module page shows all its screens; buttons jump between screens.
 - **Figma:** see [figma-plugin/README.md](figma-plugin/README.md) — a private plugin that imports every screen into Figma with prototype links and re-themes the component library.
 
@@ -17,12 +18,13 @@ High-fidelity design for the Evegah employee operations app (Android, 390 × 844
 | `build.js` | Builds one flow file per module plus one file per screen into `root/project/` (design-canvas format) and writes `modules.json`. |
 | `gen-pages.js` | Builds the Overview, Flows and Handoff boards and `extra.json`. |
 | `index.js` | Writes `root/project/canvas.json` (pages and layout). |
-| `preview.js`, `serve.js` | Static local preview in `preview/` and a tiny server for it. |
+| `preview.js`, `serve.js` | Static local preview in `preview/` (module pages, an All-screens gallery, docs boards) and a tiny server for it. |
+| `export-preview.js` | Copies `preview/` into `frontend/public/employee-app-preview/` so the Next.js app serves it. |
 | `figma-plugin/` | Figma importer plugin; `build-plugin.js` bundles the preview into `ui.html`. |
 | `figma-state.json` | IDs of the variables and components in the Figma file. |
 
 ## Rebuild everything
 ```
-node build.js && node gen-pages.js && node index.js && node preview.js && node figma-plugin/build-plugin.js
+node build.js && node gen-pages.js && node index.js && node preview.js && node export-preview.js && node figma-plugin/build-plugin.js
 ```
 Requires Node 18+. No dependencies.

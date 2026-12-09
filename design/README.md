@@ -22,6 +22,7 @@ This document explains what was designed, how, the decisions taken along the way
 | What | Where |
 |---|---|
 | Design sources, build scripts, local preview, Figma plugin | [`evegah-ops-app/`](evegah-ops-app/README.md) |
+| On the live site | https://evegah.cloud/employee-app-preview (design preview, sample data) |
 | Local preview (no install needed) | `cd evegah-ops-app && node serve.js` → http://localhost:5178 |
 | Figma import (screens + prototype links) | [`evegah-ops-app/figma-plugin/`](evegah-ops-app/figma-plugin/README.md) |
 | Figma file (tokens + component library) | "Evegah Employee Operations App" in the owner’s Figma drafts |
@@ -167,7 +168,7 @@ These were invented to make the screens realistic and must be confirmed or repla
 From `design/evegah-ops-app` (Node 18+, no dependencies):
 
 ```
-node build.js && node gen-pages.js && node index.js && node preview.js && node figma-plugin/build-plugin.js
+node build.js && node gen-pages.js && node index.js && node preview.js && node export-preview.js && node figma-plugin/build-plugin.js
 ```
 
 See [`evegah-ops-app/README.md`](evegah-ops-app/README.md) for the file layout and the screen-source format.
