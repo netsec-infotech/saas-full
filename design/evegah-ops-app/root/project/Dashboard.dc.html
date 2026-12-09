@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Employee Dashboard screens</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./evegah.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden">
+<sc-if value="{{is.d01}}" hint-placeholder-val="{{ true }}">
+<div class="scr" aria-label="04.02 Today’s Tasks">
+<div class="si"></div>
+<div class="ab root"><span class="t">Today’s tasks</span><button type="button" class="ib" aria-label="Search"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg></button><button type="button" class="ib" aria-label="More"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.more}}"></path></svg></button></div>
+<div class="ct c12" style="padding-top:0">
+<div class="chips"><button type="button" class="chip on">All · 12</button><button type="button" class="chip">Pending · 7</button><button type="button" class="chip">Overdue · 2</button><button type="button" class="chip">Done · 5</button></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Overdue</h3></div>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="cb"></span><div class="grow col" style="gap:2px"><span class="bm">Collect ride due · Meena Parmar</span><span class="cap c2">EVR-2026-11-19-NR-008 · ₹3,615</span></div><span class="bdg er">14D late</span></div>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="cb"></span><div class="grow col" style="gap:2px"><span class="bm">Return check-in · Ravi Solanki</span><span class="cap c2">EVR-2026-12-06-NR-001 · EVK6026048</span></div><span class="bdg er">16H late</span></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Due today</h3></div>
+<a class="card" href="S09-05.dc.html" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="cb"></span><div class="grow col" style="gap:2px"><span class="bm">Charge 5 low batteries</span><span class="cap c2">BAT-0291, 0302, 0318 +2</span></div><span class="bdg wn">1:00 PM</span></a>
+<a class="card" href="S10-07.dc.html" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="cb"></span><div class="grow col" style="gap:2px"><span class="bm">Inspect returned EVC6026031</span><span class="cap c2">Bay 3 · brake issue reported</span></div><span class="bdg wn">11:00 AM</span></a>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="cb"></span><div class="grow col" style="gap:2px"><span class="bm">Verify KYC · Karan Mehta</span><span class="cap c2">Draft · expires in 18 h</span></div><span class="bdg in">3:00 PM</span></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Completed</h3></div>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="cb on"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm c3">Morning fleet count · 49 EVs</span><span class="cap c2">08:58 AM · at clock-in</span></div></div>
+</div>
+<nav class="nav"><a href="Home.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.home}}"></path></svg></span>Home</a><a href="Dashboard.dc.html" class="on"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.tasks}}"></path></svg></span>Tasks</a><a href="Vehicles.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span>Fleet</a><a href="Transactions.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.card}}"></path></svg></span>Payments</a><a href="Profile.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.user}}"></path></svg></span>Profile</a></nav>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.d02}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="04.03 Recent Activities">
+<div class="si"></div>
+<div class="ab"><a class="ib" aria-label="Back" href="Home.dc.html"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></a><span class="t">Recent activity</span></div>
+<div class="ct c12">
+<div class="chips"><button type="button" class="chip on">All</button><button type="button" class="chip">Rides</button><button type="button" class="chip">Batteries</button><button type="button" class="chip">Payments</button><button type="button" class="chip">Returns</button></div>
+<span class="ov c2">Today</span>
+<div class="row top"><span class="th s36"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.plus}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Ride dispatched</span><span class="cap c2">Rahul Patel · EVM6025012 · Weekly</span></div><span class="cap c3">10:42 AM</span></div>
+<div class="row top"><span class="th s36 g"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.zap}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Battery swapped</span><span class="cap c2">BAT-0291 → BAT-0388 · EVM6025012</span></div><span class="cap c3">11:06 AM</span></div>
+<div class="row top"><span class="th s36"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Return processed</span><span class="cap c2">EVK6026048 · refund ₹973 approved</span></div><span class="cap c3">11:49 AM</span></div>
+<div class="row top"><span class="th s36"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.rupee}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Payment collected</span><span class="cap c2">₹920 · extension · Ankit Jain</span></div><span class="cap c3">12:10 PM</span></div>
+<span class="ov c2">Yesterday · 08 Dec</span>
+<div class="row top"><span class="th s36"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.clock}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Ride extended</span><span class="cap c2">+3 days · Priya Nair</span></div><span class="cap c3">6:12 PM</span></div>
+<div class="row top"><span class="th s36"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.wrench}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Maintenance raised</span><span class="cap c2">EVC6026031 · rear brake · High</span></div><span class="cap c3">5:10 PM</span></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.d03}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="04.04 Notifications">
+<div class="si"></div>
+<div class="ab"><a class="ib" aria-label="Back" href="Home.dc.html"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></a><span class="t">Notifications</span></div>
+<div class="ct c12">
+<div class="row between"><span class="lab c2">2 unread</span><button type="button" class="lnk">Mark all as read</button></div>
+<a class="card" href="Return.dc.html" style="flex-direction:row;align-items:flex-start;background:var(--lt)"><span class="th s40 er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.alert}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Ride overdue · ₹177 due</span><span class="cap c2">EVR-2026-12-06-NR-001 should have returned 07 Dec, 10:56 PM.</span></div><span class="cap c3">12m</span></a>
+<a class="card" href="S12-04.dc.html" style="flex-direction:row;align-items:flex-start;background:var(--lt)"><span class="th s40 wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.rupee}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Payment pending · ₹2,450</span><span class="cap c2">PayU QR from Karan Mehta waiting for bank confirmation.</span></div><span class="cap c3">40m</span></a>
+<span class="ov c2" style="margin-top:4px">Earlier</span>
+<div class="card" style="flex-direction:row;align-items:flex-start"><span class="th s40 ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Refund approved</span><span class="cap c2">Super Admin approved ₹973 for Ravi Solanki.</span></div><span class="cap c3">1h</span></div>
+<div class="card" style="flex-direction:row;align-items:flex-start"><span class="th s40"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.tasks}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">New task assigned</span><span class="cap c2">Inspect EVC6026031 by 11:00 AM.</span></div><span class="cap c3">3h</span></div>
+<div class="card" style="flex-direction:row;align-items:flex-start"><span class="th s40"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.info}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Announcement</span><span class="cap c2">Offer package for students starts 15 Dec.</span></div><span class="cap c3">Yesterday</span></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.d04}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="04.05 Employee Profile (quick sheet)">
+<div class="si"></div>
+<div class="hdr"><span class="av">VJ</span><div class="grow col" style="gap:2px"><img class="logo" src="/_blob/c50de455d69dc6bc7842d549511fba86" alt="Evegah" style="height:20px"><span class="cap c2">Gotri Zone · Operations Manager</span></div></div>
+<div class="ct"></div>
+
+<div class="scrim bot"><div class="sheet" role="dialog" aria-label="Employee profile"><span class="handle"></span>
+<div class="row"><span class="av l">VJ</span><div class="grow col" style="gap:2px"><span class="h2">Vivek Joshi</span><span class="cap c2">Operations Manager · EVG-EMP-0142</span></div></div>
+<div class="bn ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.check}}"></path></svg><span>On duty since 08:58 AM · Gotri Zone hub</span></div>
+<div class="grid3"><div class="stat"><span class="cap c2">Dispatched</span><span class="h2">6</span></div><div class="stat"><span class="cap c2">Swaps</span><span class="h2">11</span></div><div class="stat"><span class="cap c2">Returns</span><span class="h2">4</span></div></div>
+<div class="card p0">
+<a class="li" href="Profile.dc.html" style="color:inherit;text-decoration:none"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.user}}"></path></svg></span><span class="grow">My profile</span><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></a>
+<button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer"  type="button" onClick="{{go.d05}}"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.pin}}"></path></svg></span><span class="grow">Zone</span><span class="cap c3">Gotri Zone</span><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronRight}}"></path></svg></span></button>
+<a class="li" href="S13-07.dc.html" style="text-decoration:none"><span class="cer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.logout}}"></path></svg></span><span class="grow cer">Clock out & log out</span></a>
+</div>
+<a class="btn t" href="Home.dc.html">Close</a></div></div>
+</div>
+</sc-if>
+<sc-if value="{{is.d05}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="04.06 Zone Selection">
+<div class="si"></div>
+<div class="ab"><a class="ib" aria-label="Back" href="Home.dc.html"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></a><span class="t">Your zones</span></div>
+<div class="ct c12">
+<p class="c2">You can work only in zones assigned to you. Rides, swaps and payments are recorded against the selected zone.</p>
+<div class="card sel"><div class="row g8"><span class="rb on"></span><div class="grow col" style="gap:2px"><span class="h3">Gotri Zone</span><span class="cap c2">VAD-GOT-01 · primary · you’re here</span></div><span class="bdg ok">Active</span></div></div>
+<div class="card"><div class="row g8"><span class="rb"></span><div class="grow col" style="gap:2px"><span class="h3">Alkapuri Zone</span><span class="cap c2">VAD-ALK-02 · cover shifts</span></div><span class="bdg n">4.2 km away</span></div></div>
+<div class="card dim" aria-disabled="true"><div class="row g8"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.lock}}"></path></svg><div class="grow col" style="gap:2px"><span class="h3">Manjalpur Zone</span><span class="cap c2">Not assigned · ask your manager</span></div></div></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Gotri Zone</h3></div>
+<div class="hero" style="height:150px;position:relative;overflow:hidden"><svg viewBox="0 0 342 150" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><path d="M0 35H342M0 80H342M0 125H342M60 0V150M150 0V150M240 0V150" stroke="#fff" stroke-width="6"></path><path d="M70 28 L250 18 L300 85 L220 135 L80 126 L40 78 Z" fill="rgba(30,21,72,.10)" stroke="#1E1548" stroke-width="2" stroke-dasharray="6 4"></path></svg><span class="bdg" style="position:relative;background:var(--pri);color:#fff">Gotri Zone hub</span></div>
+<div class="card" style="gap:0"><div class="kv"><span>Address</span><b>Gotri Road, Vadodara 390021</b></div><div class="kv"><span>Hub hours</span><b>08:00 – 21:00</b></div><div class="kv"><span>Fleet</span><b>49 EVs · 14 available</b></div><div class="kv"><span>Batteries</span><b>Charged > 80%: 31</b></div><div class="kv"><span>Zone manager</span><b>Nikhil Desai</b></div></div>
+</div>
+<div class="ft"><a class="btn p" href="Home.dc.html">Continue in Gotri Zone</a></div>
+<div class="gi"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.d06}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="04.07 Global Search">
+<div class="si"></div>
+<div class="hdr" style="padding-left:8px"><a class="ib" href="Home.dc.html" aria-label="Back"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></a><div class="box grow" style="height:48px;border-radius:999px;border:2px solid var(--pri)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg><input aria-label="Search" defaultValue="EVM60250"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></div></div>
+<div class="ct c12">
+<div class="chips"><button type="button" class="chip on">All · 4</button><button type="button" class="chip">Riders · 1</button><button type="button" class="chip">Vehicles · 2</button><button type="button" class="chip">Transactions · 1</button></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Vehicles</h3></div>
+<a class="card" href="S10-04.dc.html"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Evegah Mink · with Rahul Patel</span></div><span class="bdg in">On ride</span></div></a>
+<a class="card" href="S10-04.dc.html"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Evegah Mink · Bay 2</span></div><span class="bdg ok">Available</span></div></a>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Riders</h3></div>
+<a class="card" href="S06-03.dc.html"><div class="row"><span class="av">RP</span><div class="grow col" style="gap:2px"><span class="h3">Rahul Patel</span><span class="cap c2">RID-10482 · +91 98765 43210</span></div><span class="bdg ok">Active ride</span></div></a>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Transactions</h3></div>
+<a class="card" href="S12-03.dc.html" style="flex-direction:row;align-items:center"><span class="th s40 ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.rupee}}"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">New ride · ICICI UPI</span><span class="cap c2 ell">TXN-260812-4471 · EVM6025012</span></div><span class="h3">₹4,233</span></a>
+<button type="button" class="lnk tc"  type="button" onClick="{{go.d07}}">Preview: no results</button>
+</div>
+<div class="gi bg"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.d07}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="04.08 Search — No Results">
+<div class="si"></div>
+<div class="hdr" style="padding-left:8px"><button type="button" class="ib" aria-label="Back"  type="button" onClick="{{go.d06}}"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.chevronLeft}}"></path></svg></button><div class="box grow" style="height:48px;border-radius:999px;border:2px solid var(--pri)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg><input aria-label="Search" defaultValue="98765 00000"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></div></div>
+<div class="ct c12">
+<div class="chips"><button type="button" class="chip on">All · 0</button><button type="button" class="chip">Riders</button><button type="button" class="chip">Vehicles</button><button type="button" class="chip">Transactions</button></div>
+<div class="col" style="align-items:center;gap:12px;padding:32px 8px;text-align:center"><span class="circ p" style="width:72px;height:72px"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.search}}"></path></svg></span><h3 class="h3">No results for “98765 00000”</h3><p class="c2">Check the mobile number, rider ID, vehicle ID or transaction ID. Search needs at least 3 characters.</p><a class="btn s" href="NewRideA.dc.html">Register new rider</a></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Recent searches</h3></div>
+<div class="card p0"><div class="li"><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.clock}}"></path></svg></span><span class="grow">Rahul Patel</span><span class="c3"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></span></div><div class="li"><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.clock}}"></path></svg></span><span class="grow">EVC6026031</span><span class="c3"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.x}}"></path></svg></span></div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</sc-if>
+<sc-if value="{{is.d08}}" hint-placeholder-val="{{ false }}">
+<div class="scr" aria-label="04.09 Home — Offline / Loading">
+<div class="si"></div>
+<div class="hdr"><span class="av">VJ</span><div class="grow col" style="gap:2px"><img class="logo" src="/_blob/c50de455d69dc6bc7842d549511fba86" alt="Evegah" style="height:20px"><span class="cap c2">Gotri Zone · Operations Manager</span></div></div>
+<div class="ct c12" style="padding-top:4px">
+<div class="bn off"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.wifiOff}}"></path></svg><span>You’re offline. Last synced 11:43 AM. Drafts save on this device; payments and KYC need a connection.</span></div>
+<div class="card" style="gap:10px"><div style="height:14px;width:60%;border-radius:7px;background:var(--bd)"></div><div style="height:10px;width:40%;border-radius:5px;background:var(--bd)"></div></div>
+<div class="grid2"><div class="stat" style="height:96px"><div style="height:10px;width:70%;border-radius:5px;background:var(--bd)"></div></div><div class="stat" style="height:96px"><div style="height:10px;width:60%;border-radius:5px;background:var(--bd)"></div></div></div>
+<div class="card" style="flex-direction:row;align-items:center"><div style="width:44px;height:44px;border-radius:50%;background:var(--bd)"></div><div class="grow col" style="gap:8px"><div style="height:10px;width:80%;border-radius:5px;background:var(--bd)"></div><div style="height:10px;width:50%;border-radius:5px;background:var(--bd)"></div></div></div>
+<div class="card" style="flex-direction:row;align-items:center"><div style="width:44px;height:44px;border-radius:50%;background:var(--bd)"></div><div class="grow col" style="gap:8px"><div style="height:10px;width:70%;border-radius:5px;background:var(--bd)"></div><div style="height:10px;width:45%;border-radius:5px;background:var(--bd)"></div></div></div>
+</div>
+<nav class="nav"><a href="Home.dc.html" class="on"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.home}}"></path></svg></span>Home</a><a href="Dashboard.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.tasks}}"></path></svg></span>Tasks</a><a href="Vehicles.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.scooter}}"></path></svg></span>Fleet</a><a href="Transactions.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.card}}"></path></svg></span>Payments</a><a href="Profile.dc.html"><span class="pl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{I.user}}"></path></svg></span>Profile</a></nav>
+<div class="gi"></div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":null,"default":"d01","tsType":"string"},"$preview":{"width":390,"height":844}}'>
+const ICONS={"home":"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z","tasks":"M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4","search":"M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5","user":"M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21a8 8 0 0 1 16 0","plus":"M12 5v14M5 12h14","check":"M20 6 9 17l-5-5","x":"M18 6 6 18M6 6l12 12","chevronRight":"M9 18l6-6-6-6","chevronLeft":"M15 18l-6-6 6-6","clock":"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 2","wrench":"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z","card":"M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z M2 10h20","pin":"M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0 M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0","lock":"M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M8 11V7a4 4 0 0 1 8 0v4","zap":"M13 2 3 14h9l-1 8 10-12h-9z","alert":"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01","info":"M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01","wifiOff":"M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.3-1.6M12 20h.01","scooter":"M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6","logout":"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9","more":"M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","rupee":"M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"};
+const IDS=["d01","d02","d03","d04","d05","d06","d07","d08"];
+class Component extends DCLogic {
+  renderVals() {
+    const cur=(this.state&&this.state.scr)||this.props.screen||IDS[0];
+    const is={},go={};
+    IDS.forEach(i=>{is[i]=i===cur;go[i]=()=>this.setState({scr:i});});
+    return { is, go, I: ICONS };
+  }
+}
+</script>
+</body>
+</html>

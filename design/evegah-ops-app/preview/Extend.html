@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Extend Ride flow</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="evegah.css"><style>
+body{margin:0;background:#E2E8F0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#17251E}
+.pvnav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid #E5EAE6}
+.pvnav a{font:500 13px "Plus Jakarta Sans",sans-serif;color:#475569;text-decoration:none;padding:6px 10px;border-radius:999px}.pvnav a.on{background:#1E1548;color:#fff}
+.pvh{padding:24px 32px 0}.pvh h1{margin:0;font:700 24px "Plus Jakarta Sans",sans-serif}.pvh p{margin:4px 0 0;color:#475569;font-size:14px}
+.pvg{display:flex;flex-wrap:wrap;gap:40px;padding:24px 32px 64px}
+.pv{display:flex;flex-direction:column;gap:8px;scroll-margin-top:72px}.pv>.t{font:600 13px "Plus Jakarta Sans",sans-serif;color:#475569}
+.pv>.scr{box-shadow:0 2px 12px rgba(15,23,42,.12);border-radius:20px;transition:outline-color .3s;outline:3px solid transparent;outline-offset:4px}
+.pv.hit>.scr{outline-color:#1E1548}
+.pvdoc{padding:24px 32px 64px}.pvdoc>.doc{box-shadow:0 2px 12px rgba(15,23,42,.12)}
+</style></head><body><nav class="pvnav"><a href="index.html">All modules</a><a href="Overview.html">Overview</a><a href="Auth.html">Auth</a><a href="Home.html">Home</a><a href="Dashboard.html">Dashboard</a><a href="NewRideA.html">NewRideA</a><a href="NewRideB.html">NewRideB</a><a href="NewRideC.html">NewRideC</a><a href="Retain.html">Retain</a><a href="Extend.html" class="on">Extend</a><a href="Exchange.html">Exchange</a><a href="Return.html">Return</a><a href="Battery.html">Battery</a><a href="Vehicles.html">Vehicles</a><a href="Maintenance.html">Maintenance</a><a href="Transactions.html">Transactions</a><a href="Profile.html">Profile</a><a href="Flows.html">Flows</a><a href="Handoff.html">Handoff</a><a href="Handoff2.html">Handoff2</a></nav><div class="pvh"><h1>Extend Ride flow</h1><p>9 screens · buttons jump to the target screen · cross-module buttons open that module</p></div><div class="pvg">
+<section class="pv" id="e01"><div class="t">07.01 Extend Ride Landing</div><div class="scr" aria-label="07.01 Extend Ride Landing">
+<div class="si"></div>
+<div class="ab"><a class="ib" aria-label="Back" href="Home.html"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a><span class="t">Extend ride</span></div>
+<div class="ct">
+<div class="col"><h1 class="h1">Extend an active rental</h1><p class="c2">Add days to a rider’s current rental. Overdue rentals include late fees.</p></div>
+<button type="button" class="box" style="height:48px;border-radius:999px;cursor:pointer;font:inherit"  type="button" onclick="go('e02')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg><span class="v c3" style="font-size:14px;text-align:left">Search ride ID, rider or vehicle</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg></button>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Due today · 9</h3></div>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onclick="go('e03')"><div class="row"><span class="av">AJ</span><div class="grow col" style="gap:2px"><span class="h3">Ankit Jain</span><span class="cap c2">EVR-2026-12-01-NR-002 · EVC6026037</span></div><span class="bdg wn">Ends 6:30 PM</span></div></button>
+<div class="card"><div class="row"><span class="av">PN</span><div class="grow col" style="gap:2px"><span class="h3">Priya Nair</span><span class="cap c2">EVR-2026-12-05-NR-002 · EVM6025019</span></div><span class="bdg wn">Ends 8:00 PM</span></div></div>
+<div class="card"><div class="row"><span class="av">VR</span><div class="grow col" style="gap:2px"><span class="h3">Vikram Rao</span><span class="cap c2">EVR-2026-12-06-NR-001 · EVK6026048</span></div><span class="bdg er">Overdue 1 day</span></div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+<section class="pv" id="e02"><div class="t">07.02 Search Active Rental</div><div class="scr" aria-label="07.02 Search Active Rental">
+<div class="si"></div>
+<div class="hdr" style="padding-left:8px"><button type="button" class="ib" aria-label="Back"  type="button" onclick="go('e01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><div class="box grow" style="height:48px;border-radius:999px;border:2px solid var(--pri)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg><input aria-label="Search rental" value="EVC60"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></div></div>
+<div class="ct c12">
+<div class="chips"><button type="button" class="chip on">Active · 3</button><button type="button" class="chip">Due today · 1</button><button type="button" class="chip">Overdue · 0</button></div>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onclick="go('e03')"><div class="row"><span class="av">AJ</span><div class="grow col" style="gap:2px"><span class="h3">EVR-2026-12-01-NR-002</span><span class="cap c2">Ankit Jain · EVC6026037</span></div><span class="bdg wn">Due today</span></div><div class="row g8" style="background:var(--bg);border-radius:12px;padding:10px 12px"><span class="c2"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M16 2v4M8 2v4M3 10h18"></path></svg></span><span class="bm">01 Dec → 08 Dec 2026 · Weekly</span></div></button>
+<div class="card"><div class="row"><span class="av">PN</span><div class="grow col" style="gap:2px"><span class="h3">EVR-2026-12-05-NR-002</span><span class="cap c2">Priya Nair · EVM6025019</span></div><span class="bdg ok">Active</span></div></div>
+<div class="card"><div class="row"><span class="av">RS</span><div class="grow col" style="gap:2px"><span class="h3">EVR-2026-12-08-NR-007</span><span class="cap c2">Rahul Patel · EVM6025012</span></div><span class="bdg ok">Active</span></div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+<section class="pv" id="e03"><div class="t">07.03 Rental Details</div><div class="scr" aria-label="07.03 Rental Details">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('e02')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">Rental details</span></div>
+<div class="ct c12">
+<div class="card"><div class="row"><span class="av">AJ</span><div class="grow col" style="gap:2px"><span class="h3">Ankit Jain</span><span class="cap c2">EVR-2026-12-01-NR-002 · +91 99001 22476</span></div><span class="bdg wn">Due today</span></div><div class="hr"></div><div class="col" style="gap:2px"><span class="cap c3">Current expiry</span><span class="h2">Today, 6:30 PM</span><span class="cap cwn">Ends in 7 h 20 min</span></div></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Rental</h3><div class="kv"><span>Vehicle</span><b>EVC6026037 · Pro</b></div><div class="kv"><span>Plan</span><b>Weekly · ₹1,850</b></div><div class="kv"><span>Started</span><b>01 Dec 2026, 6:30 PM</b></div><div class="kv"><span>Battery now</span><b>BAT-0388 · 64%</b></div><div class="kv"><span>Distance so far</span><b>402 km</b></div><div class="kv"><span>Outstanding</span><b>₹0</b></div></div>
+<div class="card p0"><div class="li"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"></path></svg></span><span class="grow">Extensions on this rental</span><b>None</b></div><div class="li"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg></span><span class="grow">Max extension</span><b>30 days</b></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('e04')">Extend this rental</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="e04"><div class="t">07.04 Select Extension Period</div><div class="scr" aria-label="07.04 Select Extension Period">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('e03')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Extend ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 3</span><span class="c2">Extension period</span></div><div class="seg"><i class="on"></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">How long to extend?</h2><p class="c2">Current expiry: today, 6:30 PM</p></div>
+<div class="card"><div class="row g8"><span class="rb"></span><span class="h3 grow">+1 day</span><span class="h3">₹299</span></div><p class="cap c2" style="padding-left:30px">New expiry 09 Dec, 6:30 PM</p></div>
+<div class="card sel"><div class="row g8"><span class="rb on"></span><span class="h3 grow">+3 days</span><span class="h3">₹780</span></div><p class="cap c2" style="padding-left:30px">New expiry 11 Dec, 6:30 PM · ₹260/day</p></div>
+<div class="card"><div class="row g8"><span class="rb"></span><span class="h3 grow">+7 days</span><span class="bdg b">Best value</span><span class="h3">₹1,850</span></div><p class="cap c2" style="padding-left:30px">New expiry 15 Dec, 6:30 PM · ₹264/day</p></div>
+<div class="card"><div class="row g8"><span class="rb"></span><span class="h3 grow">Custom date</span><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M16 2v4M8 2v4M3 10h18"></path></svg></span></div><p class="cap c2" style="padding-left:30px">Up to 30 days · daily rate ₹299</p></div>
+</div>
+<div class="ft"><div class="row between"><span class="c2">New expiry</span><b>11 Dec 2026, 6:30 PM</b></div><button class="btn p" type="button" onclick="go('e05')">Continue</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="e05"><div class="t">07.05 Extension Charges</div><div class="scr" aria-label="07.05 Extension Charges">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('e03')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Extend ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 2 of 3</span><span class="c2">Charges</span></div><div class="seg"><i class="on"></i><i class="on"></i><i></i></div></div>
+<div class="ct c12">
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Extension charges</h3><div class="kv"><span>Extension · 3 days</span><b>₹780</b></div><div class="kv"><span>Late fee</span><b>₹0</b></div><div class="kv"><span>GST 18%</span><b>₹140</b></div><div class="kv tot"><span>Total payable</span><b>₹920</b></div></div>
+<div class="card"><div class="row between"><div class="col" style="gap:2px"><span class="cap c3">Current expiry</span><span class="bm">08 Dec, 6:30 PM</span></div><span class="cp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></span><div class="col" style="gap:2px;text-align:right"><span class="cap c3">Updated expiry</span><span class="bm cp">11 Dec, 6:30 PM</span></div></div></div>
+<div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01"></path></svg><span>The rider gets an SMS with the new return time once payment succeeds.</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('e06')">Continue to payment</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="e06"><div class="t">07.06 Payment Screen</div><div class="scr" aria-label="07.06 Payment Screen">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('e03')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">Extend ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 3 of 3</span><span class="c2">Payment</span></div><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+<div class="ct c12">
+<div class="card" style="gap:0"><div class="kv"><span>Rental</span><b>EVR-2026-12-01-NR-002</b></div><div class="kv"><span>Extension</span><b>+3 days</b></div><div class="kv tot"><span>Total payable</span><b>₹920</b></div></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Payment method</h3></div>
+<div class="card p0"><div class="opt"><span class="rb on"></span><div class="grow col"><span class="bm">ICICI UPI QR</span><span class="cap c2">Rider scans the hub QR with any UPI app</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="bm">PayU QR</span><span class="cap c2">Dynamic QR for the exact amount</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="bm">Cash</span><span class="cap c2">Collect exact amount · receipt auto-generated</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="bm">Pay later (settle at return)</span><span class="cap c2">Added to ride dues · needs manager approval</span></div></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('e08')">Collect ₹920</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="e08"><div class="t">07.06b Payment Processing</div><div class="scr" aria-label="07.06b Payment Processing">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('e06')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">Payment</span></div>
+<div class="ct mid" style="gap:16px">
+<span class="tag" style="align-self:center">Prototype state · UPI gateway</span>
+<span class="spin g l"></span>
+<h2 class="h2">Waiting for ₹920…</h2>
+<p class="c2" style="max-width:290px">Ask Ankit to approve the UPI request on his phone. This screen updates automatically.</p>
+</div>
+<div class="ft h2b"><button class="btn o" type="button" onclick="go('e09')">Simulate failure</button><button class="btn p" type="button" onclick="go('e07')">Simulate success</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="e09"><div class="t">07.06c Payment Failed</div><div class="scr" aria-label="07.06c Payment Failed">
+<div class="si"></div>
+<div class="ct mid" style="gap:16px">
+<span class="circ er"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span><h1 class="h1">Payment failed</h1>
+<p class="c2" style="max-width:300px">UPI request timed out. No money was debited. The rental still ends today at 6:30 PM.</p>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('e08')">Retry payment</button><button class="btn o" type="button" onclick="go('e06')">Change payment method</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="e07"><div class="t">07.07 Extension Success</div><div class="scr" aria-label="07.07 Extension Success">
+<div class="si"></div>
+<div class="ct mid" style="gap:16px">
+<span class="circ ok"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+<h1 class="h1">Ride extended</h1>
+<p class="c2" style="max-width:300px">Ankit Jain can keep EVC6026037 until 11 Dec 2026, 6:30 PM.</p>
+<div class="card" style="gap:0;width:100%;text-align:left"><div class="kv"><span>New expiry</span><b>11 Dec 2026, 6:30 PM</b></div><div class="kv"><span>Paid</span><b>₹920 · UPI</b></div><div class="kv"><span>Transaction</span><b>TXN-260812-4602</b></div><div class="kv"><span>Invoice</span><b>INV-26-08452</b></div></div>
+</div>
+<div class="ft"><a class="btn p" href="NewRideC.html">Share invoice</a><a class="btn o" href="Home.html">Back to home</a></div>
+<div class="gi"></div>
+</div>
+</section>
+</div><script>
+function go(id){var el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});el.classList.add('hit');setTimeout(function(){el.classList.remove('hit')},900);}
+if(location.hash){setTimeout(function(){go(location.hash.slice(1))},300);}
+</script></body></html>

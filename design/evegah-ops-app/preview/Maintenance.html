@@ -1,0 +1,193 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Vehicle Maintenance flow</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="evegah.css"><style>
+body{margin:0;background:#E2E8F0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#17251E}
+.pvnav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid #E5EAE6}
+.pvnav a{font:500 13px "Plus Jakarta Sans",sans-serif;color:#475569;text-decoration:none;padding:6px 10px;border-radius:999px}.pvnav a.on{background:#1E1548;color:#fff}
+.pvh{padding:24px 32px 0}.pvh h1{margin:0;font:700 24px "Plus Jakarta Sans",sans-serif}.pvh p{margin:4px 0 0;color:#475569;font-size:14px}
+.pvg{display:flex;flex-wrap:wrap;gap:40px;padding:24px 32px 64px}
+.pv{display:flex;flex-direction:column;gap:8px;scroll-margin-top:72px}.pv>.t{font:600 13px "Plus Jakarta Sans",sans-serif;color:#475569}
+.pv>.scr{box-shadow:0 2px 12px rgba(15,23,42,.12);border-radius:20px;transition:outline-color .3s;outline:3px solid transparent;outline-offset:4px}
+.pv.hit>.scr{outline-color:#1E1548}
+.pvdoc{padding:24px 32px 64px}.pvdoc>.doc{box-shadow:0 2px 12px rgba(15,23,42,.12)}
+</style></head><body><nav class="pvnav"><a href="index.html">All modules</a><a href="Overview.html">Overview</a><a href="Auth.html">Auth</a><a href="Home.html">Home</a><a href="Dashboard.html">Dashboard</a><a href="NewRideA.html">NewRideA</a><a href="NewRideB.html">NewRideB</a><a href="NewRideC.html">NewRideC</a><a href="Retain.html">Retain</a><a href="Extend.html">Extend</a><a href="Exchange.html">Exchange</a><a href="Return.html">Return</a><a href="Battery.html">Battery</a><a href="Vehicles.html">Vehicles</a><a href="Maintenance.html" class="on">Maintenance</a><a href="Transactions.html">Transactions</a><a href="Profile.html">Profile</a><a href="Flows.html">Flows</a><a href="Handoff.html">Handoff</a><a href="Handoff2.html">Handoff2</a></nav><div class="pvh"><h1>Vehicle Maintenance flow</h1><p>12 screens · buttons jump to the target screen · cross-module buttons open that module</p></div><div class="pvg">
+<section class="pv" id="m01"><div class="t">11.01 Maintenance Dashboard</div><div class="scr" aria-label="11.01 Maintenance Dashboard">
+<div class="si"></div>
+<div class="ab"><a class="ib" aria-label="Back" href="Home.html"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a><span class="t">Maintenance</span></div>
+<div class="ct c12">
+<div class="grid2">
+<div class="stat"><span class="cap c2">Open</span><span class="num">7</span><span class="cap cer">2 high priority</span></div>
+<div class="stat"><span class="cap c2">In progress</span><span class="num">3</span><span class="cap c2">At Makarpura workshop</span></div>
+<div class="stat"><span class="cap c2">Awaiting parts</span><span class="num">2</span><span class="cap cwn">ETA 10 Dec</span></div>
+<div class="stat"><span class="cap c2">Closed this week</span><span class="num">14</span><span class="cap cok">Avg 26 h</span></div>
+</div>
+<button class="btn p" type="button" onclick="go('m02')">New maintenance request</button>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Open requests</h3><button type="button" class="lnk">View all</button></div>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onclick="go('m10')"><div class="row"><span class="th er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">MNT-26-1187 · Rear brake</span><span class="cap c2">EVM6025019 · raised 2 h ago</span></div><span class="bdg er">High</span></div></button>
+<div class="card"><div class="row"><span class="th wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">MNT-26-1179 · Throttle lag</span><span class="cap c2">EVC6026031 · in progress</span></div><span class="bdg wn">Medium</span></div></div>
+<div class="card"><div class="row"><span class="th n"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">MNT-26-1170 · Mirror loose</span><span class="cap c2">EVM6025004 · awaiting parts</span></div><span class="bdg n">Low</span></div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+<section class="pv" id="m02"><div class="t">11.02 Maintenance Request Landing</div><div class="scr" aria-label="11.02 Maintenance Request Landing">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('m01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">New request</span></div>
+<div class="ct">
+<div class="col"><h1 class="h1">Report a vehicle issue</h1><p class="c2">Takes about a minute. The workshop gets photos and priority straight away.</p></div>
+<button type="button" class="card sel" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer"  type="button" onclick="go('m03')"><span class="th p"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">Scan vehicle QR</span><span class="cap c2">Fastest way to pick the vehicle</span></div><span class="cp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></span></button>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer"  type="button" onclick="go('m03')"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">Search vehicle</span><span class="cap c2">By number, rider or rental</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></span></button>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Recently inspected with issues</h3></div>
+<div class="card p0"><button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer"  type="button" onclick="go('m04')"><span class="th s40 wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">EVC6026031</span><span class="cap c2">Brakes flagged at 09:52 AM</span></div><span class="c3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></span></button></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+<section class="pv" id="m03"><div class="t">11.03 Search Vehicle</div><div class="scr" aria-label="11.03 Search Vehicle">
+<div class="si"></div>
+<div class="hdr" style="padding-left:8px"><button type="button" class="ib" aria-label="Back"  type="button" onclick="go('m02')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><div class="box grow" style="height:48px;border-radius:999px;border:2px solid var(--pri)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg><input aria-label="Search vehicle" value="1132"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></div></div>
+<div class="ct c12">
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer"  type="button" onclick="go('m04')"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVC6026031</span><span class="cap c2">Evegah Pro · Bay 3 · returned 09:40</span></div><span class="bdg ok">Available</span></div></button>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+<section class="pv" id="m04"><div class="t">11.04 Vehicle Details</div><div class="scr" aria-label="11.04 Vehicle Details">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('m01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New request</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 5</span><span class="c2">Vehicle</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="card"><div class="row"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">EVC6026031</span><span class="cap c2">Evegah Pro · 2025</span></div><span class="bdg ok">Available</span></div><div class="meta"><div><span>Odometer</span><b>11,402 km</b></div><div><span>Battery</span><b>18%</b></div><div><span>Last service</span><b>04 Nov</b></div></div></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Maintenance status</h3><div class="kv"><span>Open tickets</span><b>None</b></div><div class="kv"><span>Next scheduled service</span><b>12,000 km</b></div><div class="kv"><span>Warranty</span><b>Valid till Feb 2027</b></div></div>
+<div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01"></path></svg><span>Raising a request moves the vehicle to “In service” so it can’t be assigned.</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('m05')">Report issue on this vehicle</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="m05"><div class="t">11.05 Maintenance Issue Selection</div><div class="scr" aria-label="11.05 Maintenance Issue Selection">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('m01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New request</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 2 of 5</span><span class="c2">Issue</span></div><div class="seg"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">What’s wrong?</h2><p class="c2">Select all that apply.</p></div>
+<div class="grid2">
+<button type="button" class="card sel" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="cp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg></span><span class="bm">Brakes</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14l4-4M3.3 19a10 10 0 1 1 17.4 0"></path></svg></span><span class="bm">Motor / throttle</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M22 11v2M6 10v4M10 10v4"></path></svg></span><span class="bm">Battery / charging</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M7.5 18H15l2-7M14 5h3l2.5 10.5M5 15.5V13h6"></path></svg></span><span class="bm">Tyres & wheels</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg></span><span class="bm">Lights & electricals</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10 M9 12l2 2 4-4"></path></svg></span><span class="bm">Body & panels</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></span><span class="bm">IoT / tracker</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></span><span class="bm">Other</span></button>
+</div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('m06')">Continue · 1 selected</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="m06"><div class="t">11.06 Issue Description</div><div class="scr" aria-label="11.06 Issue Description">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('m01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New request</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 3 of 5</span><span class="c2">Description</span></div><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">Describe the brake issue</h2><p class="c2">Be specific — the workshop reads this before collecting the vehicle.</p></div>
+<div class="fld foc"><label>What did you observe?</label><div class="box ta"><span class="v">Rear brake lever travels to the handlebar. Front brake fine. Noticed at return inspection.</span></div><p class="hint">86 / 500 characters</p></div>
+<div class="fld"><label>When was it noticed?</label><div class="box"><span class="v">Today, return inspection</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></div></div>
+<div class="fld"><label>Is the vehicle safe to ride?</label><div class="card p0"><div class="opt"><span class="rb"></span><div class="grow col"><span class="">Yes, rideable</span></div></div><div class="opt"><span class="rb on"></span><div class="grow col"><span class="bm">No — do not ride</span><span class="cap c2">Workshop will collect it</span></div></div></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('m07')">Continue</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="m07"><div class="t">11.07 Photo Upload</div><div class="scr" aria-label="11.07 Photo Upload">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('m01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New request</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 4 of 5</span><span class="c2">Photos</span></div><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">Add photos</h2><p class="c2">At least 1 photo of the issue. Up to 6 · JPG or PNG · max 5 MB each.</p></div>
+<div class="grid2">
+<div><div class="slot done"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></div><p class="cap2"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>Rear brake lever</p></div>
+<div><div class="slot done"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></div><p class="cap2"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>Brake drum</p></div>
+<div><div class="slot" style="border-color:var(--pri)"><span class="spin g"></span>72%</div><p class="cap2">Uploading…</p></div>
+<div><div class="slot"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z M9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg>Add photo</div><p class="cap2">Optional</p></div>
+</div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('m08')">Continue</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="m08"><div class="t">11.08 Maintenance Priority</div><div class="scr" aria-label="11.08 Maintenance Priority">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('m01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New request</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 5 of 5</span><span class="c2">Priority</span></div><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">Set priority</h2><p class="c2">Safety issues are at least High.</p></div>
+<div class="card"><div class="row g8"><span class="rb"></span><span class="h3 grow">Low</span><span class="bdg n">72 h</span></div><p class="cap c2" style="padding-left:30px">Cosmetic, no impact on riding</p></div>
+<div class="card"><div class="row g8"><span class="rb"></span><span class="h3 grow">Medium</span><span class="bdg wn">24 h</span></div><p class="cap c2" style="padding-left:30px">Affects comfort or range</p></div>
+<div class="card sel"><div class="row g8"><span class="rb on"></span><span class="h3 grow">High</span><span class="bdg er">8 h</span></div><p class="cap c2" style="padding-left:30px">Safety risk · vehicle off the road</p></div>
+<div class="card"><div class="row g8"><span class="rb"></span><span class="h3 grow">Critical</span><span class="bdg er">2 h</span></div><p class="cap c2" style="padding-left:30px">Accident, fire or battery swelling · alerts hub manager</p></div>
+<div class="fld"><label>Workshop</label><div class="box"><span class="v">Makarpura Service Centre</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('m09')">Review request</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="m09"><div class="t">11.09 Submit Maintenance Request</div><div class="scr" aria-label="11.09 Submit Maintenance Request">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('m08')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">Review request</span></div>
+<div class="ct c12">
+<div class="card" style="gap:0"><div class="row between" style="margin-bottom:6px"><h3 class="h3">EVC6026031</h3><span class="bdg er">High</span></div><div class="kv"><span>Issue</span><b>Brakes</b></div><div class="kv"><span>Rideable</span><b>No</b></div><div class="kv"><span>Photos</span><b>3 attached</b></div><div class="kv"><span>Workshop</span><b>Makarpura</b></div><div class="kv"><span>SLA</span><b>Fix within 8 h</b></div></div>
+<div class="card" style="gap:6px"><span class="lab c2">Description</span><p>Rear brake lever travels to the handlebar. Front brake fine. Noticed at return inspection.</p></div>
+<div class="bn wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg><span>The vehicle will be marked “In service” and removed from assignment.</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('m10')">Submit request</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="m10"><div class="t">11.10 Maintenance Request Details</div><div class="scr" aria-label="11.10 Maintenance Request Details">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('m01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">MNT-26-1192</span></div>
+<div class="ct c12">
+<div class="bn ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Request submitted · workshop notified 11:24 AM</span></div>
+<div class="card"><div class="row"><span class="th er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">Rear brake failure</span><span class="cap c2">EVC6026031 · High · SLA 7 h 52 min left</span></div></div><div class="row g8"><span class="bdg in">Raised</span><span class="bdg n">Not rideable</span></div></div>
+<div class="card" style="gap:0"><div class="kv"><span>Raised by</span><b>Vivek Joshi</b></div><div class="kv"><span>Workshop</span><b>Makarpura Service Centre</b></div><div class="kv"><span>Pickup</span><b>Today by 1:00 PM</b></div><div class="kv"><span>Vehicle status</span><b>In service</b></div></div>
+<div class="grid3"><div class="slot done" style="height:84px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></div><div class="slot done" style="height:84px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></div><div class="slot done" style="height:84px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('m11')">Track status</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="m11"><div class="t">11.11 Maintenance Status</div><div class="scr" aria-label="11.11 Maintenance Status">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('m01')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">Status · MNT-26-1179</span></div>
+<div class="ct c12">
+<div class="card"><div class="row"><span class="th wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span><div class="grow col" style="gap:2px"><span class="h3">Throttle lag</span><span class="cap c2">EVC6026031 · Medium</span></div><span class="bdg wn">In progress</span></div></div>
+<div class="card"><div class="tl">
+<div class="it"><span class="dot ok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Raised</span><span class="cap c2">07 Dec, 5:10 PM · Ravi Verma</span></div></div>
+<div class="it"><span class="dot ok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Accepted by workshop</span><span class="cap c2">07 Dec, 5:42 PM · Makarpura</span></div></div>
+<div class="it"><span class="dot cur"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Repair in progress</span><span class="cap c2">Controller recalibration · ETA today 4:00 PM</span></div></div>
+<div class="it"><span class="dot"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10 M9 12l2 2 4-4"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm c2">Quality check</span></div></div>
+<div class="it"><span class="dot"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm c2">Back in service</span></div></div>
+</div></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Parts & cost</h3><div class="kv"><span>Throttle sensor</span><b>₹640</b></div><div class="kv"><span>Labour</span><b>₹300</b></div><div class="kv"><span>Billed to</span><b>Evegah (wear & tear)</b></div></div>
+</div>
+<div class="ft"><button class="btn o" type="button" onclick="go('m12')">View vehicle history</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="m12"><div class="t">11.12 Maintenance History</div><div class="scr" aria-label="11.12 Maintenance History">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('m11')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">History · EVC6026031</span></div>
+<div class="ct c12">
+<div class="chips"><button type="button" class="chip on">All · 6</button><button type="button" class="chip">Open · 2</button><button type="button" class="chip">Closed · 4</button></div>
+<div class="card"><div class="row"><span class="th er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">MNT-26-1192 · Rear brake</span><span class="cap c2">08 Dec · High</span></div><span class="bdg in">Raised</span></div></div>
+<div class="card"><div class="row"><span class="th wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">MNT-26-1179 · Throttle lag</span><span class="cap c2">07 Dec · Medium</span></div><span class="bdg wn">In progress</span></div></div>
+<div class="card"><div class="row"><span class="th ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">MNT-26-1020 · General service</span><span class="cap c2">04 Nov · 22 h to close · ₹1,150</span></div><span class="bdg ok">Closed</span></div></div>
+<div class="card"><div class="row"><span class="th ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">MNT-26-0874 · Puncture rear</span><span class="cap c2">12 Oct · 3 h to close · ₹180</span></div><span class="bdg ok">Closed</span></div></div>
+</div>
+<div class="gi bg"></div>
+</div>
+</section>
+</div><script>
+function go(id){var el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});el.classList.add('hit');setTimeout(function(){el.classList.remove('hit')},900);}
+if(location.hash){setTimeout(function(){go(location.hash.slice(1))},300);}
+</script></body></html>
