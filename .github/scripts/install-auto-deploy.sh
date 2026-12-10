@@ -2,7 +2,7 @@
 # One-time installer for automatic deploys on the production server.
 #   cd /home/evegah/saas-full && git pull origin main && bash .github/scripts/install-auto-deploy.sh
 # Optional: pass the restart command if it can't be detected, e.g.
-#   bash .github/scripts/install-auto-deploy.sh "pm2 reload evegah-frontend evegah-backend"
+#   bash .github/scripts/install-auto-deploy.sh "pm2 reload evegah-frontend && pm2 reload evegah-backend"
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "$0")/../.." && pwd -P)"
@@ -31,13 +31,14 @@ if [ -z "$RESTART" ] && command -v pm2 >/dev/null 2>&1; then
       let a = []; try { a = JSON.parse(s || "[]"); } catch (e) {}
       for (const p of a) console.log(p.name + "\t" + ((p.pm2_env && p.pm2_env.pm_cwd) || ""));
     });' || true)
-  [ -n "$NAMES" ] && RESTART="pm2 reload $NAMES --update-env"
+  # pm2 reload takes one app per call, so chain one reload per app
+  for n in $NAMES; do RESTART="${RESTART:+$RESTART && }pm2 reload $n --update-env"; done
 fi
 if [ -z "$RESTART" ]; then
   echo "Could not detect how the app is restarted." >&2
   command -v pm2 >/dev/null 2>&1 && pm2 list || true
   echo "Re-run with the restart command in quotes, e.g.:" >&2
-  echo "  bash .github/scripts/install-auto-deploy.sh \"pm2 reload <names from the list above>\"" >&2
+  echo "  bash .github/scripts/install-auto-deploy.sh \"pm2 reload <first-name> && pm2 reload <second-name>\"" >&2
   exit 1
 fi
 echo "Restart command: $RESTART"
