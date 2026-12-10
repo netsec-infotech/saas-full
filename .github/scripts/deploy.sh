@@ -10,7 +10,7 @@ RESTART_CMD="${DEPLOY_RESTART_CMD:-}"
 log() { printf '\n==> %s\n' "$*"; }
 
 if [ -z "$RESTART_CMD" ]; then
-  echo "DEPLOY_RESTART_CMD is not set (e.g. 'pm2 reload evegah-backend evegah-frontend'). Aborting before touching anything." >&2
+  echo "DEPLOY_RESTART_CMD is not set (e.g. 'pm2 reload evegah-backend-saas && pm2 reload evegah-frontend'). Aborting before touching anything." >&2
   exit 1
 fi
 

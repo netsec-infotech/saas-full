@@ -30,7 +30,7 @@ The installer:
 If it says it **could not detect how the app is restarted**, it shows the `pm2` process list. Run it again with the names from that list:
 
 ```bash
-bash .github/scripts/install-auto-deploy.sh "pm2 reload <frontend-name> <backend-name>"
+bash .github/scripts/install-auto-deploy.sh "pm2 reload <frontend-name> && pm2 reload <backend-name>"
 ```
 
 Run the installer as the same user that normally runs the site (usually the one you're logged in as).
@@ -81,7 +81,7 @@ Same page → **Variables**:
 
 | Variable | Example | Required |
 |---|---|---|
-| `DEPLOY_RESTART_CMD` | `pm2 reload evegah-backend evegah-frontend` | yes |
+| `DEPLOY_RESTART_CMD` | `pm2 reload evegah-backend-saas && pm2 reload evegah-frontend` | yes |
 | `DEPLOY_ENABLED` | `true` | yes — turns deploys on |
 | `DEPLOY_PATH` | `/home/evegah/saas-full` | no (this is the default) |
 | `DEPLOY_PORT` | `22` | no |
