@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import path from "path";
 
 const nextConfig: NextConfig = {
   async redirects() {
@@ -26,6 +27,8 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Keep build file tracing inside frontend/ (a package-lock.json higher up the server confuses it)
+  outputFileTracingRoot: path.join(__dirname),
 };
 
 export default nextConfig;
