@@ -31,11 +31,28 @@ function isDuplicateReceipt(cleanMobile, invoiceNo) {
     }
   }
 
-  if (RECENT_RECEIPTS.has(key)) {
-    return true;
-  }
-  RECENT_RECEIPTS.set(key, now);
-  return false;
+  return RECENT_RECEIPTS.has(key);
+}
+
+function markReceiptDelivered(cleanMobile, invoiceNo) {
+  if (!invoiceNo) return;
+  RECENT_RECEIPTS.set(`${cleanMobile}:${invoiceNo}`, Date.now());
+}
+
+async function logWhatsAppDelivery({ mobile, invoiceNo, status, messageId, errorDetail }) {
+  try {
+    await db.query(
+      `INSERT INTO audit_logs (action, module, target_id, details, status, created_at)
+       VALUES ($1, $2, $3, $4, $5, NOW())`,
+      [
+        'WHATSAPP_RECEIPT_DISPATCH',
+        'WhatsApp',
+        String(invoiceNo || mobile),
+        JSON.stringify({ mobile, invoiceNo, messageId: messageId || null, error: errorDetail || null }),
+        status === 'success' ? 'Success' : 'Failed',
+      ]
+    );
+  } catch (_) {}
 }
 
 /**
@@ -164,28 +181,47 @@ async function sendWhatsAppReceipt(firstArg, secondArg = {}) {
     }
   };
 
-  try {
-    console.log(`[WhatsApp] Sending payment receipt to ${cleanMobile} via template "${templateName}"...`);
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    });
+  let lastError = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      console.log(`[WhatsApp] Sending payment receipt to ${cleanMobile} via template "${templateName}" (attempt ${attempt})...`);
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
 
-    const result = await response.json();
-    if (!response.ok) {
-      console.error('[WhatsApp] Meta API error:', result);
-      return { status: 'error', error: result };
+      const result = await response.json();
+      const messageId = result?.messages?.[0]?.id;
+      if (!response.ok || !messageId) {
+        lastError = result;
+        console.error(`[WhatsApp] Meta API error (attempt ${attempt}):`, result);
+        if (response.status >= 500 && attempt < 2) {
+          await new Promise(r => setTimeout(r, 800));
+          continue;
+        }
+        await logWhatsAppDelivery({ mobile: cleanMobile, invoiceNo: displayInvNo, status: 'error', errorDetail: result });
+        return { status: 'error', delivered: false, error: result };
+      }
+
+      markReceiptDelivered(cleanMobile, invoice_no || displayInvNo);
+      await logWhatsAppDelivery({ mobile: cleanMobile, invoiceNo: displayInvNo, status: 'success', messageId });
+      console.log('[WhatsApp] Receipt sent successfully! Meta Message ID:', messageId);
+      return { status: 'success', delivered: true, message_id: messageId, data: result };
+    } catch (err) {
+      lastError = err.message;
+      console.error(`[WhatsApp] Send error (attempt ${attempt}):`, err.message);
+      if (attempt < 2) {
+        await new Promise(r => setTimeout(r, 800));
+        continue;
+      }
     }
-    console.log('[WhatsApp] Receipt sent successfully! Meta Message ID:', result?.messages?.[0]?.id);
-    return { status: 'success', data: result };
-  } catch (err) {
-    console.error('[WhatsApp] Send error:', err.message);
-    return { status: 'error', message: err.message };
   }
+  await logWhatsAppDelivery({ mobile: cleanMobile, invoiceNo: displayInvNo, status: 'error', errorDetail: lastError });
+  return { status: 'error', delivered: false, message: String(lastError || 'WhatsApp delivery failed') };
 }
 
 /**

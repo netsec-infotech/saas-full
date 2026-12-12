@@ -119,6 +119,8 @@ export default function BatterySwapPage() {
 
   const [vehicleIdInput, setVehicleIdInput] = useState("");
   const [batteryReturnInput, setBatteryReturnInput] = useState("");
+  const [returnBatterySoc, setReturnBatterySoc] = useState<string>("");
+  const [swapBatterySoc, setSwapBatterySoc] = useState<string>("");
   const [pricingType, setPricingType] = useState<"free" | "manual">("manual");
   const [swapCharge, setSwapCharge] = useState("150");
   const [timeIn, setTimeIn] = useState(nowTimeHHMM);
@@ -291,8 +293,30 @@ export default function BatterySwapPage() {
       setErrorMsg("Please search and select an active rider or enter a Vehicle ID.");
       return;
     }
+    if (!batteryReturnInput.trim()) {
+      setErrorMsg("Please select the Return Battery.");
+      return;
+    }
+    const retSocNum = Number(returnBatterySoc);
+    if (![10, 20, 30, 40, 50].includes(retSocNum)) {
+      setErrorMsg("Please select a valid Return Battery SOC (10%, 20%, 30%, 40%, or 50%).");
+      return;
+    }
     if (!selectedNewBat) {
       setErrorMsg("Please select a charged replacement battery.");
+      return;
+    }
+    const swpSocNum = Number(swapBatterySoc);
+    if (![50, 60, 70, 80, 90, 100].includes(swpSocNum)) {
+      setErrorMsg("Please select a valid Swap Battery SOC (50%, 60%, 70%, 80%, 90%, or 100%).");
+      return;
+    }
+    if (!timeIn || !timeOut) {
+      setErrorMsg("Please enter Time In and Time Out.");
+      return;
+    }
+    if (!technicianName.trim()) {
+      setErrorMsg("Please enter Technician Name.");
       return;
     }
     setSubmitting(true);
@@ -311,9 +335,9 @@ export default function BatterySwapPage() {
         rider_mobile: selectedRider?.mobile || "",
         vehicle_number: vehicleIdInput.trim() || selectedRider?.vehicle_id || "",
         old_battery_id: batteryReturnInput.trim() || selectedRider?.battery_id || "",
-        old_battery_soc: removedBatteryObj?.soc ?? 18,
+        old_battery_soc: retSocNum,
         new_battery_id: selectedNewBat.battery_id,
-        new_battery_soc: selectedNewBat.soc ?? 98,
+        new_battery_soc: swpSocNum,
         amount: finalAmount,
         is_free: pricingType === "free",
         time_in: timeIn,
@@ -337,6 +361,8 @@ export default function BatterySwapPage() {
         setNotes("");
         setSelectedNewBat(null);
         setBatteryQuery("");
+        setReturnBatterySoc("");
+        setSwapBatterySoc("");
         fetchSwapData(activeZone);
         if (typeof BroadcastChannel !== "undefined") {
           const bc = new BroadcastChannel("evegah_live_sync");
@@ -504,20 +530,45 @@ export default function BatterySwapPage() {
 
                     {/* Battery Return (Depleted) */}
                     <div className="bs-field">
-                      <label className="bs-lbl">Battery Return (Depleted)</label>
+                      <label className="bs-lbl">Battery Return (Depleted) *</label>
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <input
-                          type="text"
+                        <select
                           className="bs-inp-plain"
-                          placeholder="Battery ID returned"
                           value={batteryReturnInput}
                           onChange={(e) => setBatteryReturnInput(e.target.value)}
-                        />
-                        {removedBatteryObj && (
-                          <span className="bs-soc-tag red" style={{ whiteSpace: "nowrap" }}>
-                            SOC: {removedBatteryObj.soc ?? 18}%
-                          </span>
-                        )}
+                        >
+                          {!selectedRider ? (
+                            <option value="">-- Select a rider first --</option>
+                          ) : !selectedRider.battery_id ? (
+                            <option value="">-- No battery assigned to this rider --</option>
+                          ) : (
+                            <>
+                              <option value="">-- Select Assigned Battery --</option>
+                              {(() => {
+                                const assignedBat = batteries.find((b) => b.battery_id === selectedRider.battery_id);
+                                return (
+                                  <option value={selectedRider.battery_id}>
+                                    {selectedRider.battery_id} (Assigned to {selectedRider.rider_name}{assignedBat?.zone ? ` • ${assignedBat.zone}` : ""})
+                                  </option>
+                                );
+                              })()}
+                            </>
+                          )}
+                        </select>
+                        <select
+                          className="bs-inp-plain"
+                          style={{ maxWidth: 135 }}
+                          value={returnBatterySoc}
+                          onChange={(e) => setReturnBatterySoc(e.target.value)}
+                          aria-label="Return Battery SOC"
+                        >
+                          <option value="">Return SOC *</option>
+                          {[10, 20, 30, 40, 50].map((v) => (
+                            <option key={v} value={String(v)}>
+                              {v}%
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     </div>
 
@@ -555,6 +606,15 @@ export default function BatterySwapPage() {
                                 onClick={() => {
                                   setSelectedNewBat(b);
                                   setBatteryQuery(b.battery_id);
+                                  const rawSoc = Number(b.soc || 0);
+                                  const allowed = [50, 60, 70, 80, 90, 100];
+                                  if (allowed.includes(rawSoc)) {
+                                    setSwapBatterySoc(String(rawSoc));
+                                  } else if (rawSoc >= 50) {
+                                    setSwapBatterySoc(String(Math.min(100, Math.max(50, Math.round(rawSoc / 10) * 10))));
+                                  } else {
+                                    setSwapBatterySoc("");
+                                  }
                                   setBatteryDdOpen(false);
                                 }}
                               >
@@ -567,14 +627,27 @@ export default function BatterySwapPage() {
                       )}
                     </div>
 
-                    {/* Selected Battery (Charged) */}
+                    {/* Selected Battery (Charged) & Swap SOC */}
                     <div className="bs-field">
-                      <label className="bs-lbl">Selected Battery (Charged)</label>
-                      <div className="bs-bat-pill charged">
-                        <span>{selectedNewBat?.battery_id || "Select new battery"}</span>
-                        <span className="bs-soc-tag green">
-                          {selectedNewBat ? `SOC: ${selectedNewBat.soc ?? 100}%` : "—"}
-                        </span>
+                      <label className="bs-lbl">Swap Battery SOC *</label>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <div className="bs-bat-pill charged" style={{ flex: 1 }}>
+                          <span>{selectedNewBat?.battery_id || "Select new battery"}</span>
+                        </div>
+                        <select
+                          className="bs-inp-plain"
+                          style={{ maxWidth: 135 }}
+                          value={swapBatterySoc}
+                          onChange={(e) => setSwapBatterySoc(e.target.value)}
+                          aria-label="Swap Battery SOC"
+                        >
+                          <option value="">Swap SOC *</option>
+                          {[50, 60, 70, 80, 90, 100].map((v) => (
+                            <option key={v} value={String(v)}>
+                              {v}%
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     </div>
 

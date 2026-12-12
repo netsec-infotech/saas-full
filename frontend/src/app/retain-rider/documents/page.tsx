@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import CameraCaptureModal from '@/components/CameraCaptureModal';
+import { api, getBaseUrl } from '@/lib/api';
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -303,7 +304,60 @@ export default function RetainRiderDocumentsPage() {
 
   const riderName = rider?.name || rider?.fullName || 'Returning Rider';
   const riderId = rider?.id || rider?.riderId || '—';
+  const riderPhone = rider?.phone || rider?.mobile || '';
   const initials = riderName.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase() || 'RR';
+
+  const [kycDocsList, setKycDocsList] = useState<{ name: string; note: string; url: string; kind: string; status: string }[]>([]);
+  const [previewDoc, setPreviewDoc] = useState<{ name: string; url: string } | null>(null);
+  const [otherDocData, setOtherDocData] = useState<string>(() => {
+    if (typeof window !== 'undefined') return localStorage.getItem('evegah_retain_doc_other') || '';
+    return '';
+  });
+  const [otherDocName, setOtherDocName] = useState<string>(() => {
+    if (typeof window !== 'undefined') return localStorage.getItem('evegah_retain_doc_other_name') || '';
+    return '';
+  });
+
+  useEffect(() => {
+    if (!riderPhone) return;
+    api.get(`/renters/profile?mobile=${encodeURIComponent(riderPhone)}`)
+      .then((res: any) => {
+        const docs = res?.data?.documents || res?.documents || [];
+        if (Array.isArray(docs) && docs.length > 0) {
+          const mapped = docs.map((d: any) => {
+            const rawUrl = String(d.url || d.file_url || '');
+            const fullUrl = rawUrl.startsWith('http') || rawUrl.startsWith('data:')
+              ? rawUrl
+              : (rawUrl ? `${getBaseUrl().replace(/\/api$/, '')}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}` : '');
+            return {
+              name: d.file_name || d.title || d.kind || 'KYC Document',
+              note: d.kind || 'Verified Document',
+              url: fullUrl,
+              kind: d.kind || '',
+              status: d.status || 'Verified',
+            };
+          });
+          setKycDocsList(mapped);
+        }
+      })
+      .catch(() => {});
+  }, [riderPhone]);
+
+  const handleOtherDocUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      setOtherDocData(result);
+      setOtherDocName(file.name);
+      try {
+        localStorage.setItem('evegah_retain_doc_other', result);
+        localStorage.setItem('evegah_retain_doc_other_name', file.name);
+      } catch (_) {}
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleCapturePhoto = (base64: string) => {
     if (!activeCameraSlot) return;
@@ -374,15 +428,21 @@ export default function RetainRiderDocumentsPage() {
                     <div className="rr-sec-hdr"><IFile /> KYC Documents</div>
                     <div className="rr-sec-sub">Existing documents from previous registration</div>
                     <div style={{ marginBottom: 24 }}>
-                      {KYC_DOCS.map(d => (
-                        <div key={d.name} className="rr-doc-row">
+                      {(kycDocsList.length > 0 ? kycDocsList : KYC_DOCS.map(d => ({ ...d, url: '', kind: d.name, status: 'Verified' }))).map((d, idx) => (
+                        <div key={`${d.name}-${idx}`} className="rr-doc-row">
                           <div className="rr-doc-left">
                             <div className="rr-doc-ic"><IFile /></div>
                             <div><div className="rr-doc-name">{d.name}</div><div className="rr-doc-note">{d.note}</div></div>
                           </div>
                           <div className="rr-doc-right">
-                            <span className="rr-status-badge rr-status-ok"><ICheck s={11} /> Verified</span>
-                            <button className="rr-view-btn"><IEye /> View</button>
+                            <span className="rr-status-badge rr-status-ok"><ICheck s={11} /> {d.status || 'Verified'}</span>
+                            <button
+                              type="button"
+                              className="rr-view-btn"
+                              onClick={() => setPreviewDoc({ name: d.name, url: d.url })}
+                            >
+                              <IEye /> View
+                            </button>
                           </div>
                         </div>
                       ))}
@@ -461,6 +521,45 @@ export default function RetainRiderDocumentsPage() {
                       })}
                     </div>
 
+                    {/* Optional Other Documents Section */}
+                    <div style={{ marginTop: 24, padding: 14, borderRadius: 12, border: '1.5px dashed #CBD5E1', background: '#F8FAFC' }}>
+                      <div className="rr-sec-hdr">📄 Other Documents <span style={{ fontSize: 11, fontWeight: 600, color: '#64748B', marginLeft: 6 }}>(Optional)</span></div>
+                      <div className="rr-sec-sub">Upload any additional supporting document if needed. This field is optional and can be skipped.</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 8 }}>
+                        <input
+                          type="file"
+                          accept="image/*,.pdf"
+                          onChange={handleOtherDocUpload}
+                          style={{ fontSize: 12 }}
+                        />
+                        {otherDocData && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span style={{ fontSize: 12, fontWeight: 700, color: '#16A34A' }}>✓ {otherDocName || 'Uploaded'}</span>
+                            <button
+                              type="button"
+                              className="rr-view-btn"
+                              onClick={() => setPreviewDoc({ name: otherDocName || 'Other Document', url: otherDocData })}
+                            >
+                              <IEye /> Preview
+                            </button>
+                            <button
+                              type="button"
+                              className="rr-view-btn"
+                              onClick={() => {
+                                setOtherDocData('');
+                                setOtherDocName('');
+                                localStorage.removeItem('evegah_retain_doc_other');
+                                localStorage.removeItem('evegah_retain_doc_other_name');
+                              }}
+                              style={{ color: '#DC2626', borderColor: '#FCA5A5' }}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
                     {/* Rider Signature Section */}
                     <div style={{ marginTop: 28 }}>
                       <div className="rr-sec-hdr">✍️ Rider Signature</div>
@@ -528,6 +627,61 @@ export default function RetainRiderDocumentsPage() {
           onCapture={handleCapturePhoto}
           onClose={() => setActiveCameraSlot(null)}
         />
+      )}
+      {previewDoc && (
+        <div
+          style={{
+            position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.72)', zIndex: 1200,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20
+          }}
+          onClick={() => setPreviewDoc(null)}
+        >
+          <div
+            style={{
+              background: '#fff', borderRadius: 16, maxWidth: 680, width: '100%', padding: 20,
+              boxShadow: '0 20px 50px rgba(0,0,0,0.3)', maxHeight: '90vh', display: 'flex', flexDirection: 'column', gap: 12
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #E2E8F0', paddingBottom: 10 }}>
+              <div style={{ fontSize: 15, fontWeight: 800, color: '#0F172A' }}>{previewDoc.name}</div>
+              <button
+                type="button"
+                onClick={() => setPreviewDoc(null)}
+                style={{ border: 'none', background: '#F1F5F9', borderRadius: 8, padding: '6px 12px', fontWeight: 700, cursor: 'pointer' }}
+              >
+                ✕ Close
+              </button>
+            </div>
+            {previewDoc.url ? (
+              <div style={{ overflow: 'auto', textAlign: 'center', maxHeight: '70vh' }}>
+                {previewDoc.url.toLowerCase().includes('.pdf') || previewDoc.url.startsWith('data:application/pdf') ? (
+                  <iframe src={previewDoc.url} title={previewDoc.name} style={{ width: '100%', height: '65vh', border: 'none', borderRadius: 8 }} />
+                ) : (
+                  <img src={previewDoc.url} alt={previewDoc.name} style={{ maxWidth: '100%', maxHeight: '65vh', borderRadius: 8, objectFit: 'contain' }} />
+                )}
+                <div style={{ marginTop: 12 }}>
+                  <a
+                    href={previewDoc.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    download={previewDoc.name}
+                    style={{
+                      display: 'inline-block', padding: '8px 16px', background: '#2A195C', color: '#fff',
+                      borderRadius: 8, fontSize: 12.5, fontWeight: 700, textDecoration: 'none'
+                    }}
+                  >
+                    Open / Download Document
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <div style={{ padding: 32, textAlign: 'center', color: '#64748B', fontSize: 13 }}>
+                KYC status is verified on file, but no previewable document image/PDF URL is attached to this record yet.
+              </div>
+            )}
+          </div>
+        </div>
       )}
     </>
   );

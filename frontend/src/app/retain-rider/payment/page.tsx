@@ -6,6 +6,7 @@ import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import { QRCodeSVG } from 'qrcode.react';
 import { api } from '@/lib/api';
+import SplitPaymentWidget, { SplitPaymentValues, validateSplitPayment, buildPaymentComponents } from '@/components/SplitPaymentWidget';
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -254,7 +255,20 @@ export default function RetainRiderPaymentPage() {
   const router = useRouter();
   const [rider, setRider] = useState<any>(null);
   const [rental, setRental] = useState<any>(null);
-  const [payMethod, setPayMethod] = useState<'payu' | 'split' | 'cash' | 'wallet'>('payu');
+  const [payMethod, setPayMethod] = useState<'payu' | 'company_qr' | 'split' | 'cash'>('payu');
+  const [companyQrUtr, setCompanyQrUtr] = useState('');
+  const [companyQrConfirmed, setCompanyQrConfirmed] = useState(false);
+  const [splitState, setSplitState] = useState<SplitPaymentValues>({
+    useCash: true,
+    usePayu: true,
+    useQr: false,
+    cashAmount: 0,
+    payuAmount: 0,
+    qrAmount: 0,
+    cashVoucher: '',
+    qrUtr: '',
+    qrConfirmed: false,
+  });
 
   // Amounts
   const [baseRent, setBaseRent] = useState(0);
@@ -328,8 +342,12 @@ export default function RetainRiderPaymentPage() {
 
   // Zero GST Total
   const totalPayable = Math.max(0, baseRent + deposit - discount);
-  const clampedCash = Math.min(totalPayable, Math.max(0, cashAmount));
-  const onlineAmount = Math.max(0, totalPayable - clampedCash);
+  const clampedCash = payMethod === 'split'
+    ? (splitState.useCash ? Number(splitState.cashAmount || 0) : 0)
+    : (payMethod === 'cash' ? totalPayable : 0);
+  const onlineAmount = payMethod === 'split'
+    ? (splitState.usePayu ? Number(splitState.payuAmount || 0) : 0)
+    : (payMethod === 'payu' ? totalPayable : 0);
 
   // Real Dynamic PayU QR Code & Checkout for Split Online Portion
   useEffect(() => {
@@ -570,29 +588,45 @@ export default function RetainRiderPaymentPage() {
 
   const isPaymentComplete =
     payMethod === 'cash' ||
-    payMethod === 'wallet' ||
     (payMethod === 'payu' && payuVerified) ||
-    (payMethod === 'split' && (onlineAmount <= 0 || payuVerified));
+    (payMethod === 'company_qr' && companyQrConfirmed) ||
+    (payMethod === 'split' && validateSplitPayment(totalPayable, splitState, payuVerified) === null);
 
   const handleContinue = () => {
+    if (payMethod === 'split') {
+      const err = validateSplitPayment(totalPayable, splitState, payuVerified);
+      if (err) {
+        alert(err);
+        return;
+      }
+    }
+    if (payMethod === 'company_qr' && !companyQrConfirmed) {
+      alert('Please confirm that the Company QR payment has been received.');
+      return;
+    }
     if (!isPaymentComplete) return;
     if (typeof window !== 'undefined') {
       const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const finalVoucher = cashReceipt || `CSH-VCHR-${todayStr}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const finalVoucher = (splitState.cashVoucher || cashReceipt) || `CSH-VCHR-${todayStr}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const components = payMethod === 'split' ? buildPaymentComponents(splitState, splitTxId) : undefined;
+      const pmLabel = payMethod === 'cash' ? 'Cash' : (payMethod === 'payu' ? 'PayU' : (payMethod === 'company_qr' ? 'Company QR' : 'Split'));
       const paymentData = {
         base_rent: baseRent,
         deposit_amount: deposit,
         discount_amount: discount,
         total_payable: totalPayable,
-        payment_method: payMethod === 'cash' ? 'Cash' : (payMethod === 'payu' ? 'PayU' : (payMethod === 'split' ? 'Split' : 'Wallet')),
-        payment_mode: payMethod === 'cash' ? 'Cash' : (payMethod === 'payu' ? 'PayU' : (payMethod === 'split' ? 'Split' : 'Wallet')),
+        payment_method: pmLabel,
+        payment_mode: pmLabel,
+        payment_components: components,
         cash_amount: payMethod === 'split' ? clampedCash : payMethod === 'cash' ? totalPayable : 0,
-        online_amount: payMethod === 'split' ? onlineAmount : payMethod === 'payu' ? totalPayable : 0,
+        online_amount: payMethod === 'split' ? onlineAmount : (payMethod === 'payu' || payMethod === 'company_qr') ? totalPayable : 0,
         collector_name: staffCollector,
-        cash_voucher_number: (payMethod === 'cash' || payMethod === 'split') ? finalVoucher : null,
-        voucher_number: (payMethod === 'cash' || payMethod === 'split') ? finalVoucher : null,
-        cash_receipt: (payMethod === 'cash' || payMethod === 'split') ? finalVoucher : null,
-        transaction_id: (payMethod === 'cash' || payMethod === 'split') ? finalVoucher : (payuTxId || `PAYU-${Date.now()}`),
+        cash_voucher_number: (payMethod === 'cash' || (payMethod === 'split' && splitState.useCash)) ? finalVoucher : null,
+        voucher_number: (payMethod === 'cash' || (payMethod === 'split' && splitState.useCash)) ? finalVoucher : null,
+        cash_receipt: (payMethod === 'cash' || (payMethod === 'split' && splitState.useCash)) ? finalVoucher : null,
+        company_qr_utr: payMethod === 'company_qr' ? companyQrUtr : (payMethod === 'split' ? splitState.qrUtr : null),
+        company_qr_confirmed: payMethod === 'company_qr' ? companyQrConfirmed : (payMethod === 'split' ? splitState.qrConfirmed : false),
+        transaction_id: payMethod === 'cash' ? finalVoucher : (payMethod === 'company_qr' ? (companyQrUtr || `CQR-${Date.now()}`) : (payuTxId || splitTxId || `PAYU-${Date.now()}`)),
         payu_tx_id: payMethod === 'split' ? splitTxId : payuTxId,
         payu_verified: payuVerified,
         coupon_code: couponApplied ? coupon : null,
@@ -656,10 +690,10 @@ export default function RetainRiderPaymentPage() {
 
                     <div className="rr-pm-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
                       {[
-                        { id: 'payu', name: 'PayU (Primary)', sub: 'Cards, NetBanking, UPI QR', icon: <ICard /> },
-                        { id: 'split', name: 'Split (Cash + QR)', sub: 'Pay partly in cash & balance online', icon: <ICard /> },
-                        { id: 'cash', name: 'Cash Collection', sub: 'Hand-to-hand desk collection', icon: <IWallet /> },
-                        { id: 'wallet', name: 'Fleet Balance', sub: 'Adjust from rider account', icon: <IWallet /> },
+                        { id: 'payu', name: 'Online – PayU', sub: 'Cards, NetBanking, UPI QR', icon: <ICard /> },
+                        { id: 'company_qr', name: 'Online – Company QR', sub: 'Scan company QR & enter UTR', icon: <ICard /> },
+                        { id: 'cash', name: 'Cash', sub: 'Hand-to-hand desk collection', icon: <IWallet /> },
+                        { id: 'split', name: 'Split Payment', sub: 'Cash + PayU + Company QR', icon: <ICard /> },
                       ].map(m => (
                         <div
                           key={m.id}
@@ -743,99 +777,62 @@ export default function RetainRiderPaymentPage() {
                       </div>
                     )}
 
-                    {/* Split Payment */}
-                    {payMethod === 'split' && (
-                      <div className="pm-split-box">
-                        <div style={{ fontSize: 13, fontWeight: 700, color: '#1E293B', marginBottom: 12 }}>
-                          ⚖️ Split Payment (Cash + Online PayU QR)
+                    {/* Company QR */}
+                    {payMethod === 'company_qr' && (
+                      <div className="icici-qr-card" style={{ textAlign: 'center', marginBottom: 16 }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#EFF6FF', color: '#1D4ED8', padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 700, marginBottom: 12 }}>
+                          EVEGAH COMPANY QR
                         </div>
-                        <div className="pm-split-grid">
-                          <div className="pm-fld">
-                            <label>Cash Collected (₹)</label>
-                            <input
-                              type="number"
-                              className="nr-inp"
-                              min={0}
-                              max={totalPayable}
-                              value={cashAmount === 0 ? '' : cashAmount}
-                              placeholder="Enter cash portion"
-                              onChange={e => setCashAmount(Math.max(0, Math.min(totalPayable, Number(e.target.value) || 0)))}
-                            />
-                          </div>
-                          <div className="pm-fld">
-                            <label>Remaining Online Portion (₹)</label>
-                            <input
-                              className="nr-inp"
-                              readOnly
-                              style={{ background: '#F1F5F9', fontWeight: 700, color: '#2A195C' }}
-                              value={`₹${onlineAmount.toFixed(2)}`}
-                            />
-                          </div>
-                        </div>
-                        <div className="pm-fld" style={{ marginTop: 10 }}>
-                          <label>Collected By</label>
-                          <input
-                            className="nr-inp"
-                            value={staffCollector}
-                            onChange={e => setStaffCollector(e.target.value)}
+                        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
+                          <img
+                            src="/evegah-icici-qr.jpg"
+                            alt="Evegah Company QR Code"
+                            style={{ width: 220, height: 'auto', borderRadius: 12, border: '1px solid #CBD5E1', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
                           />
                         </div>
-
-                        {onlineAmount > 0 && (
-                          <div className="payu-qr-card" style={{ marginTop: 14 }}>
-                            <div className="payu-badge">💳 PAYU QR FOR ONLINE BALANCE</div>
-                            <div className="icici-qr-frame">
-                              {splitQrString ? (
-                                <QRCodeSVG
-                                  value={splitQrString}
-                                  size={150}
-                                  level="M"
-                                  includeMargin={false}
-                                />
-                              ) : (
-                                <div style={{ width: 150, height: 150, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF', fontSize: 12 }}>
-                                  Generating PayU QR...
-                                </div>
-                              )}
-                            </div>
-                            <div className="payu-vpa-txt">Pay Online Portion: ₹{onlineAmount.toFixed(2)}</div>
-                            <div className="payu-ref-txt">Txn Ref: {splitTxId || 'EVG-SPL-PENDING'}</div>
-
-                            <div className="icici-status-box" style={{ maxWidth: 320 }}>
-                              {payuVerified ? (
-                                <div className="icici-verified-badge" style={{ borderColor: '#059669', color: '#047857' }}>
-                                  <span>✓</span> Balance Verified via PayU Server
-                                </div>
-                              ) : (
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', width: '100%' }}>
-                                  <button
-                                    type="button"
-                                    onClick={handleInitiatePayU}
-                                    disabled={isInitiatingPayU || onlineAmount <= 0}
-                                    style={{
-                                      width: '100%',
-                                      background: '#2A195C',
-                                      color: '#FFFFFF',
-                                      border: 'none',
-                                      borderRadius: '10px',
-                                      padding: '10px 18px',
-                                      fontSize: '13.5px',
-                                      fontWeight: 700,
-                                      cursor: (isInitiatingPayU || onlineAmount <= 0) ? 'not-allowed' : 'pointer',
-                                    }}
-                                  >
-                                    {isInitiatingPayU ? 'Initiating PayU...' : `Pay ₹${onlineAmount.toFixed(2)}`}
-                                  </button>
-                                  <div className="icici-pulse-badge" style={{ background: '#F0FDF4', borderColor: '#BBF7D0', color: '#047857', width: '100%' }}>
-                                    <span className="payu-pulse-dot" />
-                                    <span>{isCheckingPayU ? 'Verifying with PayU Server...' : 'Awaiting balance PayU payment...'}</span>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        )}
+                        <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>
+                          Amount to Pay: ₹{totalPayable.toFixed(2)}
+                        </div>
+                        <div style={{ fontSize: 11.5, color: '#475569', marginTop: 4 }}>
+                          Merchant: <strong>evegah mobile</strong> (8980966677) • A/C: 000305022706 • IFSC: ICIC0000003
+                        </div>
+                        <div className="pm-fld" style={{ textAlign: 'left', marginTop: 14 }}>
+                          <label>UTR / UPI Reference Number</label>
+                          <input
+                            className="nr-inp"
+                            placeholder="Enter 12-digit UTR or UPI reference"
+                            value={companyQrUtr}
+                            onChange={(e) => setCompanyQrUtr(e.target.value)}
+                          />
+                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 12.5, fontWeight: 600, color: '#0F172A', cursor: 'pointer', justifyContent: 'center' }}>
+                          <input
+                            type="checkbox"
+                            checked={companyQrConfirmed}
+                            onChange={(e) => setCompanyQrConfirmed(e.target.checked)}
+                            style={{ width: 16, height: 16, accentColor: '#2A195C' }}
+                          />
+                          I confirm ₹{totalPayable.toFixed(2)} has been received via Online Company QR
+                        </label>
                       </div>
+                    )}
+
+                    {/* Split Payment */}
+                    {payMethod === 'split' && (
+                      <SplitPaymentWidget
+                        totalPayable={totalPayable}
+                        values={splitState}
+                        onChange={setSplitState}
+                        payuQrString={splitQrString}
+                        payuTxId={splitTxId}
+                        payuCheckoutUrl={splitCheckoutUrl}
+                        payuVerified={payuVerified}
+                        isCheckingPayU={isCheckingPayU}
+                        onOpenPayuCheckout={(url) => {
+                          setPopupCheckoutUrl(url);
+                          setShowPayuPopup(true);
+                        }}
+                      />
                     )}
 
                     {/* Cash Collection */}
@@ -889,21 +886,7 @@ export default function RetainRiderPaymentPage() {
                       </div>
                     )}
 
-                    {/* Fleet Balance / Wallet */}
-                    {payMethod === 'wallet' && (
-                      <div style={{ background: '#F8FAFC', border: '1.5px solid #CBD5E1', borderRadius: 12, padding: '18px', marginBottom: 18 }}>
-                        <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A', marginBottom: 10 }}>💳 Rider Fleet / Wallet Balance</div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#fff', border: '1px solid #E2E8F0', borderRadius: 10, padding: '12px 16px' }}>
-                          <div>
-                            <div style={{ fontSize: 11, color: '#64748B', fontWeight: 600 }}>AVAILABLE WALLET BALANCE</div>
-                            <div style={{ fontSize: 20, fontWeight: 800, color: '#16A34A', marginTop: 2 }}>₹2,500.00</div>
-                          </div>
-                          <span style={{ background: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', borderRadius: 6, fontSize: 11.5, fontWeight: 700, padding: '4px 10px' }}>
-                            Sufficient Balance Available
-                          </span>
-                        </div>
-                      </div>
-                    )}
+
 
                     {/* Coupons */}
                     <div style={{ marginTop: 16 }}>

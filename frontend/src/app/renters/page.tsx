@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import { api } from '@/lib/api';
+import { formatDateDDMMYYYY } from '@/utils/dateFormat';
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap');
@@ -1126,7 +1127,7 @@ export default function RentersPage() {
     const formatRupees = (num: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(num).replace('INR', '₹').trim();
 
     const now = new Date();
-    const formattedDate = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const formattedDate = formatDateDDMMYYYY(now);
     const formattedTime = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
     const dateTimeString = `${formattedDate}, ${formattedTime}`;
 
@@ -1508,7 +1509,7 @@ export default function RentersPage() {
       }
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return { date: dateStr, time: '' };
-      const date = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const date = formatDateDDMMYYYY(d);
       const hours = d.getHours();
       const minutes = d.getMinutes();
       const isUtcMidnight = String(dateStr).includes('18:30:00') || String(dateStr).includes('00:00:00');

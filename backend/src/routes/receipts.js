@@ -20,26 +20,24 @@ function fmtDateTime(val) {
   if (!val) return '—';
   const d = new Date(val);
   if (isNaN(d.getTime())) return String(val);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  const datePart = `${dd}/${mm}/${yyyy}`;
   const iso = d.toISOString();
   const isMidnight =
     (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0) ||
     iso.endsWith('00:00:00.000Z') ||
     iso.endsWith('18:30:00.000Z');
   if (isMidnight) {
-    return d.toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
+    return datePart;
   }
-  return d.toLocaleString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
+  const timePart = d.toLocaleTimeString('en-IN', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: true,
   });
+  return `${datePart}, ${timePart}`;
 }
 
 function computeDurationLabel(start, end, pkgName) {
@@ -101,8 +99,10 @@ async function findReceiptData(identifier) {
       ).catch(() => ({ rows: [] }));
       if (sigRes.rows[0]?.url) signatureUrl = sigRes.rows[0].url;
 
+      const isRetain = String(r.status || '').toLowerCase().includes('retain') || String(r.booking_source || '').toLowerCase().includes('retain');
       return {
         type: 'renter',
+        receipt_kind: isRetain ? 'Retain Ride Receipt' : 'Ride Rental Receipt',
         invoice_no: r.ride_id || r.rider_id || `INV-${String(r.id).slice(-6)}`,
         ride_id: r.ride_id || r.rider_id || String(r.id),
         rider_id: r.rider_id || '',
@@ -218,12 +218,23 @@ async function findReceiptData(identifier) {
       const pt = ptResult.rows[0];
       const amt = parseFloat(pt.amount || 0);
       const isSuccess = String(pt.status || '').toUpperCase() === 'SUCCESS' || String(pt.status || '').toLowerCase() === 'paid';
+      const purposeLower = String(pt.purpose || '').toLowerCase();
+      const isExtend = purposeLower.includes('extend') || String(pt.transaction_id || '').startsWith('EXT-');
+      const isRetain = purposeLower.includes('retain') || String(pt.transaction_id || '').startsWith('RET-');
+
+      // Extract optional metadata encoded in purpose e.g. "Extend Ride (+2 Days) | Deposit Carried Forward: ₹1000"
+      const depMatch = String(pt.purpose || '').match(/Deposit Carried Forward:\s*₹?([\d,.]+)/i);
+      const carriedDeposit = depMatch ? parseFloat(depMatch[1].replace(/,/g, '')) : 0;
+      const durMatch = String(pt.purpose || '').match(/\(([^)]+)\)/);
+      const extDuration = durMatch ? durMatch[1] : 'Extension';
+
       return {
         type: 'transaction',
-        receipt_kind: 'Transaction Receipt',
+        receipt_kind: isExtend ? 'Extend Ride Receipt' : (isRetain ? 'Retain Ride Receipt' : 'Transaction Receipt'),
         tx_id: pt.transaction_id,
         invoice_no: pt.transaction_id || `TXN-${pt.id}`,
         ride_id: pt.ride_id || pt.reference_id || pt.transaction_id,
+        original_ride_id: pt.ride_id || pt.reference_id || '',
         rider_id: pt.rider_id || '',
         date: pt.created_at || new Date(),
         customer_name: pt.customer_name || 'Evegah Rider',
@@ -235,21 +246,22 @@ async function findReceiptData(identifier) {
         vehicle_model: pt.resolved_model || 'Evegah Smart EV',
         vehicle_number: pt.renter_vehicle_id || 'N/A',
         plan: pt.purpose || pt.package_name || 'Payment Transaction',
-        payment_type: pt.purpose || 'Rental Payment',
+        payment_type: isExtend ? 'Ride Extension' : (isRetain ? 'Retain Ride' : (pt.purpose || 'Rental Payment')),
         pickup_zone: pt.zone || 'Assigned Zone',
         pickup_time: pt.rental_start_date || pt.created_at,
         drop_time: pt.return_date || null,
         actual_return_time: null,
-        duration_label: computeDurationLabel(pt.rental_start_date, pt.return_date, pt.purpose),
-        fare: amt,
+        duration_label: isExtend ? extDuration : computeDurationLabel(pt.rental_start_date, pt.return_date, pt.purpose),
+        fare: isExtend ? 0 : amt,
         additional_time_charges: 0,
-        extension_charges: 0,
+        extension_charges: isExtend ? amt : 0,
         late_return_penalty: 0,
         exchange_charges: 0,
         discount: 0,
         coupon_discount: 0,
         tax: 0,
         deposit: 0,
+        carried_deposit: carriedDeposit,
         total: amt,
         amount_paid: isSuccess ? amt : 0,
         outstanding_amount: isSuccess ? 0 : amt,
@@ -340,17 +352,31 @@ router.get('/:id', async (req, res) => {
   const formattedDate = fmtDateTime(data.date);
   const aadhaarDisplay = showFullAadhaar && data.aadhaar_number ? data.aadhaar_number : maskAadhaar(data.aadhaar_number);
 
-  const chargeRows = [
-    { label: 'Base Rental Amount', amount: data.fare, show: true },
-    { label: 'Additional Time Charges', amount: data.additional_time_charges, show: data.additional_time_charges > 0 },
-    { label: 'Extension Charges', amount: data.extension_charges, show: data.extension_charges > 0 },
-    { label: 'Late Return Penalty', amount: data.late_return_penalty, show: data.late_return_penalty > 0 },
-    { label: 'Exchange Charges', amount: data.exchange_charges, show: data.exchange_charges > 0 },
-    { label: 'Discount', amount: -data.discount, show: data.discount > 0, isNeg: true },
-    { label: 'Coupon Discount', amount: -data.coupon_discount, show: data.coupon_discount > 0, isNeg: true },
-    { label: 'Tax (Price is inclusive of GST)', amount: data.tax, show: true, customVal: 'Inclusive of GST' },
-    { label: 'Security Deposit (100% Refundable)', amount: data.deposit, show: data.deposit > 0 },
-  ].filter(r => r.show);
+  const isExtendReceipt = data.receipt_kind === 'Extend Ride Receipt' || requestedType === 'extend';
+  const chargeRows = isExtendReceipt
+    ? [
+        { label: `Extension Rental Charges (${data.duration_label || 'Extension'})`, amount: data.extension_charges || data.total, show: true },
+        { label: 'Coupon Discount', amount: -data.coupon_discount, show: data.coupon_discount > 0, isNeg: true },
+        {
+          label: 'Deposit Adjustment (Carried Forward from Original Ride)',
+          amount: 0,
+          show: (data.carried_deposit || 0) > 0,
+          customVal: `Carried Forward (₹${Number(data.carried_deposit || 0).toFixed(2)})`
+        },
+        { label: 'Additional Security Deposit', amount: data.deposit, show: true },
+        { label: 'Tax (Price is inclusive of GST)', amount: data.tax, show: true, customVal: 'Inclusive of GST' },
+      ].filter(r => r.show)
+    : [
+        { label: 'Base Rental Amount', amount: data.fare, show: true },
+        { label: 'Additional Time Charges', amount: data.additional_time_charges, show: data.additional_time_charges > 0 },
+        { label: 'Extension Charges', amount: data.extension_charges, show: data.extension_charges > 0 },
+        { label: 'Late Return Penalty', amount: data.late_return_penalty, show: data.late_return_penalty > 0 },
+        { label: 'Exchange Charges', amount: data.exchange_charges, show: data.exchange_charges > 0 },
+        { label: 'Discount', amount: -data.discount, show: data.discount > 0, isNeg: true },
+        { label: 'Coupon Discount', amount: -data.coupon_discount, show: data.coupon_discount > 0, isNeg: true },
+        { label: 'Tax (Price is inclusive of GST)', amount: data.tax, show: true, customVal: 'Inclusive of GST' },
+        { label: 'Security Deposit (100% Refundable)', amount: data.deposit, show: data.deposit > 0 },
+      ].filter(r => r.show);
 
   const whatsappText = encodeURIComponent(
     `Hello ${data.customer_name}, here is your official Evegah Mobility Pvt. Ltd. receipt.\nReceipt No: ${data.invoice_no}\nRide ID: ${data.ride_id}\nVehicle: ${data.vehicle_model} (${data.vehicle_number})\nTotal Paid: ₹${data.amount_paid.toFixed(2)}\nSupport: 8980966376 / 18008898791`

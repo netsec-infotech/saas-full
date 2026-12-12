@@ -1317,7 +1317,7 @@ export default function DocumentsPage() {
                     {/* 1. Rider Documents */}
                     <div className="doc-sec-hd">1. Rider Documents</div>
                     <div className="doc-sec-sub">Upload clear copies or capture live camera photos of ID Proof, Address Proof, and Rider Photo.</div>
-                    <div className="doc-grid-3" style={{ marginBottom: 32 }}>
+                    <div className="doc-grid-3" style={{ marginBottom: 20 }}>
                       <DocCard
                         label="ID Proof"
                         sub="Aadhaar / Driving License / Voter ID / Passport"
@@ -1335,6 +1335,16 @@ export default function DocumentsPage() {
                         sub="Recent passport size photo or live camera capture"
                         defaultImg="/rohit_avatar.png"
                         storageKey="evegah_doc_profile"
+                      />
+                    </div>
+
+                    {/* Optional Other Documents */}
+                    <div style={{ marginBottom: 32 }}>
+                      <DocCard
+                        label="Other Documents (Optional)"
+                        sub="Any additional supporting document (Optional — can be skipped)"
+                        defaultImg=""
+                        storageKey="evegah_doc_other"
                       />
                     </div>
 

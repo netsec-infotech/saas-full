@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import { api } from '@/lib/api';
+import { formatDateDDMMYYYY, formatDateTimeDDMMYYYY } from '@/utils/dateFormat';
 
 const RENTALS_CSS = `
 :root {
@@ -115,20 +116,9 @@ function fmtDt(val?: string | null) {
     iso.endsWith('00:00:00.000Z') ||
     iso.endsWith('18:30:00.000Z');
   if (isMidnight) {
-    return d.toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
+    return formatDateDDMMYYYY(d);
   }
-  return d.toLocaleString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  });
+  return formatDateTimeDDMMYYYY(d);
 }
 
 function maskAadhaar(num?: string) {

@@ -7,6 +7,7 @@ import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import { saveDraft, loadDraft } from '@/utils/drafts';
 import { api } from '@/lib/api';
+import SplitPaymentWidget, { SplitPaymentValues, validateSplitPayment, buildPaymentComponents } from '@/components/SplitPaymentWidget';
 
 /* ──────────────────────────────────────────────────────────────
    STEP 3 · PAYMENT & CHARGES  — pixel-perfect
@@ -556,7 +557,7 @@ type PayMethod = 'payu' | 'company_qr' | 'split' | 'cash';
 const PAY_TABS: { id: PayMethod; label: string; icon: React.ReactNode }[] = [
   { id: 'payu', label: 'PayU (Primary Gateway)', icon: <IPayuIcon /> },
   { id: 'company_qr', label: 'Online Company QR', icon: <IUPIIcon /> },
-  { id: 'split', label: 'Split Payment (Cash + PayU)', icon: <ISplitIcon /> },
+  { id: 'split', label: 'Split Payment', icon: <ISplitIcon /> },
   { id: 'cash', label: 'Cash Only', icon: <ICashIcon /> },
 ];
 
@@ -605,6 +606,9 @@ function MethodDetail({
   companyQrConfirmed,
   setCompanyQrConfirmed,
   onGeneratePayU,
+  splitState,
+  setSplitState,
+  onOpenPayuCheckout,
 }: {
   method: PayMethod;
   totalPayable: number;
@@ -626,6 +630,9 @@ function MethodDetail({
   companyQrConfirmed?: boolean;
   setCompanyQrConfirmed?: (v: boolean) => void;
   onGeneratePayU?: () => void;
+  splitState?: SplitPaymentValues;
+  setSplitState?: (v: SplitPaymentValues) => void;
+  onOpenPayuCheckout?: (url: string) => void;
 }) {
   if (method === 'payu') return (
     <>
@@ -711,112 +718,31 @@ function MethodDetail({
     </>
   );
 
-  if (method === 'split') return (
-    <>
-      <div className="pm-split-box">
-        <div style={{ fontSize: 13, fontWeight: 700, color: '#1E293B', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ display: 'flex', alignItems: 'center', color: '#2A195C' }}><IScale s={14} /></span> Split Payment (Cash + PayU Online)
-        </div>
-        <div className="pm-split-grid">
-          <div className="pm-fld" style={{ marginBottom: 0 }}>
-            <label>Cash Amount (₹)<span className="req"> *</span></label>
-            <input
-              type="number"
-              min={0}
-              max={totalPayable}
-              className="nr-inp"
-              value={cashAmount === 0 ? '' : cashAmount}
-              placeholder="e.g. 500"
-              onChange={(e) => {
-                const val = Math.max(0, Math.min(totalPayable, Number(e.target.value) || 0));
-                setCashAmount(val);
-              }}
-            />
-          </div>
-          <div className="pm-fld" style={{ marginBottom: 0 }}>
-            <label>Remaining Online (₹)</label>
-            <input
-              className="nr-inp"
-              readOnly
-              style={{ background: '#F1F5F9', fontWeight: 700, color: '#2a195c' }}
-              value={`₹${onlineAmount.toFixed(2)}`}
-            />
-          </div>
-        </div>
-
-        <div className="pm-fld" style={{ marginTop: 12 }}>
-          <label>Cash Collected By<span className="req"> *</span></label>
-          <select
-            className="nr-sel"
-            value={staffCollector}
-            onChange={(e) => setStaffCollector(e.target.value)}
-          >
-            <option value="Staff Collector (Desk)">Staff Collector (Desk)</option>
-            <option value="Speed Force (Zone Admin)">Speed Force (Zone Admin)</option>
-            <option value="Rahul Singh (Field Agent)">Rahul Singh (Field Agent)</option>
-            <option value="Desk Operator">Desk Operator</option>
-          </select>
-        </div>
-        <div className="pm-fld" style={{ marginTop: 10, marginBottom: 0 }}>
-          <label>Cash Receipt / Voucher<span className="opt"> (Optional)</span></label>
-          <input
-            className="nr-inp"
-            placeholder="e.g. CASH-RCP-1082"
-            value={cashReceipt}
-            onChange={(e) => setCashReceipt(e.target.value)}
-          />
-        </div>
-      </div>
-
-      {onlineAmount > 0 ? (
-        <div className="payu-qr-card">
-          <div className="payu-badge">
-            <span style={{ display: 'flex', alignItems: 'center' }}><IPayuIcon /></span> PAYU QR FOR ONLINE BALANCE
-          </div>
-          <div className="icici-qr-frame">
-            {splitQrString ? (
-              <QRCodeSVG
-                value={splitQrString}
-                size={164}
-                level="M"
-                includeMargin={false}
-              />
-            ) : (
-              <div style={{ width: 164, height: 164, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF', fontSize: 12, fontWeight: 600 }}>
-                Generating PayU QR...
-              </div>
-            )}
-          </div>
-          <div className="payu-vpa-txt">PayU Smart Dynamic UPI QR</div>
-          <div style={{ fontSize: 13.5, fontWeight: 800, color: '#111827', marginTop: 4 }}>
-            Scan to pay Online Portion: ₹{onlineAmount.toFixed(2)}
-          </div>
-          <div className="payu-ref-txt">
-            Payee: Evegah | Txn ID: {splitMerchantTranId || 'EVG-SPLIT'}
-          </div>
-
-          <div className="icici-status-box">
-            {payuVerified ? (
-              <div className="icici-verified-badge" style={{ borderColor: '#059669', color: '#047857' }}>
-                <span style={{ display: 'flex', alignItems: 'center' }}><ICheck s={13} /></span> Online Portion Verified via PayU
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', width: '100%' }}>
-                <div className="icici-pulse-badge" style={{ background: '#F0FDF4', borderColor: '#BBF7D0', color: '#047857' }}>
-                  <span className="payu-pulse-dot" />
-                  <span>{isCheckingPayU ? 'Verifying Online Portion...' : 'Awaiting online portion payment...'}</span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="pm-ok-banner">
-          <span style={{ display: 'flex', color: '#16A34A' }}><ICheck s={14} /></span>
-          Full payment of ₹{totalPayable.toFixed(2)} is collected in Cash.
-        </div>
+  if (method === 'split' && splitState && setSplitState) return (
+    <div style={{ marginBottom: 14 }}>
+      <SplitPaymentWidget
+        totalPayable={totalPayable}
+        values={splitState}
+        onChange={setSplitState}
+        payuQrString={splitQrString}
+        payuTxId={splitMerchantTranId}
+        payuVerified={payuVerified}
+        isCheckingPayU={isCheckingPayU}
+        onOpenPayuCheckout={onOpenPayuCheckout || onGeneratePayU}
+      />
+      {splitState.usePayu && Number(splitState.payuAmount || 0) > 0 && !payuVerified && onGeneratePayU && (
+        <button
+          type="button"
+          onClick={onGeneratePayU}
+          style={{
+            marginTop: 10, width: '100%', background: '#2A195C', color: '#fff', border: 'none',
+            borderRadius: 10, padding: '10px 16px', fontSize: 13, fontWeight: 700, cursor: 'pointer'
+          }}
+        >
+          Generate PayU Payment for ₹{Number(splitState.payuAmount || 0).toFixed(2)}
+        </button>
       )}
-    </>
+    </div>
   );
 
   if (method === 'company_qr') return (
@@ -988,8 +914,19 @@ export default function PaymentPage() {
 
   // Company QR & Additional Remark fields
   const [companyQrUtr, setCompanyQrUtr] = useState('');
-  const [companyQrConfirmed, setCompanyQrConfirmed] = useState(true);
+  const [companyQrConfirmed, setCompanyQrConfirmed] = useState(false);
   const [additionalRemark, setAdditionalRemark] = useState('');
+  const [splitState, setSplitState] = useState<SplitPaymentValues>({
+    useCash: true,
+    usePayu: true,
+    useQr: false,
+    cashAmount: 0,
+    payuAmount: 0,
+    qrAmount: 0,
+    cashVoucher: '',
+    qrUtr: '',
+    qrConfirmed: false,
+  });
 
   // PayU (Primary Gateway) fields
   const [payuQrString, setPayuQrString] = useState('');
@@ -1069,8 +1006,12 @@ export default function PaymentPage() {
 
   // Zero GST formula
   const totalPayable = Math.max(0, baseRent + deposit - discount);
-  const clampedCash = Math.min(totalPayable, Math.max(0, cashAmount));
-  const onlineAmount = Math.max(0, totalPayable - clampedCash);
+  const clampedCash = payMethod === 'split'
+    ? (splitState.useCash ? Number(splitState.cashAmount || 0) : 0)
+    : (payMethod === 'cash' ? totalPayable : 0);
+  const onlineAmount = payMethod === 'split'
+    ? (splitState.usePayu ? Number(splitState.payuAmount || 0) : 0)
+    : (payMethod === 'payu' ? totalPayable : 0);
 
   // PayU payment is initiated ONLY on explicit user click (Pay Now / Generate Payment) to prevent abandoned transactions.
   useEffect(() => {
@@ -1295,7 +1236,7 @@ export default function PaymentPage() {
   const canContinue = () => {
     if (payMethod === 'payu') return payuVerified;
     if (payMethod === 'company_qr') return companyQrConfirmed;
-    if (payMethod === 'split') return onlineAmount === 0 || payuVerified;
+    if (payMethod === 'split') return validateSplitPayment(totalPayable, splitState, payuVerified) === null;
     if (payMethod === 'cash') return true;
     return false;
   };
@@ -1334,10 +1275,19 @@ export default function PaymentPage() {
   };
 
   const handleNextStep = () => {
+    if (payMethod === 'split') {
+      const splitErr = validateSplitPayment(totalPayable, splitState, payuVerified);
+      if (splitErr) {
+        alert(splitErr);
+        return;
+      }
+    }
     if (!canContinue()) return;
+    const components = payMethod === 'split' ? buildPaymentComponents(splitState, splitMerchantTranId) : undefined;
     const paymentData = {
       pay_method: payMethod,
-      payment_mode: payMethod === 'company_qr' ? 'Online Company QR' : payMethod,
+      payment_mode: payMethod === 'company_qr' ? 'Online Company QR' : (payMethod === 'split' ? 'Split' : payMethod),
+      payment_components: components,
       coupon: couponApplied ? coupon : '',
       discount,
       deposit,
@@ -1348,8 +1298,9 @@ export default function PaymentPage() {
       cash_amount: payMethod === 'split' ? clampedCash : (payMethod === 'cash' ? totalPayable : 0),
       online_amount: payMethod === 'split' ? onlineAmount : ((payMethod === 'payu' || payMethod === 'company_qr') ? totalPayable : 0),
       staff_collector: staffCollector,
-      cash_receipt: cashReceipt,
-      company_qr_utr: companyQrUtr,
+      cash_receipt: (payMethod === 'split' && splitState.cashVoucher) ? splitState.cashVoucher : cashReceipt,
+      company_qr_utr: payMethod === 'company_qr' ? companyQrUtr : (payMethod === 'split' ? splitState.qrUtr : ''),
+      company_qr_confirmed: payMethod === 'company_qr' ? companyQrConfirmed : (payMethod === 'split' ? splitState.qrConfirmed : false),
       additional_remark: additionalRemark,
       payu_tx_id: payMethod === 'split' ? splitMerchantTranId : (payMethod === 'company_qr' ? (companyQrUtr || `ICICI-QR-${Date.now().toString().slice(-6)}`) : payuTxId),
       payu_verified: payuVerified,
@@ -1539,6 +1490,9 @@ export default function PaymentPage() {
                         companyQrConfirmed={companyQrConfirmed}
                         setCompanyQrConfirmed={setCompanyQrConfirmed}
                         onGeneratePayU={handleInitiatePayUCheckout}
+                        splitState={splitState}
+                        setSplitState={setSplitState}
+                        onOpenPayuCheckout={openPayuCheckoutPopup}
                       />
                     </div>
 

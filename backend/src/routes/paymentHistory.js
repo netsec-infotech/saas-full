@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 const { buildZoneSqlFilter, parseZoneParam } = require('../utils/zoneHelper');
+const { verifyPayUPaymentWithGateway } = require('./payu');
 
 // Helper to sanitize mobile
 const cleanMob = (m) => (m || '').replace(/\D/g, '').slice(-10);
@@ -18,6 +19,48 @@ router.get('/', async (req, res) => {
       DELETE FROM payu_payments WHERE mobile LIKE '%1800%' OR mobile LIKE '%1820%';
       DELETE FROM icici_payments WHERE mobile LIKE '%1800%' OR mobile LIKE '%1820%';
     `).catch(() => {});
+
+    // Reconcile up to 15 unconfirmed PayU 'Success' rows (missing raw_response) directly against PayU Gateway
+    try {
+      const unverifiedPayu = await db.query(`
+        SELECT tx_id FROM payu_payments
+        WHERE UPPER(status) = 'SUCCESS'
+          AND (raw_response IS NULL OR raw_response::text NOT ILIKE '%"status":"success"%')
+        ORDER BY created_at DESC
+        LIMIT 15
+      `);
+      for (const row of unverifiedPayu.rows) {
+        const gw = await verifyPayUPaymentWithGateway(row.tx_id);
+        if (gw && gw.verified) {
+          if (gw.status === 'Success') {
+            await db.query(`
+              UPDATE payu_payments
+              SET payu_id = COALESCE($1, payu_id),
+                  bank_ref_num = COALESCE($2, bank_ref_num),
+                  raw_response = $3,
+                  error_message = NULL,
+                  updated_at = NOW()
+              WHERE tx_id = $4
+            `, [gw.payuId, gw.bankRefNum, JSON.stringify(gw.raw || {}), row.tx_id]).catch(() => {});
+          } else if (gw.status === 'Failed') {
+            await db.query(`
+              UPDATE payu_payments
+              SET status = 'Failed',
+                  error_message = $1,
+                  payu_id = COALESCE($2, payu_id),
+                  bank_ref_num = COALESCE($3, bank_ref_num),
+                  raw_response = $4,
+                  updated_at = NOW()
+              WHERE tx_id = $5
+            `, [gw.errorMsg || 'Transaction was marked as dropped', gw.payuId, gw.bankRefNum, JSON.stringify(gw.raw || {}), row.tx_id]).catch(() => {});
+            await db.query(
+              `UPDATE payment_transactions SET status = 'FAILED', updated_at = NOW() WHERE transaction_id = $1`,
+              [row.tx_id]
+            ).catch(() => {});
+          }
+        }
+      }
+    } catch (_) {}
 
     const page = parseInt(req.query.page) || 1;
     const limit = Math.min(parseInt(req.query.limit) || 10, 100);
@@ -99,7 +142,8 @@ router.get('/', async (req, res) => {
           ip.created_at
         FROM icici_payments ip
         LEFT JOIN reservations r ON (r.transaction_id = ip.tx_id OR r.reservation_id = ip.reservation_id)
-        WHERE ip.mobile NOT LIKE '%1800%'
+        WHERE UPPER(ip.status) = 'SUCCESS'
+          AND ip.mobile NOT LIKE '%1800%'
           AND ip.mobile NOT LIKE '%1820%'
 
         UNION ALL
@@ -139,6 +183,9 @@ router.get('/', async (req, res) => {
         WHERE UPPER(pp.status) = 'SUCCESS'
           AND pp.status NOT IN ('Refund_Failed', 'Refunded', 'User Dropped', 'DROPPED', 'Dropped', 'Failed')
           AND COALESCE(pp.error_message, '') NOT ILIKE '%dropped%'
+          AND COALESCE(pp.raw_response::text, '') NOT ILIKE '%userDropped%'
+          AND COALESCE(pp.raw_response::text, '') NOT ILIKE '%"unmappedstatus":"dropped"%'
+          AND COALESCE(pp.raw_response::text, '') NOT ILIKE '%"status":"failure"%'
           AND pp.purpose NOT ILIKE '%refund%'
           AND pp.tx_id NOT LIKE 'REF-%'
           AND pp.mobile NOT LIKE '%1800%'
@@ -179,7 +226,8 @@ router.get('/', async (req, res) => {
           ) AS zone,
           ph.created_at
         FROM phonepe_payments ph
-        WHERE ph.mobile NOT LIKE '%1800%'
+        WHERE UPPER(ph.status) = 'SUCCESS'
+          AND ph.mobile NOT LIKE '%1800%'
           AND ph.mobile NOT LIKE '%1820%'
 
         UNION ALL
@@ -218,6 +266,7 @@ router.get('/', async (req, res) => {
           COALESCE((SELECT zone FROM renters WHERE mobile LIKE '%' || RIGHT(REGEXP_REPLACE(wt.mobile, '\\D', '', 'g'), 10) LIMIT 1), 'Gotri Zone') AS zone,
           wt.created_at
         FROM wallet_transactions wt
+        WHERE UPPER(wt.status) IN ('SUCCESS', 'SUCCESSFUL')
 
         UNION ALL
 
@@ -339,10 +388,10 @@ router.get('/', async (req, res) => {
           renters.created_at
         FROM renters
         WHERE (COALESCE(renters.rent, 0) > 0 OR COALESCE(renters.deposit, 0) > 0 OR COALESCE(renters.total, 0) > 0)
+          AND COALESCE(LOWER(renters.payment_mode), 'cash') NOT IN ('payu', 'payu india', 'online', 'upi', 'phonepe', 'icici')
           AND NOT EXISTS (
             SELECT 1 FROM payu_payments pp 
             WHERE pp.mobile LIKE '%' || RIGHT(REGEXP_REPLACE(renters.mobile, '\\D', '', 'g'), 10)
-              AND UPPER(pp.status) = 'SUCCESS'
           )
           AND NOT EXISTS (
             SELECT 1 FROM icici_payments ip 
@@ -416,6 +465,10 @@ router.get('/', async (req, res) => {
       }
 
       if (typeFilter !== 'all' && (rec.type || '').toLowerCase() !== typeFilter) {
+        return false;
+      }
+
+      if ((rec.status || '').toLowerCase() !== 'successful') {
         return false;
       }
 
@@ -528,6 +581,48 @@ router.get('/', async (req, res) => {
  */
 router.get('/cash-collection', async (req, res) => {
   try {
+    // Reconcile up to 15 unconfirmed PayU 'Success' rows (missing raw_response) directly against PayU Gateway
+    try {
+      const unverifiedPayu = await db.query(`
+        SELECT tx_id FROM payu_payments
+        WHERE UPPER(status) = 'SUCCESS'
+          AND (raw_response IS NULL OR raw_response::text NOT ILIKE '%"status":"success"%')
+        ORDER BY created_at DESC
+        LIMIT 15
+      `);
+      for (const row of unverifiedPayu.rows) {
+        const gw = await verifyPayUPaymentWithGateway(row.tx_id);
+        if (gw && gw.verified) {
+          if (gw.status === 'Success') {
+            await db.query(`
+              UPDATE payu_payments
+              SET payu_id = COALESCE($1, payu_id),
+                  bank_ref_num = COALESCE($2, bank_ref_num),
+                  raw_response = $3,
+                  error_message = NULL,
+                  updated_at = NOW()
+              WHERE tx_id = $4
+            `, [gw.payuId, gw.bankRefNum, JSON.stringify(gw.raw || {}), row.tx_id]).catch(() => {});
+          } else if (gw.status === 'Failed') {
+            await db.query(`
+              UPDATE payu_payments
+              SET status = 'Failed',
+                  error_message = $1,
+                  payu_id = COALESCE($2, payu_id),
+                  bank_ref_num = COALESCE($3, bank_ref_num),
+                  raw_response = $4,
+                  updated_at = NOW()
+              WHERE tx_id = $5
+            `, [gw.errorMsg || 'Transaction was marked as dropped', gw.payuId, gw.bankRefNum, JSON.stringify(gw.raw || {}), row.tx_id]).catch(() => {});
+            await db.query(
+              `UPDATE payment_transactions SET status = 'FAILED', updated_at = NOW() WHERE transaction_id = $1`,
+              [row.tx_id]
+            ).catch(() => {});
+          }
+        }
+      }
+    } catch (_) {}
+
     const page = parseInt(req.query.page) || 1;
     const limit = Math.min(parseInt(req.query.limit) || 20, 100);
     const offset = (page - 1) * limit;
@@ -787,7 +882,8 @@ router.get('/export', async (req, res) => {
           ip.created_at
         FROM icici_payments ip
         LEFT JOIN reservations r ON (r.transaction_id = ip.tx_id OR r.reservation_id = ip.reservation_id)
-        WHERE ip.mobile NOT LIKE '%1800%'
+        WHERE UPPER(ip.status) = 'SUCCESS'
+          AND ip.mobile NOT LIKE '%1800%'
           AND ip.mobile NOT LIKE '%1820%'
 
         UNION ALL
@@ -823,6 +919,9 @@ router.get('/export', async (req, res) => {
         WHERE UPPER(pp.status) = 'SUCCESS'
           AND pp.status NOT IN ('Refund_Failed', 'Refunded', 'User Dropped', 'DROPPED', 'Dropped', 'Failed')
           AND COALESCE(pp.error_message, '') NOT ILIKE '%dropped%'
+          AND COALESCE(pp.raw_response::text, '') NOT ILIKE '%userDropped%'
+          AND COALESCE(pp.raw_response::text, '') NOT ILIKE '%"unmappedstatus":"dropped"%'
+          AND COALESCE(pp.raw_response::text, '') NOT ILIKE '%"status":"failure"%'
           AND pp.purpose NOT ILIKE '%refund%'
           AND pp.tx_id NOT LIKE 'REF-%'
           AND pp.mobile NOT LIKE '%1800%'
@@ -863,7 +962,8 @@ router.get('/export', async (req, res) => {
           ) AS zone,
           ph.created_at
         FROM phonepe_payments ph
-        WHERE ph.mobile NOT LIKE '%1800%'
+        WHERE UPPER(ph.status) = 'SUCCESS'
+          AND ph.mobile NOT LIKE '%1800%'
           AND ph.mobile NOT LIKE '%1820%'
 
         UNION ALL
@@ -902,6 +1002,7 @@ router.get('/export', async (req, res) => {
           COALESCE((SELECT zone FROM renters WHERE mobile LIKE '%' || RIGHT(REGEXP_REPLACE(wt.mobile, '\\D', '', 'g'), 10) LIMIT 1), 'Gotri Zone') AS zone,
           wt.created_at
         FROM wallet_transactions wt
+        WHERE UPPER(wt.status) IN ('SUCCESS', 'SUCCESSFUL')
 
         UNION ALL
 
@@ -1023,10 +1124,10 @@ router.get('/export', async (req, res) => {
           renters.created_at
         FROM renters
         WHERE (COALESCE(renters.rent, 0) > 0 OR COALESCE(renters.deposit, 0) > 0 OR COALESCE(renters.total, 0) > 0)
+          AND COALESCE(LOWER(renters.payment_mode), 'cash') NOT IN ('payu', 'payu india', 'online', 'upi', 'phonepe', 'icici')
           AND NOT EXISTS (
             SELECT 1 FROM payu_payments pp 
             WHERE pp.mobile LIKE '%' || RIGHT(REGEXP_REPLACE(renters.mobile, '\\D', '', 'g'), 10)
-              AND UPPER(pp.status) = 'SUCCESS'
           )
           AND NOT EXISTS (
             SELECT 1 FROM icici_payments ip 
@@ -1059,6 +1160,10 @@ router.get('/export', async (req, res) => {
       }
 
       if (typeFilter !== 'all' && (rec.type || '').toLowerCase() !== typeFilter) {
+        return false;
+      }
+
+      if ((rec.status || '').toLowerCase() !== 'successful') {
         return false;
       }
 

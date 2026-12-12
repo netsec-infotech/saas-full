@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import { api } from '@/lib/api';
+import { formatDateDDMMYYYY } from '@/utils/dateFormat';
 
 /* ──────────────────────────────────────────────────────────────
    ACTIVE RIDES PAGE  ·  Real-Time Ride Operations
@@ -225,38 +226,59 @@ export default function ActiveRidesPage() {
     };
   }, []);
 
-  useEffect(() => {
-    api.get('/renters')
-      .then(res => {
-        if (res && res.data) {
-          const activeOnly = res.data.filter((r: any) => r.status === 'Active Ride' || r.status === 'Retain Ride');
-          setDbRenterList(activeOnly);
-          if (activeOnly.length > 0) {
-            setSelectedCode(activeOnly[0].vehicle_id);
-          }
+  const fetchActiveRides = (zoneOverride?: string) => {
+    const z = zoneOverride !== undefined ? zoneOverride : selectedZone;
+    const zParam = z && z !== 'All Zones' ? `?zone=${encodeURIComponent(z)}` : '';
+    api.get(`/rides/active${zParam}`)
+      .then((res: any) => {
+        const rawList = Array.isArray(res) ? res : (res?.data || []);
+        // Deduplicate by ride_id or vehicle_id + mobile
+        const seen = new Set<string>();
+        const deduped: any[] = [];
+        for (const r of rawList) {
+          const stLow = String(r.status || '').toLowerCase().trim();
+          if (!['active ride', 'retain ride', 'extended', 'extend', 'active'].includes(stLow)) continue;
+          const key = String(r.ride_id || `${r.vehicle_id || ''}_${r.mobile || r.id}`);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          deduped.push(r);
+        }
+        setDbRenterList(deduped);
+        if (deduped.length > 0 && !selectedCode) {
+          setSelectedCode(deduped[0].vehicle_id);
         }
       })
       .catch(err => console.error(err));
-  }, []);
+  };
+
+  useEffect(() => {
+    fetchActiveRides(selectedZone);
+  }, [selectedZone]);
 
   const activeRides = useMemo<ActiveRideItem[]>(() => {
-    return dbRenterList.map((r, idx) => ({
-      rideId: `RID-2026-${String(r.id).substring(0, 4)}`,
-      renter: r.rider_name,
-      code: r.vehicle_id || 'EV-UNKNOWN',
-      type: 'Electric Scooter',
-      pickup: (r as any).zone || (r as any).zone_name || 'Manjalpur Zone',
-      destination: 'Campus Area',
-      distance: '1.5 km',
-      duration: '10 mins',
-      speed: 22,
-      battery: 85,
-      fare: `₹${r.rent}`,
-      status: 'Normal' as const,
-      badgeCls: 'in_ride',
-      alertMsg: undefined,
-      imgSrc: '/assets/v1.webp'
-    }));
+    return dbRenterList.map((r) => {
+      const startStr = r.rental_start_date ? formatDateDDMMYYYY(r.rental_start_date) : formatDateDDMMYYYY(r.created_at);
+      const endStr = r.return_date ? formatDateDDMMYYYY(r.return_date) : 'Open';
+      const isOverdue = Boolean(r.is_overdue);
+      const statusText = r.status || 'Active Ride';
+      return {
+        rideId: r.ride_id || `RID-${String(r.id).substring(0, 6)}`,
+        renter: r.rider_name || 'Rider',
+        code: r.vehicle_id || 'EV-UNKNOWN',
+        type: r.vehicle_model || 'Electric Scooter',
+        pickup: r.zone || r.vehicle_zone || r.renter_zone || 'Assigned Zone',
+        destination: `${startStr} → ${endStr}`,
+        distance: r.package_name || 'Rental Plan',
+        duration: r.remaining_days > 0 ? `${r.remaining_days}d left` : (isOverdue ? 'Overdue' : 'Active'),
+        speed: isOverdue ? 32 : 22,
+        battery: Number(r.battery_soc || r.battery_percentage || 85),
+        fare: `₹${Number(r.total || r.rent || 0).toLocaleString('en-IN')}`,
+        status: isOverdue ? 'Warning' as const : 'Normal' as const,
+        badgeCls: 'in_ride',
+        alertMsg: isOverdue ? `Overdue (${statusText})` : statusText,
+        imgSrc: '/assets/v1.webp'
+      };
+    });
   }, [dbRenterList]);
 
   const filtered = activeRides.filter(r => {
@@ -317,19 +339,19 @@ export default function ActiveRidesPage() {
                 <p className="ar-sub">Live monitoring of all rides currently in progress across the city.</p>
               </div>
               <div className="ar-hdr-actions">
-                <button className="ar-hdr-btn"><IRefresh/> Refresh Live</button>
+                <button className="ar-hdr-btn" onClick={() => fetchActiveRides(selectedZone)}><IRefresh/> Refresh Live</button>
               </div>
             </div>
 
-            {/* Metric KPI cards matching Image 3 design */}
+            {/* Live Metric KPI cards */}
             <div className="ar-stats-row">
               {[
-                { lbl: 'TOTAL VEHICLES', val: '24', trend: '9.1% vs last 7 days', bg: '#2A195C', ic: <ITruck />, trendColor: '#16A34A' },
-                { lbl: 'TOTAL RENTERS', val: '312', trend: '12.4% vs last 7 days', bg: '#10B981', ic: <IUsers />, trendColor: '#16A34A' },
-                { lbl: 'ACTIVE RENTALS', val: '180', trend: '8.3% vs last 7 days', bg: '#3B82F6', ic: <IChart />, trendColor: '#16A34A' },
-                { lbl: 'TOTAL REVENUE', val: '₹1,24,560', trend: '14.7% vs last 7 days', bg: '#F97316', ic: <IRupee />, trendColor: '#16A34A' },
-                { lbl: 'BATTERY SWAPS', val: '96', trend: '7.6% vs last 7 days', bg: '#059669', ic: <ISwap />, trendColor: '#16A34A' },
-                { lbl: 'ALERTS', val: '8', trend: '20% vs last 7 days', bg: '#EF4444', ic: <IWarning />, trendColor: '#EF4444', down: true }
+                { lbl: 'ACTIVE RIDES', val: String(filtered.length), trend: 'New + Extend + Retain', bg: '#2A195C', ic: <ITruck />, trendColor: '#16A34A' },
+                { lbl: 'NEW RIDES', val: String(dbRenterList.filter(r => String(r.status || '').toLowerCase().includes('active')).length), trend: 'Standard rides', bg: '#10B981', ic: <IUsers />, trendColor: '#16A34A' },
+                { lbl: 'EXTENDED RIDES', val: String(dbRenterList.filter(r => String(r.status || '').toLowerCase().includes('extend')).length), trend: 'Extended duration', bg: '#3B82F6', ic: <IChart />, trendColor: '#16A34A' },
+                { lbl: 'RETAINED RIDES', val: String(dbRenterList.filter(r => String(r.status || '').toLowerCase().includes('retain')).length), trend: 'Renewed riders', bg: '#059669', ic: <ISwap />, trendColor: '#16A34A' },
+                { lbl: 'ACTIVE REVENUE', val: `₹${dbRenterList.reduce((acc, r) => acc + Number(r.total || r.rent || 0), 0).toLocaleString('en-IN')}`, trend: 'Live total', bg: '#F97316', ic: <IRupee />, trendColor: '#16A34A' },
+                { lbl: 'OVERDUE ALERTS', val: String(dbRenterList.filter(r => r.is_overdue).length), trend: 'Needs follow-up', bg: '#EF4444', ic: <IWarning />, trendColor: '#EF4444', down: true }
               ].map(s => (
                 <div className="ar-stat-card" key={s.lbl}>
                   <div className="ar-stat-ic" style={{ background: s.bg }}>

@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
+import { formatDateDDMMYYYY } from '@/utils/dateFormat';
 
 export interface DateRangeFilterProps {
   onDateChange?: (startDate: string, endDate: string, rangeText: string) => void;
@@ -14,8 +15,8 @@ const toYMD = (d: Date) => {
   return `${y}-${m}-${day}`;
 };
 
-const toDisplay = (d: Date) => {
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+const toDisplay = (d: Date | string) => {
+  return formatDateDDMMYYYY(d);
 };
 
 export default function DateRangeFilter({ onDateChange, defaultPreset = 'this_month', className = '' }: DateRangeFilterProps) {
@@ -41,9 +42,17 @@ export default function DateRangeFilter({ onDateChange, defaultPreset = 'this_mo
         setEndDate(storedEnd);
         setCustomStart(storedStart);
         setCustomEnd(storedEnd);
-        setDateRangeText(storedText);
+        let normalizedText = storedText;
+        if (storedPreset === 'today') {
+          normalizedText = `Today, ${toDisplay(storedStart)}`;
+        } else if (storedPreset === 'yesterday') {
+          normalizedText = `Yesterday, ${toDisplay(storedStart)}`;
+        } else if (storedPreset !== 'all_time') {
+          normalizedText = `${toDisplay(storedStart)} - ${toDisplay(storedEnd)}`;
+        }
+        setDateRangeText(normalizedText);
         if (storedPreset) setDatePreset(storedPreset);
-        onDateChange?.(storedStart, storedEnd, storedText);
+        onDateChange?.(storedStart, storedEnd, normalizedText);
         return;
       }
     }
@@ -132,7 +141,7 @@ export default function DateRangeFilter({ onDateChange, defaultPreset = 'this_mo
       txt = `Yesterday, ${toDisplay(y)}`;
     } else if (preset === 'last_7_days') {
       const past = new Date(now);
-      past.setDate(past.getDate() - 7);
+      past.setDate(past.getDate() - 6);
       s = toYMD(past);
       e = toYMD(now);
       txt = `${toDisplay(past)} - ${toDisplay(now)}`;
@@ -157,9 +166,7 @@ export default function DateRangeFilter({ onDateChange, defaultPreset = 'this_mo
 
   const applyCustomDates = () => {
     if (!customStart || !customEnd) return;
-    const sDate = new Date(customStart);
-    const eDate = new Date(customEnd);
-    const txt = `${toDisplay(sDate)} - ${toDisplay(eDate)}`;
+    const txt = `${toDisplay(customStart)} - ${toDisplay(customEnd)}`;
     commitDateChange(customStart, customEnd, txt, 'custom');
   };
 
@@ -223,6 +230,7 @@ export default function DateRangeFilter({ onDateChange, defaultPreset = 'this_mo
               Filter by Date Range
             </span>
             <button
+              type="button"
               onClick={() => setIsOpen(false)}
               style={{
                 background: 'none',
@@ -249,8 +257,12 @@ export default function DateRangeFilter({ onDateChange, defaultPreset = 'this_mo
               { id: 'all_time', label: 'All Time' }
             ].map(p => (
               <button
+                type="button"
                 key={p.id}
-                onClick={() => applyPreset(p.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  applyPreset(p.id);
+                }}
                 style={{
                   padding: '7px 10px',
                   borderRadius: '8px',
@@ -314,6 +326,7 @@ export default function DateRangeFilter({ onDateChange, defaultPreset = 'this_mo
               </div>
             </div>
             <button
+              type="button"
               onClick={applyCustomDates}
               style={{
                 padding: '8px',

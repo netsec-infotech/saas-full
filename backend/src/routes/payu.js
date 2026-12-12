@@ -803,8 +803,9 @@ async function verifyPayUPaymentWithGateway(txnid) {
       const tx = json.transaction_details[txnid];
       const rawSt = (tx.status || '').toLowerCase();
       const unmappedSt = (tx.unmappedstatus || '').toLowerCase();
-      const isCaptured = rawSt === 'success' || rawSt === 'captured' || unmappedSt === 'captured';
-      const isFailed = rawSt === 'failure' || rawSt === 'failed' || ['dropped', 'userdropped', 'failed', 'bounced', 'usercancelled', 'cancelled', 'auto_refunded'].includes(unmappedSt);
+      const droppedOrFailedList = ['dropped', 'userdropped', 'failed', 'bounced', 'usercancelled', 'cancelled', 'auto_refunded'];
+      const isFailed = rawSt === 'failure' || rawSt === 'failed' || droppedOrFailedList.includes(unmappedSt);
+      const isCaptured = !isFailed && (rawSt === 'success' || rawSt === 'captured' || unmappedSt === 'captured');
       const errorMsg = tx.error_Message || tx.field9 || (['dropped', 'userdropped'].includes(unmappedSt) ? 'Transaction was marked as dropped' : (isFailed ? 'Payment failed at gateway' : null));
 
       return {
@@ -1092,8 +1093,15 @@ router.post('/verify', async (req, res) => {
           WHERE tx_id = $5
         `, [errorMsg, gwCheck.payuId, gwCheck.bankRefNum, JSON.stringify(gwCheck.raw || {}), activeTxId]).catch(() => {});
       }
-    } else if (payment && String(payment.status).toLowerCase() === 'success') {
-      isAuthoritativelyVerified = true;
+    } else if (payment && String(payment.status).toLowerCase() === 'success' && payment.raw_response) {
+      try {
+        const rawObj = typeof payment.raw_response === 'string' ? JSON.parse(payment.raw_response) : payment.raw_response;
+        const rawSt = String(rawObj?.status || '').toLowerCase();
+        const unmappedSt = String(rawObj?.unmappedstatus || '').toLowerCase();
+        if ((rawSt === 'success' || rawSt === 'captured') && !['dropped', 'userdropped', 'failed', 'bounced', 'usercancelled', 'cancelled'].includes(unmappedSt)) {
+          isAuthoritativelyVerified = true;
+        }
+      } catch (_) {}
     }
 
     if (!isAuthoritativelyVerified) {
@@ -1410,5 +1418,71 @@ async function processPayURefund({ payuId, txnid, reservationId, mobile, amount,
 }
 
 router.processPayURefund = processPayURefund;
+// POST /api/payments/payu/reconcile - Re-verify pending and unconfirmed PayU records against PayU gateway
+router.post('/reconcile', async (req, res) => {
+  try {
+    const candidatesRes = await db.query(`
+      SELECT tx_id, status
+      FROM payu_payments
+      WHERE UPPER(status) = 'PENDING'
+         OR (UPPER(status) = 'SUCCESS' AND (raw_response IS NULL OR raw_response::text NOT ILIKE '%"status":"success"%'))
+      ORDER BY created_at DESC
+      LIMIT 60
+    `);
+    let verifiedCount = 0;
+    let failedCount = 0;
+
+    for (const row of candidatesRes.rows) {
+      const gw = await verifyPayUPaymentWithGateway(row.tx_id);
+      if (!gw || !gw.verified) continue;
+      if (gw.status === 'Success') {
+        verifiedCount++;
+        await db.query(`
+          UPDATE payu_payments
+          SET status = 'Success',
+              payu_id = COALESCE($1, payu_id),
+              bank_ref_num = COALESCE($2, bank_ref_num),
+              error_message = NULL,
+              raw_response = $3,
+              updated_at = NOW()
+          WHERE tx_id = $4
+        `, [gw.payuId, gw.bankRefNum, JSON.stringify(gw.raw || {}), row.tx_id]).catch(() => {});
+      } else if (gw.status === 'Failed') {
+        failedCount++;
+        const errMsg = gw.errorMsg || (gw.isDropped ? 'Transaction was marked as dropped' : 'Payment failed at PayU gateway');
+        await db.query(`
+          UPDATE payu_payments
+          SET status = 'Failed',
+              error_message = $1,
+              payu_id = COALESCE($2, payu_id),
+              bank_ref_num = COALESCE($3, bank_ref_num),
+              raw_response = $4,
+              updated_at = NOW()
+          WHERE tx_id = $5
+        `, [errMsg, gw.payuId, gw.bankRefNum, JSON.stringify(gw.raw || {}), row.tx_id]).catch(() => {});
+        await db.query(
+          `UPDATE payment_transactions SET status = 'FAILED', updated_at = NOW() WHERE transaction_id = $1`,
+          [row.tx_id]
+        ).catch(() => {});
+      }
+    }
+
+    try {
+      const { delByPattern } = require('../redis');
+      await delByPattern('payments:*');
+    } catch (_) {}
+
+    res.json({
+      status: 'success',
+      checked: candidatesRes.rows.length,
+      verified: verifiedCount,
+      marked_failed: failedCount,
+    });
+  } catch (err) {
+    console.error('PayU reconcile error:', err);
+    res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
 router.verifyPayUPaymentWithGateway = verifyPayUPaymentWithGateway;
 module.exports = router;

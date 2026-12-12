@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
+import { formatDateDDMMYYYY } from '@/utils/dateFormat';
 import { Line, Doughnut, Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -879,7 +880,7 @@ export default function ReportsPage() {
             <div class="logo">Evegah</div>
             <div class="title-info">
               <div class="report-title">${activeTab}</div>
-              <div class="report-date">Zone: ${selectedZone} | Period: ${startDate || 'All'} to ${endDate || 'Present'} | Date: ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+              <div class="report-date">Zone: ${selectedZone} | Period: ${startDate ? formatDateDDMMYYYY(startDate) : 'All'} to ${endDate ? formatDateDDMMYYYY(endDate) : 'Present'} | Date: ${formatDateDDMMYYYY(new Date())}</div>
             </div>
           </div>
           

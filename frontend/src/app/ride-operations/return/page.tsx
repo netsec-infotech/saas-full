@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
-import { api } from '@/lib/api';
+import { api, getBaseUrl } from '@/lib/api';
 import CameraCaptureModal from '@/components/CameraCaptureModal';
+import SplitPaymentWidget, { SplitPaymentValues, validateSplitPayment, buildPaymentComponents } from '@/components/SplitPaymentWidget';
+import { formatDateDDMMYYYY, formatDateTimeDDMMYYYY } from '@/utils/dateFormat';
 
 /* ═══════════════════════════════════════════════════════════════════════════
    RETURN RIDE & OPERATIONS — Enterprise Fleet SaaS UI (Redesigned)
@@ -1282,7 +1284,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
 
   const [finalVehicleStatus, setFinalVehicleStatus] = useState<'Available for Next Ride' | 'Maintenance Required' | 'On Hold' | 'Accident Review'>('Available for Next Ride');
   const [maintenanceRequired, setMaintenanceRequired] = useState<'Yes' | 'No'>('No');
-  const [maintenancePriority, setMaintenancePriority] = useState<'Low' | 'Medium' | 'High' | 'Critical'>('Medium');
+  const [maintenancePriority, setMaintenancePriority] = useState<'NA – Not Applicable' | 'Low' | 'Medium' | 'High' | 'Critical'>('NA – Not Applicable');
   const [assignedTechnician, setAssignedTechnician] = useState('Rajesh Kumar (Central Workshop)');
   const [finalRemarks, setFinalRemarks] = useState('');
   const [inspectorConfirmed, setInspectorConfirmed] = useState(true);
@@ -1387,7 +1389,28 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
   const [selectedPackage, setSelectedPackage] = useState<any>(null);
   const [extendHours, setExtendHours] = useState(2);
   const [extendDays, setExtendDays] = useState(1);
-  const [extendPayMethod, setExtendPayMethod] = useState<'payu' | 'upi' | 'cash' | 'split'>('payu');
+  const [extendPayMethod, setExtendPayMethod] = useState<'payu' | 'company_qr' | 'cash' | 'split'>('payu');
+  const [depositCarryForward, setDepositCarryForward] = useState<boolean>(true);
+  const [extendReceiptId, setExtendReceiptId] = useState<string>('');
+  const [extendCouponsList, setExtendCouponsList] = useState<any[]>([]);
+  const [extendCouponCode, setExtendCouponCode] = useState<string>('');
+  const [extendCouponApplied, setExtendCouponApplied] = useState<boolean>(false);
+  const [extendCouponDiscount, setExtendCouponDiscount] = useState<number>(0);
+  const [extendCouponError, setExtendCouponError] = useState<string>('');
+  const [extendCompanyQrUtr, setExtendCompanyQrUtr] = useState<string>('');
+  const [extendCompanyQrConfirmed, setExtendCompanyQrConfirmed] = useState<boolean>(false);
+  const [extendCashAmount, setExtendCashAmount] = useState<number>(0);
+  const [extendSplit, setExtendSplit] = useState<SplitPaymentValues>({
+    useCash: true,
+    usePayu: true,
+    useQr: false,
+    cashAmount: 0,
+    payuAmount: 0,
+    qrAmount: 0,
+    cashVoucher: '',
+    qrUtr: '',
+    qrConfirmed: false,
+  });
   const [cashVoucher] = useState(() => {
     const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const rand = Math.floor(1000 + Math.random() * 9000);
@@ -1522,56 +1545,21 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
     setLoading(true);
     try {
       const q = typeof searchParam === 'string' ? searchParam : searchQuery;
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-      const queryParam = q ? `&search=${encodeURIComponent(q.trim())}` : '';
-      const [rentersRes, resvRes] = await Promise.all([
-        fetch(`${apiUrl}/renters?limit=250${queryParam}`).then(r => r.json()).catch(() => []),
-        fetch(`${apiUrl}/reservations?limit=250${queryParam ? `&search=${encodeURIComponent(q.trim())}` : ''}`).then(r => r.json()).catch(() => ({ data: [] }))
-      ]);
-
-      const rList = Array.isArray(rentersRes) ? rentersRes : (rentersRes.data || rentersRes.renters || []);
-      const vList = Array.isArray(resvRes) ? resvRes : (resvRes.data || []);
-
-      const activeReservations = vList.filter((r: any) =>
-        ['Active', 'Ongoing', 'Picked Up', 'Active Ride', 'In Ride'].includes(r.status) || (q && q.trim().length > 0)
-      );
+      const params = new URLSearchParams();
+      if (selectedZone && selectedZone !== 'All Zones') params.set('zone', selectedZone);
+      if (q && q.trim()) params.set('search', q.trim());
+      const qs = params.toString();
+      const activeRes: any = await api.get(`/rides/active${qs ? `?${qs}` : ''}`).catch(() => ({ data: [] }));
+      const rList = Array.isArray(activeRes) ? activeRes : (activeRes?.data || []);
 
       const combined: any[] = [];
       const seenIds = new Set();
 
-      activeReservations.forEach((r: any) => {
-        const idKey = r.reservation_id || String(r.id);
-        if (!seenIds.has(idKey)) {
-          seenIds.add(idKey);
-          combined.push({
-            name: r.customer_name || 'Rider',
-            id: r.rider_id || r.reservation_id || `EVR-${String(r.id).slice(0, 6)}`,
-            ride_id: r.reservation_id || `EVR-${String(r.id).slice(0, 6)}`,
-            mobile: r.mobile || '',
-            vehicle_id: r.vehicle_number || 'EVM102501',
-            vehicle_model: r.vehicle_model || r.evegah_model_name || 'Evegah EV',
-            battery_id: r.battery_id || 'BAT-0098',
-            plan: r.package_type || 'Daily Lite',
-            start_date: r.pickup_datetime || r.created_at ? new Date(r.pickup_datetime || r.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Today',
-            return_date: r.drop_datetime ? new Date(r.drop_datetime).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—',
-            actual_return_date: r.actual_return_datetime ? new Date(r.actual_return_datetime).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : null,
-            rent_amount: Number(r.fare || r.total_amount || 0),
-            deposit_amount: (r.deposit !== undefined && r.deposit !== null) ? Number(r.deposit) : 0,
-            total_amount: Number(r.total_payable || (Number(r.fare || 0) + Number(r.deposit || 0))),
-            discount_amount: Number(r.discount || 0),
-            amount_paid: r.payment_status === 'Paid' ? Number(r.total_payable || (Number(r.fare || 0) + Number(r.deposit || 0))) : 0,
-            zone: r.drop_zone || r.pickup_zone || 'Gotri Hub',
-            avatar: r.avatar_url || r.avatar || r.profile_picture || null,
-            raw: r
-          });
-        }
-      });
-
       rList.forEach((r: any, idx: number) => {
         const cleanMob = (r.mobile || '').replace(/\D/g, '').slice(-10);
-        const isActiveStatus = ['Active Ride', 'Retain Ride', 'Active', 'In Ride', 'Ongoing'].includes(r.status);
-        if ((isActiveStatus || (q && q.trim().length > 0)) && !seenIds.has(cleanMob)) {
-          seenIds.add(cleanMob);
+        const dedupKey = r.ride_id || `${r.vehicle_id || ''}_${cleanMob || r.id}`;
+        if (!seenIds.has(dedupKey)) {
+          seenIds.add(dedupKey);
           combined.push({
             name: r.rider_name || 'Rider',
             id: r.rider_id || formatCleanRiderId(r.id, idx),
@@ -1581,15 +1569,15 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
             vehicle_model: r.vehicle_model || r.evegah_model_name || 'Evegah EV',
             battery_id: r.battery_id || 'BAT-0098',
             plan: r.package_name || 'Daily Package',
-            start_date: r.rental_start_date ? new Date(r.rental_start_date).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Today',
-            return_date: r.return_date ? new Date(r.return_date).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—',
-            actual_return_date: r.actual_return_date ? new Date(r.actual_return_date).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : null,
+            start_date: r.rental_start_date ? formatDateTimeDDMMYYYY(r.rental_start_date) : 'Today',
+            return_date: r.return_date ? formatDateTimeDDMMYYYY(r.return_date) : '—',
+            actual_return_date: r.actual_return_date ? formatDateTimeDDMMYYYY(r.actual_return_date) : null,
             rent_amount: Number(r.rent || 0),
             deposit_amount: (r.deposit !== undefined && r.deposit !== null) ? Number(r.deposit) : 0,
             total_amount: Number(r.total || (Number(r.rent || 0) + Number(r.deposit || 0))),
             discount_amount: Number(r.discount || 0),
             amount_paid: Number(r.total || (Number(r.rent || 0) + Number(r.deposit || 0))),
-            zone: r.zone || 'Gotri Hub',
+            zone: r.zone || r.vehicle_zone || r.renter_zone || 'Gotri Hub',
             avatar: r.avatar_url || r.avatar || r.profile_picture || null,
             raw: r
           });
@@ -1678,16 +1666,62 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
     return extendHours * hourRate;
   };
   const extensionFare = getExtensionFare();
+  const extendPayable = Math.max(0, extensionFare - (extendCouponApplied ? extendCouponDiscount : 0));
+
+  useEffect(() => {
+    setExtendCashAmount(extendPayable);
+  }, [extendPayable]);
+
+  useEffect(() => {
+    api.get('/coupons')
+      .then((res: any) => {
+        const raw = res?.data || res?.coupons || res;
+        if (Array.isArray(raw)) {
+          setExtendCouponsList(raw.filter((c: any) => c.is_active !== false && String(c.status || '').toLowerCase() === 'active'));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleApplyExtendCoupon = async () => {
+    const clean = extendCouponCode.trim().toUpperCase();
+    if (!clean) {
+      setExtendCouponError('Please enter a coupon code.');
+      return;
+    }
+    setExtendCouponError('');
+    try {
+      const res: any = await api.post('/coupons/validate', {
+        code: clean,
+        amount: extensionFare,
+      });
+      if (res?.valid && res?.data) {
+        setExtendCouponCode(res.data.code || clean);
+        setExtendCouponDiscount(Number(res.data.discount || 0));
+        setExtendCouponApplied(true);
+        return;
+      }
+      setExtendCouponError(res?.message || `Coupon "${clean}" is invalid.`);
+      setExtendCouponApplied(false);
+      setExtendCouponDiscount(0);
+    } catch (err: any) {
+      setExtendCouponError(err?.message || `Coupon "${clean}" is invalid, expired, or inactive.`);
+      setExtendCouponApplied(false);
+      setExtendCouponDiscount(0);
+    }
+  };
 
   // Dynamic PayU Initiation & QR generation for extension or return extra due
   useEffect(() => {
-    const isExtend = mainTab === 'extend' && (extendPayMethod === 'payu' || extendPayMethod === 'split') && extensionFare > 0;
+    const splitPayuAmt = extendPayMethod === 'split' && extendSplit.usePayu ? Number(extendSplit.payuAmount || 0) : 0;
+    const isExtendSinglePayu = mainTab === 'extend' && extendPayMethod === 'payu' && extendPayable > 0;
+    const isExtendSplitPayu = mainTab === 'extend' && extendPayMethod === 'split' && splitPayuAmt > 0;
     const isReturnDue = mainTab === 'return' && extraDue > 0;
-    if (!isExtend && !isReturnDue) return;
+    if (!isExtendSinglePayu && !isExtendSplitPayu && !isReturnDue) return;
 
-    const payAmount = isExtend ? extensionFare : extraDue;
-    const payPurpose = isExtend ? 'extend' : 'return';
-    const payNotes = isExtend
+    const payAmount = isExtendSinglePayu ? extendPayable : (isExtendSplitPayu ? splitPayuAmt : extraDue);
+    const payPurpose = (isExtendSinglePayu || isExtendSplitPayu) ? 'extend' : 'return';
+    const payNotes = (isExtendSinglePayu || isExtendSplitPayu)
       ? `Ride Extension for ${selectedRider?.vehicle_id || 'Vehicle'}`
       : `Return Overdue/Damage Fee for ${selectedRider?.vehicle_id || 'Vehicle'}`;
 
@@ -1718,13 +1752,16 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
       .catch((err: any) => console.error('PayU QR error:', err));
 
     return () => { isMounted = false; };
-  }, [mainTab, extendPayMethod, extensionFare, extraDue, selectedRider]);
+  }, [mainTab, extendPayMethod, extendPayable, extendSplit.usePayu, extendSplit.payuAmount, extraDue, selectedRider]);
 
   // Automated PayU status polling
   useEffect(() => {
-    const isExtendActive = mainTab === 'extend' && (extendPayMethod === 'payu' || extendPayMethod === 'split') && extensionFare > 0;
+    const splitPayuAmt = extendPayMethod === 'split' && extendSplit.usePayu ? Number(extendSplit.payuAmount || 0) : 0;
+    const isExtendActive = mainTab === 'extend' && ((extendPayMethod === 'payu' && extendPayable > 0) || (extendPayMethod === 'split' && splitPayuAmt > 0));
     const isReturnActive = mainTab === 'return' && extraDue > 0;
     if ((!isExtendActive && !isReturnActive) || !payuTxId || payuVerified) return;
+
+    const verifyAmt = extendPayMethod === 'split' ? splitPayuAmt : (isExtendActive ? extendPayable : extraDue);
 
     let isMounted = true;
 
@@ -1740,7 +1777,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
           setPayuVerified(true);
           await api.post('/payments/payu/verify', {
             tx_id: payuTxId,
-            amount: isExtendActive ? extensionFare : extraDue,
+            amount: verifyAmt,
             mobile: selectedRider?.mobile || '',
             rider_name: selectedRider?.name || '',
             purpose: isExtendActive ? 'extend' : 'return',
@@ -1763,7 +1800,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
       clearTimeout(timeout);
       clearInterval(interval);
     };
-  }, [mainTab, extendPayMethod, extensionFare, extraDue, payuTxId, payuVerified]);
+  }, [mainTab, extendPayMethod, extendPayable, extendSplit.usePayu, extendSplit.payuAmount, extraDue, payuTxId, payuVerified]);
 
   const openPayuCheckoutPopup = (url: string) => {
     if (!url) return;
@@ -1813,7 +1850,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
         damage_cost: total26Penalty,
         final_vehicle_status: finalVehicleStatus,
         maintenance_required: maintenanceRequired,
-        maintenance_priority: maintenancePriority,
+        maintenance_priority: maintenanceRequired === 'No' ? 'NA – Not Applicable' : maintenancePriority,
         assigned_technician: assignedTechnician,
         final_remarks: finalRemarks,
         inspector_name: inspectorName
@@ -1848,28 +1885,59 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
       alert('No extension package is selected or configured for this vehicle/zone.');
       return;
     }
-    if ((extendPayMethod === 'payu' || extendPayMethod === 'split') && !payuVerified) {
+    if (extendPayMethod === 'payu' && extendPayable > 0 && !payuVerified) {
       alert('Please wait for customer to complete PayU payment.');
       return;
     }
+    if (extendPayMethod === 'company_qr') {
+      if (!extendCompanyQrConfirmed) {
+        alert('Please confirm that the Company QR payment has been received.');
+        return;
+      }
+    }
+    if (extendPayMethod === 'cash' && Math.abs(Number(extendCashAmount || 0) - extendPayable) > 0.01) {
+      alert(`Cash amount (₹${Number(extendCashAmount || 0).toFixed(2)}) must equal total payable (₹${extendPayable.toFixed(2)}).`);
+      return;
+    }
+    if (extendPayMethod === 'split') {
+      const splitErr = validateSplitPayment(extendPayable, extendSplit, payuVerified);
+      if (splitErr) {
+        alert(splitErr);
+        return;
+      }
+    }
     setLoading(true);
     try {
-      await api.post('/rides/extend', {
+      const components = extendPayMethod === 'split'
+        ? buildPaymentComponents(extendSplit, payuTxId)
+        : undefined;
+
+      const extRes: any = await api.post('/rides/extend', {
         rider_name: selectedRider?.name,
         mobile: selectedRider?.mobile,
         vehicle_id: selectedRider?.vehicle_id,
         extension_days: extendMode === 'package' ? (selectedPackage?.days || 1) : extendDays,
         extension_hours: extendMode === 'hourly' ? extendHours : 0,
-        additional_fare: extensionFare,
+        additional_fare: extendPayable,
+        deposit_carry_forward: depositCarryForward,
+        carried_deposit: depositCarryForward ? currentDeposit : 0,
+        coupon_code: extendCouponApplied ? extendCouponCode : undefined,
+        coupon_discount: extendCouponApplied ? extendCouponDiscount : 0,
         payment_method: extendPayMethod,
-        transaction_id: (extendPayMethod === 'payu' || extendPayMethod === 'split') ? payuTxId : undefined,
-        cash_voucher_no: extendPayMethod === 'cash' ? cashVoucher : undefined
+        payment_components: components,
+        transaction_id: (extendPayMethod === 'payu' || (extendPayMethod === 'split' && extendSplit.usePayu)) ? payuTxId : undefined,
+        cash_voucher_no: extendPayMethod === 'cash' ? cashVoucher : undefined,
+        company_qr_utr: extendPayMethod === 'company_qr' ? extendCompanyQrUtr : (extendPayMethod === 'split' ? extendSplit.qrUtr : undefined),
+        company_qr_confirmed: extendPayMethod === 'company_qr' ? extendCompanyQrConfirmed : (extendPayMethod === 'split' ? extendSplit.qrConfirmed : undefined),
       });
 
-      if ((extendPayMethod === 'payu' || extendPayMethod === 'split') && payuTxId) {
+      const recId = extRes?.data?.receipt_id || extRes?.data?.transaction_id || payuTxId || cashVoucher;
+      if (recId) setExtendReceiptId(recId);
+
+      if ((extendPayMethod === 'payu' || (extendPayMethod === 'split' && extendSplit.usePayu)) && payuTxId) {
         api.post('/payments/payu/verify', {
           tx_id: payuTxId,
-          amount: extensionFare,
+          amount: extendPayMethod === 'split' ? extendSplit.payuAmount : extendPayable,
           mobile: selectedRider?.mobile,
           rider_name: selectedRider?.name,
           purpose: 'extend'
@@ -1877,7 +1945,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
       }
 
       setActionSuccess(
-        `Ride extended successfully by ${extendMode === 'package' ? (selectedPackage?.name || 'Package') : `${extendDays} Days`}! ${extendPayMethod === 'cash' ? `Cash Voucher ${cashVoucher} issued.` : 'WhatsApp receipt sent.'}`
+        `Ride extended successfully by ${extendMode === 'package' ? (selectedPackage?.name || 'Package') : `${extendDays} Days`}! Receipt #${recId} generated & WhatsApp sent.`
       );
     } catch {
       setActionSuccess(`Ride extension processed!`);
@@ -2450,7 +2518,12 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                                     onChange={(e) => {
                                       const v = e.target.value as any;
                                       setMaintenanceRequired(v);
-                                      if (v === 'Yes') setFinalVehicleStatus('Maintenance Required');
+                                      if (v === 'Yes') {
+                                        setFinalVehicleStatus('Maintenance Required');
+                                        if (maintenancePriority === 'NA – Not Applicable') setMaintenancePriority('Medium');
+                                      } else {
+                                        setMaintenancePriority('NA – Not Applicable');
+                                      }
                                     }}
                                     style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1.5px solid #CBD5E1', fontSize: '12px', fontWeight: 700 }}
                                   >
@@ -2463,16 +2536,27 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                                   <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>
                                     Maintenance Priority
                                   </label>
-                                  <select
-                                    value={maintenancePriority}
-                                    onChange={(e) => setMaintenancePriority(e.target.value as any)}
-                                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1.5px solid #CBD5E1', fontSize: '12px', fontWeight: 700 }}
-                                  >
-                                    <option value="Low">Low</option>
-                                    <option value="Medium">Medium</option>
-                                    <option value="High">High</option>
-                                    <option value="Critical">Critical</option>
-                                  </select>
+                                  {maintenanceRequired === 'No' ? (
+                                    <div
+                                      style={{
+                                        width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1.5px solid #E2E8F0',
+                                        background: '#F8FAFC', color: '#64748B', fontSize: '12px', fontWeight: 700, boxSizing: 'border-box'
+                                      }}
+                                    >
+                                      NA – Not Applicable
+                                    </div>
+                                  ) : (
+                                    <select
+                                      value={maintenancePriority}
+                                      onChange={(e) => setMaintenancePriority(e.target.value as any)}
+                                      style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1.5px solid #CBD5E1', fontSize: '12px', fontWeight: 700 }}
+                                    >
+                                      <option value="Low">Low</option>
+                                      <option value="Medium">Medium</option>
+                                      <option value="High">High</option>
+                                      <option value="Critical">Critical</option>
+                                    </select>
+                                  )}
                                 </div>
 
                                 <div>
@@ -3050,6 +3134,61 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                           </div>
                         )}
 
+                        {/* Deposit Carry Forward & Coupon */}
+                        <div style={{
+                          border: '1.5px solid #E2E8F0', borderRadius: 12, padding: 14,
+                          background: '#FFFFFF', display: 'flex', flexDirection: 'column', gap: 12
+                        }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: '#0F172A', cursor: 'pointer' }}>
+                              <input
+                                type="checkbox"
+                                checked={depositCarryForward}
+                                onChange={(e) => setDepositCarryForward(e.target.checked)}
+                                style={{ width: 16, height: 16, accentColor: '#2A195C' }}
+                              />
+                              Carry Forward Previous Eligible Deposit (₹{currentDeposit.toFixed(2)})
+                            </label>
+                            <span style={{
+                              fontSize: 11.5, fontWeight: 700, padding: '3px 10px', borderRadius: 20,
+                              background: depositCarryForward ? '#ECFDF5' : '#FEF3C7',
+                              color: depositCarryForward ? '#059669' : '#B45309'
+                            }}>
+                              {depositCarryForward ? `Deposit Adjusted: ₹${currentDeposit.toFixed(2)} Carried Forward (₹0 Due)` : 'Deposit Not Carried Forward'}
+                            </span>
+                          </div>
+
+                          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                            <input
+                              type="text"
+                              className="nr-inp"
+                              style={{ maxWidth: 220, textTransform: 'uppercase' }}
+                              placeholder="Enter Coupon Code (Optional)"
+                              value={extendCouponCode}
+                              onChange={(e) => setExtendCouponCode(e.target.value)}
+                              disabled={extendCouponApplied}
+                            />
+                            {!extendCouponApplied ? (
+                              <button
+                                type="button"
+                                onClick={handleApplyExtendCoupon}
+                                style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: '#2A195C', color: '#fff', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}
+                              >
+                                Apply Coupon
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => { setExtendCouponApplied(false); setExtendCouponDiscount(0); setExtendCouponCode(''); setExtendCouponError(''); }}
+                                style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #FCA5A5', background: '#FEF2F2', color: '#DC2626', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}
+                              >
+                                Remove ({extendCouponCode}: -₹{extendCouponDiscount.toFixed(2)})
+                              </button>
+                            )}
+                            {extendCouponError && <span style={{ fontSize: 12, color: '#DC2626', fontWeight: 600 }}>{extendCouponError}</span>}
+                          </div>
+                        </div>
+
                         {/* Payment Method & Total Payable */}
                         <div style={{
                           border: '1.5px solid #E2E8F0', borderRadius: 12, padding: 16,
@@ -3057,21 +3196,26 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                         }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
                             <div>
-                              <div style={{ fontSize: 12, color: '#64748B', fontWeight: 600 }}>Total Additional Fare:</div>
-                              <div style={{ fontSize: 22, fontWeight: 800, color: '#2A195C' }}>₹{extensionFare.toFixed(2)}</div>
+                              <div style={{ fontSize: 12, color: '#64748B', fontWeight: 600 }}>
+                                Extension Fare: ₹{extensionFare.toFixed(2)}
+                                {extendCouponApplied && extendCouponDiscount > 0 ? ` • Discount: -₹${extendCouponDiscount.toFixed(2)}` : ''}
+                                {depositCarryForward && currentDeposit > 0 ? ` • Deposit Carried Forward: ₹${currentDeposit.toFixed(2)}` : ''}
+                              </div>
+                              <div style={{ fontSize: 22, fontWeight: 800, color: '#2A195C' }}>Payable: ₹{extendPayable.toFixed(2)}</div>
                             </div>
 
                             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                               {[
-                                { id: 'payu', label: 'PayU (Primary Gateway)' },
-                                { id: 'cash', label: 'Cash Payment' },
-                                { id: 'split', label: 'Split (Cash + PayU)' }
+                                { id: 'payu', label: 'Online – PayU' },
+                                { id: 'company_qr', label: 'Online – Company QR' },
+                                { id: 'cash', label: 'Cash' },
+                                { id: 'split', label: 'Split Payment' }
                               ].map(p => (
                                 <label
                                   key={p.id}
                                   style={{
                                     display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5,
-                                    cursor: 'pointer', fontWeight: p.id === 'payu' ? 700 : 600,
+                                    cursor: 'pointer', fontWeight: p.id === extendPayMethod ? 700 : 600,
                                     color: p.id === 'payu' ? '#047857' : '#334155'
                                   }}
                                 >
@@ -3087,7 +3231,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                             </div>
                           </div>
 
-                          {(extendPayMethod === 'payu' || extendPayMethod === 'split') && (
+                          {extendPayMethod === 'payu' && (
                             <div className="ro-payu-card">
                               <div className="ro-payu-badge">
                                 <span>💳</span> PAYU INDIA (PRIMARY GATEWAY)
@@ -3131,7 +3275,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                                           fontWeight: 700, cursor: 'pointer', boxShadow: '0 2px 6px rgba(42, 25, 92, 0.25)'
                                         }}
                                       >
-                                        Pay ₹{extensionFare.toFixed(2)}
+                                        Pay ₹{extendPayable.toFixed(2)}
                                       </button>
                                     )}
                                     <div style={{
@@ -3140,11 +3284,48 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                                       padding: '6px 10px', fontSize: '11px', fontWeight: 600, color: '#047857', width: '100%'
                                     }}>
                                       <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#059669', display: 'inline-block' }} />
-                                      <span>{isCheckingPayU ? 'Verifying with PayU Server...' : `Awaiting PayU payment (₹${extensionFare.toFixed(2)})...`}</span>
+                                      <span>{isCheckingPayU ? 'Verifying with PayU Server...' : `Awaiting PayU payment (₹${extendPayable.toFixed(2)})...`}</span>
                                     </div>
                                   </div>
                                 )}
                               </div>
+                            </div>
+                          )}
+
+                          {extendPayMethod === 'company_qr' && (
+                            <div style={{ background: '#FFFFFF', border: '1.5px solid #BFDBFE', borderRadius: 12, padding: 16, textAlign: 'center' }}>
+                              <div style={{ display: 'inline-block', background: '#EFF6FF', color: '#1D4ED8', padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 700, marginBottom: 10 }}>
+                                EVEGAH COMPANY QR
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
+                                <img src="/evegah-icici-qr.jpg" alt="Evegah Company QR" style={{ width: 200, borderRadius: 10, border: '1px solid #CBD5E1' }} />
+                              </div>
+                              <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>
+                                Payable via Company QR: ₹{extendPayable.toFixed(2)}
+                              </div>
+                              <div style={{ fontSize: 11.5, color: '#475569', marginTop: 4 }}>
+                                Merchant: <strong>evegah mobile</strong> • A/C: 000305022706 • IFSC: ICIC0000003
+                              </div>
+                              <div style={{ textAlign: 'left', marginTop: 12 }}>
+                                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                                  UTR / UPI Transaction Reference
+                                </label>
+                                <input
+                                  className="nr-inp"
+                                  placeholder="Enter 12-digit UTR or UPI reference"
+                                  value={extendCompanyQrUtr}
+                                  onChange={(e) => setExtendCompanyQrUtr(e.target.value)}
+                                />
+                              </div>
+                              <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12, fontSize: 12.5, fontWeight: 600, color: '#0F172A', cursor: 'pointer' }}>
+                                <input
+                                  type="checkbox"
+                                  checked={extendCompanyQrConfirmed}
+                                  onChange={(e) => setExtendCompanyQrConfirmed(e.target.checked)}
+                                  style={{ width: 16, height: 16, accentColor: '#2A195C' }}
+                                />
+                                I confirm ₹{extendPayable.toFixed(2)} has been received via Company QR
+                              </label>
                             </div>
                           )}
 
@@ -3167,44 +3348,84 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                               </div>
                               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: 12.5 }}>
                                 <div style={{ background: '#fff', padding: '10px 12px', borderRadius: 8, border: '1px solid #FEF08A' }}>
-                                  <div style={{ color: '#854D0E', fontSize: 11, fontWeight: 600 }}>Amount to Collect:</div>
-                                  <div style={{ fontSize: 18, fontWeight: 800, color: '#15803D' }}>₹{extensionFare.toFixed(2)}</div>
+                                  <div style={{ color: '#854D0E', fontSize: 11, fontWeight: 600 }}>Cash Amount Collected (₹):</div>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    step="0.01"
+                                    className="nr-inp"
+                                    style={{ marginTop: 4, fontWeight: 800, color: '#15803D' }}
+                                    value={extendCashAmount || ''}
+                                    onChange={(e) => setExtendCashAmount(Math.max(0, Number(e.target.value)))}
+                                  />
                                 </div>
                                 <div style={{ background: '#fff', padding: '10px 12px', borderRadius: 8, border: '1px solid #FEF08A' }}>
                                   <div style={{ color: '#854D0E', fontSize: 11, fontWeight: 600 }}>Cash Voucher / Receipt #:</div>
-                                  <div style={{ fontSize: 13, fontWeight: 800, color: '#2A195C', fontFamily: 'monospace' }}>{cashVoucher}</div>
+                                  <div style={{ fontSize: 13, fontWeight: 800, color: '#2A195C', fontFamily: 'monospace', marginTop: 8 }}>{cashVoucher}</div>
                                 </div>
                               </div>
-                              <div style={{ fontSize: 11.5, color: '#713F12', lineHeight: 1.4 }}>
-                                Collect exact cash from rider and issue receipt number <b>{cashVoucher}</b>. This transaction will be logged in the Cash Collection Audit Report.
-                              </div>
                             </div>
+                          )}
+
+                          {extendPayMethod === 'split' && (
+                            <SplitPaymentWidget
+                              totalPayable={extendPayable}
+                              values={extendSplit}
+                              onChange={setExtendSplit}
+                              payuQrString={payuQrString}
+                              payuTxId={payuTxId}
+                              payuCheckoutUrl={payuCheckoutUrl}
+                              payuVerified={payuVerified}
+                              isCheckingPayU={isCheckingPayU}
+                              onOpenPayuCheckout={openPayuCheckoutPopup}
+                            />
                           )}
 
                           <button
                             type="button"
                             className="nr-continue-btn"
                             onClick={handleExtendRide}
-                            disabled={loading || ((extendPayMethod === 'payu' || extendPayMethod === 'split') && !payuVerified)}
+                            disabled={
+                              loading ||
+                              (extendPayMethod === 'payu' && extendPayable > 0 && !payuVerified) ||
+                              (extendPayMethod === 'company_qr' && !extendCompanyQrConfirmed)
+                            }
                             style={{
                               justifyContent: 'center',
-                              opacity: ((extendPayMethod === 'payu' || extendPayMethod === 'split') && !payuVerified) ? 0.65 : 1,
-                              cursor: ((extendPayMethod === 'payu' || extendPayMethod === 'split') && !payuVerified) ? 'not-allowed' : 'pointer'
+                              opacity: (extendPayMethod === 'payu' && extendPayable > 0 && !payuVerified) || (extendPayMethod === 'company_qr' && !extendCompanyQrConfirmed) ? 0.65 : 1,
+                              cursor: (extendPayMethod === 'payu' && extendPayable > 0 && !payuVerified) || (extendPayMethod === 'company_qr' && !extendCompanyQrConfirmed) ? 'not-allowed' : 'pointer'
                             }}
                           >
-                            {(extendPayMethod === 'payu' || extendPayMethod === 'split')
-                              ? (payuVerified ? 'Confirm Extension & Send WhatsApp' : 'Waiting for PayU Payment...')
+                            {extendPayMethod === 'payu' && extendPayable > 0 && !payuVerified
+                              ? 'Waiting for PayU Payment...'
                               : 'Confirm Extension & Send WhatsApp'}
                           </button>
 
                           {actionSuccess && (
                             <div style={{
                               background: '#F0FDF4', border: '1.5px solid #86EFAC', borderRadius: 12,
-                              padding: '13px 18px', marginTop: 10, display: 'flex', alignItems: 'center', gap: 10,
+                              padding: '13px 18px', marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10,
                               color: '#14532D', fontSize: 13, fontWeight: 700, boxShadow: '0 2px 8px rgba(22, 163, 74, 0.08)'
                             }}>
-                              <ICheckCircle />
-                              <span>{actionSuccess}</span>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                <ICheckCircle />
+                                <span>{actionSuccess}</span>
+                              </div>
+                              {extendReceiptId && (
+                                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                                  <a
+                                    href={`${getBaseUrl()}/receipts/${encodeURIComponent(extendReceiptId)}?type=extend`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{
+                                      padding: '8px 14px', borderRadius: 8, background: '#2A195C', color: '#FFF',
+                                      textDecoration: 'none', fontSize: 12, fontWeight: 700
+                                    }}
+                                  >
+                                    View / Download Extension Receipt
+                                  </a>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>

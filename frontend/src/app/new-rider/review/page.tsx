@@ -482,10 +482,13 @@ export default function ReviewPage() {
         zone_name: rentalData.zone_name || 'Assigned Zone',
         pay_method: paymentData.pay_method || 'payu',
         payment_mode: resolvedPayMode,
+        payment_components: paymentData.payment_components || undefined,
+        company_qr_utr: paymentData.company_qr_utr || null,
+        company_qr_confirmed: paymentData.company_qr_confirmed || false,
         payu_tx_id: paymentData.payu_tx_id || null,
         cash_receipt: paymentData.cash_receipt || null,
         additional_notes: combinedNotes,
-        send_whatsapp: false,
+        send_whatsapp: true,
         avatar_url: docProfile || null,
         documents: {
           identity: docIdentity,
@@ -496,6 +499,7 @@ export default function ReviewPage() {
           veh_rear: vehRear,
           veh_left: vehLeft,
           veh_right: vehRight,
+          other_documents: typeof window !== 'undefined' ? (localStorage.getItem('evegah_doc_other') || null) : null,
         }
       };
 

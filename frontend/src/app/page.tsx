@@ -19,6 +19,7 @@ import {
   Filler
 } from "chart.js";
 import { api } from "@/lib/api";
+import { formatDateDDMMYYYY } from "@/utils/dateFormat";
 
 ChartJS.register(
   CategoryScale,
@@ -1802,17 +1803,33 @@ function ZoneManagerRoleDashboard() {
   useEffect(() => {
     const update = () => {
       if (typeof window !== 'undefined') {
-        const storedZone = localStorage.getItem('evegah_active_zone') || localStorage.getItem('evegah_user_zone') || 'All Zones';
+        const storedZone = localStorage.getItem('evegah_active_zone') || localStorage.getItem('evegah_selected_zone') || localStorage.getItem('evegah_user_zone') || 'All Zones';
+        const sDate = startDate || localStorage.getItem('evegah_filter_start_date') || '';
+        const eDate = endDate || localStorage.getItem('evegah_filter_end_date') || '';
+        const dText = localStorage.getItem('evegah_filter_date_text') || '';
+        if (sDate && !startDate) setStartDate(sDate);
+        if (eDate && !endDate) setEndDate(eDate);
+        if (dText) setDateRangeText(dText);
         setActiveZone(storedZone);
-        fetchZoneStats(storedZone, startDate, endDate);
+        fetchZoneStats(storedZone, sDate, eDate);
       }
+    };
+    const handleDateChange = (e: any) => {
+      const s = e?.detail?.startDate || localStorage.getItem('evegah_filter_start_date') || '';
+      const end = e?.detail?.endDate || localStorage.getItem('evegah_filter_end_date') || '';
+      const txt = e?.detail?.dateRangeText || localStorage.getItem('evegah_filter_date_text') || 'Custom Range';
+      setStartDate(s);
+      setEndDate(end);
+      setDateRangeText(txt);
     };
     update();
     window.addEventListener('evegah_active_zone_changed', update);
     window.addEventListener('evegah_zone_changed', update);
+    window.addEventListener('evegah_date_filter_changed', handleDateChange);
     return () => {
       window.removeEventListener('evegah_active_zone_changed', update);
       window.removeEventListener('evegah_zone_changed', update);
+      window.removeEventListener('evegah_date_filter_changed', handleDateChange);
     };
   }, [startDate, endDate]);
 
@@ -2962,21 +2979,30 @@ function GroundOperationsRoleDashboard() {
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<string>('');
 
-  const fetchDashboardData = async (zoneName?: string) => {
+  const fetchDashboardData = async (zoneName?: string, sDate?: string, eDate?: string) => {
     try {
       setIsRefreshing(true);
       const z = zoneName !== undefined ? zoneName : (typeof window !== 'undefined' ? (localStorage.getItem('evegah_active_zone') || localStorage.getItem('evegah_selected_zone') || 'All Zones') : 'All Zones');
+      const s = sDate !== undefined ? sDate : (typeof window !== 'undefined' ? (localStorage.getItem('evegah_filter_start_date') || '') : '');
+      const e = eDate !== undefined ? eDate : (typeof window !== 'undefined' ? (localStorage.getItem('evegah_filter_end_date') || '') : '');
       setCurrentZone(z);
-      const queryParam = z && z !== 'All Zones' ? `?zone=${encodeURIComponent(z)}` : '';
+      const params = new URLSearchParams();
+      if (z && z !== 'All Zones') params.set('zone', z);
+      if (s && e) {
+        params.set('startDate', s);
+        params.set('endDate', e);
+      }
+      const queryParam = params.toString() ? `?${params.toString()}` : '';
+      const zoneOnlyParam = z && z !== 'All Zones' ? `?zone=${encodeURIComponent(z)}` : '';
 
       const [opsRes, empRes, todayRes, co2Res, vehRes, reqRes, ridersRes] = await Promise.all([
         api.get(`/stats/operations${queryParam}`).catch(() => null),
         api.get(`/stats/employee${queryParam}`).catch(() => null),
-        api.get('/today-summary').catch(() => null),
-        api.get('/stats/co2').catch(() => null),
-        api.get(`/vehicles${queryParam}`).catch(() => null),
-        api.get('/requests?limit=6').catch(() => null),
-        api.get(`/renters?limit=6${queryParam ? queryParam.replace('?', '&') : ''}`).catch(() => null)
+        api.get(`/today-summary${zoneOnlyParam}`).catch(() => null),
+        api.get(`/stats/co2${zoneOnlyParam}`).catch(() => null),
+        api.get(`/vehicles${zoneOnlyParam}`).catch(() => null),
+        api.get(`/requests?limit=6${z && z !== 'All Zones' ? `&zone=${encodeURIComponent(z)}` : ''}`).catch(() => null),
+        api.get(`/renters?limit=6${z && z !== 'All Zones' ? `&zone=${encodeURIComponent(z)}` : ''}`).catch(() => null)
       ]);
 
       let mergedOps: any = {};
@@ -3021,17 +3047,21 @@ function GroundOperationsRoleDashboard() {
 
   useEffect(() => {
     fetchDashboardData();
-    const handleZoneChange = () => {
+    const handleFilterChange = () => {
       const z = localStorage.getItem('evegah_active_zone') || localStorage.getItem('evegah_selected_zone') || 'All Zones';
-      fetchDashboardData(z);
+      const s = localStorage.getItem('evegah_filter_start_date') || '';
+      const e = localStorage.getItem('evegah_filter_end_date') || '';
+      fetchDashboardData(z, s, e);
     };
 
     if (typeof window !== 'undefined') {
-      window.addEventListener('evegah_active_zone_changed', handleZoneChange);
-      window.addEventListener('evegah_zone_changed', handleZoneChange);
+      window.addEventListener('evegah_active_zone_changed', handleFilterChange);
+      window.addEventListener('evegah_zone_changed', handleFilterChange);
+      window.addEventListener('evegah_date_filter_changed', handleFilterChange);
       return () => {
-        window.removeEventListener('evegah_active_zone_changed', handleZoneChange);
-        window.removeEventListener('evegah_zone_changed', handleZoneChange);
+        window.removeEventListener('evegah_active_zone_changed', handleFilterChange);
+        window.removeEventListener('evegah_zone_changed', handleFilterChange);
+        window.removeEventListener('evegah_date_filter_changed', handleFilterChange);
       };
     }
   }, []);
@@ -3355,7 +3385,7 @@ function GroundOperationsRoleDashboard() {
                         <tr key={req.id || idx}>
                           <td style={{ fontWeight: '700' }}>{req.type || req.request_type || 'Operations Request'}</td>
                           <td>{req.requester_name || req.rider_name || 'System'}</td>
-                          <td style={{ fontSize: '11px', color: '#64748B' }}>{req.created_at ? new Date(req.created_at).toLocaleDateString() : '—'}</td>
+                          <td style={{ fontSize: '11px', color: '#64748B' }}>{req.created_at ? formatDateDDMMYYYY(req.created_at) : '—'}</td>
                           <td>
                             <span className={`sa-badge ${req.status === 'Completed' ? 'sa-badge-green' : req.status === 'Pending' ? 'sa-badge-orange' : 'sa-badge-blue'}`}>
                               {req.status || 'Active'}

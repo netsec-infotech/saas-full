@@ -87,24 +87,60 @@ router.get('/super-admin', async (req, res) => {
 
     if (startDate && endDate) {
       resvParams.push(startDate, endDate);
-      resvFilter += ` AND created_at >= $${resvParams.length - 1} AND created_at <= ($${resvParams.length}::date + INTERVAL '1 day') `;
+      resvFilter += ` AND created_at >= $${resvParams.length - 1}::date AND created_at < ($${resvParams.length}::date + INTERVAL '1 day') `;
       renterParams.push(startDate, endDate);
-      renterFilter += ` AND created_at >= $${renterParams.length - 1} AND created_at <= ($${renterParams.length}::date + INTERVAL '1 day') `;
+      renterFilter += ` AND created_at >= $${renterParams.length - 1}::date AND created_at < ($${renterParams.length}::date + INTERVAL '1 day') `;
     }
 
     const zoneStatsParams = [];
     let zoneStatsDateJoin = '';
     if (startDate && endDate) {
       zoneStatsParams.push(startDate, endDate);
-      zoneStatsDateJoin = ` AND res.created_at >= $1 AND res.created_at <= ($2::date + INTERVAL '1 day') `;
+      zoneStatsDateJoin = ` AND res.created_at >= $1::date AND res.created_at < ($2::date + INTERVAL '1 day') `;
     }
 
-    const [userRes, rentersRes, vehiclesRes, reservationsRes, zonesRes, zoneStatsRes, plansRes, statusRes, recentResvRes, recentRentersRes] = await Promise.all([
-      db.query(`SELECT COUNT(*) as total FROM users`),
-      db.query(`SELECT COUNT(*) as total FROM renters ${renterFilter}`, renterParams),
-      db.query(`SELECT COUNT(*) as total FROM vehicles ${vehicleFilter}`, vehParams),
-      db.query(`SELECT COUNT(*) as total, COALESCE(SUM(fare::numeric), 0) as rev FROM reservations ${resvFilter}`, resvParams),
-      db.query(`SELECT id, name, code, city, max_vehicles FROM zones ORDER BY id ASC`),
+    const ptParams = [];
+    let ptFilter = ' WHERE 1=1 ';
+    if (startDate && endDate) {
+      ptParams.push(startDate, endDate);
+      ptFilter += ` AND created_at >= $${ptParams.length - 1}::date AND created_at < ($${ptParams.length}::date + INTERVAL '1 day') `;
+    }
+
+    const swapParams = [];
+    let swapFilter = ' WHERE 1=1 ';
+    if (zone && zone !== 'All Zones') {
+      const zSwp = buildZoneSqlFilter(zone, 'zone', swapParams, 1);
+      if (zSwp.sqlClause) swapFilter += ` ${zSwp.sqlClause} `;
+    }
+    if (startDate && endDate) {
+      swapParams.push(startDate, endDate);
+      swapFilter += ` AND created_at >= $${swapParams.length - 1}::date AND created_at < ($${swapParams.length}::date + INTERVAL '1 day') `;
+    }
+
+    const [
+      userRes,
+      rentersRes,
+      vehiclesRes,
+      batteriesRes,
+      franchisesRes,
+      swapsRes,
+      reservationsRes,
+      zonesRes,
+      zoneStatsRes,
+      plansRes,
+      statusRes,
+      recentTxRes,
+      recentRentersRes,
+      alertsRes
+    ] = await Promise.all([
+      db.query(`SELECT COUNT(*) as total FROM users`).catch(() => ({ rows: [{ total: 0 }] })),
+      db.query(`SELECT COUNT(*) as total FROM renters ${renterFilter}`, renterParams).catch(() => ({ rows: [{ total: 0 }] })),
+      db.query(`SELECT COUNT(*) as total FROM vehicles ${vehicleFilter}`, vehParams).catch(() => ({ rows: [{ total: 0 }] })),
+      db.query(`SELECT COUNT(*) as total FROM batteries ${vehicleFilter}`, vehParams).catch(() => ({ rows: [{ total: 0 }] })),
+      db.query(`SELECT COUNT(*) as total FROM franchises`).catch(() => ({ rows: [{ total: 0 }] })),
+      db.query(`SELECT COUNT(*) as total FROM battery_swaps ${swapFilter}`, swapParams).catch(() => ({ rows: [{ total: 0 }] })),
+      db.query(`SELECT COUNT(*) as total, COALESCE(SUM(fare::numeric), 0) as rev FROM reservations ${resvFilter}`, resvParams).catch(() => ({ rows: [{ total: 0, rev: 0 }] })),
+      db.query(`SELECT id, name, code, city, max_vehicles FROM zones ORDER BY id ASC`).catch(() => ({ rows: [] })),
       db.query(`
         SELECT 
           z.name as zone, 
@@ -114,7 +150,7 @@ router.get('/super-admin', async (req, res) => {
         LEFT JOIN reservations res ON (res.pickup_zone = z.name OR res.drop_zone = z.name) ${zoneStatsDateJoin}
         GROUP BY z.name 
         ORDER BY mrr DESC
-      `, zoneStatsParams),
+      `, zoneStatsParams).catch(() => ({ rows: [] })),
       db.query(`
         SELECT 
           COALESCE(package_type, 'Daily Package') as plan_name, 
@@ -124,53 +160,70 @@ router.get('/super-admin', async (req, res) => {
         ${resvFilter}
         GROUP BY COALESCE(package_type, 'Daily Package') 
         ORDER BY rev DESC
-      `, resvParams),
+      `, resvParams).catch(() => ({ rows: [] })),
       db.query(`
         SELECT 
-          COUNT(CASE WHEN status IN ('Active Ride', 'Confirmed') THEN 1 END) as active,
+          COUNT(CASE WHEN status IN ('Active Ride', 'Confirmed', 'Active') THEN 1 END) as active,
           COUNT(CASE WHEN status IN ('Payment Due', 'Overdue') THEN 1 END) as past_due,
           COUNT(CASE WHEN status = 'Cancelled' THEN 1 END) as canceled,
           COUNT(CASE WHEN status = 'Completed' THEN 1 END) as completed
         FROM reservations
         ${resvFilter}
-      `, resvParams),
+      `, resvParams).catch(() => ({ rows: [{ active: 0, past_due: 0, canceled: 0, completed: 0 }] })),
       db.query(`
-        SELECT id, reservation_id, customer_name, package_type, fare, payment_mode, payment_status, pickup_zone, created_at 
-        FROM reservations 
-        ${resvFilter}
-        ORDER BY created_at DESC 
+        SELECT id, transaction_id, reference_id, amount, payment_method, status, customer_name, purpose, created_at
+        FROM payment_transactions
+        ${ptFilter}
+        ORDER BY created_at DESC
         LIMIT 5
-      `, resvParams),
+      `, ptParams).catch(() => ({ rows: [] })),
       db.query(`
-        SELECT id, rider_name, mobile, package_name, created_at, status 
+        SELECT id, rider_name, mobile, package_name, zone, created_at, status 
         FROM renters 
         ${renterFilter}
         ORDER BY created_at DESC 
         LIMIT 5
-      `, renterParams),
+      `, renterParams).catch(() => ({ rows: [] })),
+      db.query(`
+        SELECT id, title, message, severity, zone, created_at
+        FROM notifications
+        ORDER BY created_at DESC
+        LIMIT 5
+      `).catch(() => ({ rows: [] })),
     ]);
 
-    // Live Staff Users count strictly from `users` table as requested (3 users)
-    const totalUsers = parseInt(userRes.rows[0]?.total || 3);
-    const totalRiders = parseInt(rentersRes.rows[0]?.total || 25);
-    const totalFleet = parseInt(vehiclesRes.rows[0]?.total || 8);
-    const activeSubs = parseInt(statusRes.rows[0]?.active || 6);
-    const pastDueSubs = parseInt(statusRes.rows[0]?.past_due || 2);
-    const canceledSubs = parseInt(statusRes.rows[0]?.canceled || 1);
-    const totalResvs = parseInt(reservationsRes.rows[0]?.total || 9);
-    const totalRev = parseFloat(reservationsRes.rows[0]?.rev || 17065);
-    
-    // Franchises: User specified 48 Franchises
-    const totalFranchises = 48;
+    const fmtDateTimeDDMM = (val) => {
+      if (!val) return '—';
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return '—';
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const t = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+      return `${dd}/${mm}/${yyyy}, ${t}`;
+    };
 
-    const mrr = totalRev > 0 ? totalRev : 17065;
+    const totalUsers = parseInt(userRes.rows[0]?.total || 0);
+    const totalRiders = parseInt(rentersRes.rows[0]?.total || 0);
+    const totalFleet = parseInt(vehiclesRes.rows[0]?.total || 0);
+    const totalBatteriesCount = parseInt(batteriesRes.rows[0]?.total || 0);
+    const totalFranchises = parseInt(franchisesRes.rows[0]?.total || 0);
+    const totalSwapsCount = parseInt(swapsRes.rows[0]?.total || 0);
+    const activeSubs = parseInt(statusRes.rows[0]?.active || 0);
+    const pastDueSubs = parseInt(statusRes.rows[0]?.past_due || 0);
+    const canceledSubs = parseInt(statusRes.rows[0]?.canceled || 0);
+    const totalResvs = parseInt(reservationsRes.rows[0]?.total || 0);
+    const totalRev = parseFloat(reservationsRes.rows[0]?.rev || 0);
+
+    const ptRev = recentTxRes.rows.reduce((sum, tx) => sum + (String(tx.status || '').toUpperCase() === 'SUCCESS' ? parseFloat(tx.amount || 0) : 0), 0);
+    const mrr = totalRev > 0 ? totalRev : ptRev;
     const arr = Math.round(mrr * 12);
 
     const revenueByZone = zoneStatsRes.rows.map(z => ({
       zone: z.zone || 'Zone',
-      tenants: parseInt(z.tenants) > 0 ? parseInt(z.tenants) : 1,
+      tenants: parseInt(z.tenants) || 0,
       mrr: `₹${parseFloat(z.mrr || 0).toLocaleString('en-IN')}`,
-      growth: '+18.5%'
+      growth: '+0%'
     }));
 
     const colors = ['#1E3A8A', '#10B981', '#F59E0B', '#6366F1', '#8B5CF6'];
@@ -180,39 +233,43 @@ router.get('/super-admin', async (req, res) => {
       color: colors[idx % colors.length]
     }));
 
-    // Real Recent Transactions from database
-    const recentTransactions = recentResvRes.rows.map((r) => ({
-      title: `Payment from ${r.customer_name || 'Rider'}`,
-      desc: `${r.package_type || 'Ride'} (${r.pickup_zone || 'Zone'})`,
-      val: `₹${parseFloat(r.fare || 0).toLocaleString('en-IN')}`,
-      time: 'Just now',
-      bg: r.payment_status === 'Paid' ? '#ECFDF5' : '#FFF7ED',
-      color: r.payment_status === 'Paid' ? '#10B981' : '#F97316',
-      symbol: r.payment_status === 'Paid' ? '✓' : '↻'
-    }));
-
-    // Real Recent Signups from database
-    const zoneNames = ['Gotri Zone', 'Aatapi Zone', 'Daman Zone'];
-    const recentSignups = recentRentersRes.rows.map((r, idx) => {
-      const name = r.rider_name || 'Rider';
-      const parts = name.split(' ');
-      const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+    // Real Recent Transactions from payment_transactions table
+    const recentTransactions = recentTxRes.rows.map((tx) => {
+      const isOk = ['SUCCESS', 'PAID'].includes(String(tx.status || '').toUpperCase());
       return {
-        name: name,
-        email: r.mobile || '+91 81282 51172',
-        zone: zoneNames[idx % zoneNames.length],
-        time: 'Recently',
-        initials: initials
+        title: `${tx.customer_name || 'Rider'} (${tx.payment_method || 'PayU'})`,
+        desc: `${tx.purpose || 'Rental Payment'} • ${tx.transaction_id || tx.reference_id || ''}`,
+        val: `₹${parseFloat(tx.amount || 0).toLocaleString('en-IN')}`,
+        time: fmtDateTimeDDMM(tx.created_at),
+        bg: isOk ? '#ECFDF5' : '#FFF7ED',
+        color: isOk ? '#10B981' : '#F97316',
+        symbol: isOk ? '✓' : '↻'
       };
     });
 
-    // Real Live Alerts
-    const alerts = [
-      { title: `Gotri Zone: ${activeSubs} active rides currently dispatched`, time: 'Live', color: '#10B981' },
-      { title: `Total Fleet: ${totalFleet} EVs connected across ${totalFranchises} Franchises`, time: '5 min ago', color: '#3B82F6' },
-      { title: `Daily Recurring Revenue: ₹${mrr.toLocaleString('en-IN')} updated`, time: '10 min ago', color: '#8B5CF6' },
-      { title: `Platform Telemetry: All GPS & BMS nodes active`, time: '15 min ago', color: '#10B981' }
-    ];
+    // Real Recent Signups from renters table
+    const recentSignups = recentRentersRes.rows.map((r) => {
+      const name = (r.rider_name || 'Rider').trim();
+      const parts = name.split(' ').filter(Boolean);
+      const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+      return {
+        name,
+        email: r.mobile || '—',
+        zone: r.zone || 'Assigned Zone',
+        time: fmtDateTimeDDMM(r.created_at),
+        initials
+      };
+    });
+
+    // Real Live Alerts from notifications table (or empty if none)
+    const alerts = alertsRes.rows.map((a) => {
+      const sev = String(a.severity || '').toLowerCase();
+      return {
+        title: a.title ? `${a.title}${a.message ? ` — ${a.message}` : ''}` : (a.message || 'System Alert'),
+        time: fmtDateTimeDDMM(a.created_at),
+        color: sev === 'critical' || sev === 'high' ? '#EF4444' : sev === 'warning' ? '#F59E0B' : '#10B981'
+      };
+    });
 
     // Real Revenue distribution for overview spline
     const mrrPart1 = Math.round(mrr * 0.25);
@@ -226,46 +283,37 @@ router.get('/super-admin', async (req, res) => {
       status: 'success',
       data: {
         zone: zone || 'All Zones',
-        totalUsers, // 3 administrative users
-        totalRiders, // 25 registered riders
+        totalUsers,
+        totalRiders,
         totalTenants: totalFranchises,
-        totalFranchises, // 48 Franchises
-        activeSubscriptions: activeSubs > 0 ? activeSubs : 6,
+        totalFranchises,
+        activeSubscriptions: activeSubs,
         mrr: `₹${mrr.toLocaleString('en-IN')}`,
         arr: `₹${arr.toLocaleString('en-IN')}`,
         revenueOverview: {
-          labels: ['01 May', '06 May', '11 May', '16 May', '21 May', '26 May', '31 May'],
+          labels: ['01', '06', '11', '16', '21', '26', '30'],
           mrrData: [mrrPart1, mrrPart2, mrrPart1, mrrPart2, mrrPart3, mrrPart2, mrr],
           arrData: [arrPart1, arrPart2, arrPart1, arrPart2, arrPart3, arrPart2, arr],
         },
         subscriptionStatus: {
-          active: activeSubs > 0 ? activeSubs : 6,
-          trial: 1,
-          pastDue: pastDueSubs > 0 ? pastDueSubs : 2,
-          canceled: canceledSubs > 0 ? canceledSubs : 1,
-          total: totalResvs > 0 ? totalResvs : 9,
+          active: activeSubs,
+          trial: 0,
+          pastDue: pastDueSubs,
+          canceled: canceledSubs,
+          total: totalResvs,
         },
-        topPlans: topPlans.length > 0 ? topPlans : [
-          { name: 'Monthly Package', val: `₹${Math.round(mrr * 0.55).toLocaleString('en-IN')}`, color: '#1E3A8A' },
-          { name: 'Weekly Package', val: `₹${Math.round(mrr * 0.30).toLocaleString('en-IN')}`, color: '#10B981' },
-          { name: 'Daily Package', val: `₹${Math.round(mrr * 0.15).toLocaleString('en-IN')}`, color: '#F59E0B' }
-        ],
-        // Operational Mobility Cards as requested:
-        totalVehicles: { value: `${totalFleet} EVs`, change: '+10.2%', up: true },
-        totalBatteries: { value: `${totalFleet * 2} Batteries`, change: '98% Healthy', up: true },
-        totalIoT: { value: `${totalFleet} Connected`, change: '100% Online', up: true },
-        co2Savings: { value: '1,420 kg CO₂', change: '+18.5%', up: true },
-        activeFranchises: { value: `${totalFranchises} Franchises`, change: '+9.1%', up: true },
-        totalSwaps: { value: '34 Swaps', change: '+12.4%', up: true },
+        topPlans,
+        totalVehicles: { value: `${totalFleet} EVs`, change: 'Live Fleet', up: true },
+        totalBatteries: { value: `${totalBatteriesCount} Batteries`, change: 'Live Inventory', up: true },
+        totalIoT: { value: `${totalFleet} Connected`, change: 'Live Telemetry', up: true },
+        co2Savings: { value: `${Math.round(totalResvs * 18.5).toLocaleString('en-IN')} kg CO₂`, change: 'Estimated', up: true },
+        activeFranchises: { value: `${totalFranchises} Franchises`, change: 'Live Hubs', up: true },
+        totalSwaps: { value: `${totalSwapsCount} Swaps`, change: 'Filtered Period', up: true },
         tenantGrowth: {
           labels: zonesRes.rows.map(z => z.name),
-          data: [4, 2, 2],
+          data: zonesRes.rows.map(z => parseInt(zoneStatsRes.rows.find(zs => zs.zone === z.name)?.tenants || 0)),
         },
-        revenueByZone: revenueByZone.length > 0 ? revenueByZone : [
-          { zone: 'Gotri Zone', tenants: 4, mrr: `₹${Math.round(mrr * 0.55).toLocaleString('en-IN')}`, growth: '+22.4%' },
-          { zone: 'Aatapi Zone', tenants: 2, mrr: `₹${Math.round(mrr * 0.30).toLocaleString('en-IN')}`, growth: '+18.7%' },
-          { zone: 'Daman Zone', tenants: 2, mrr: `₹${Math.round(mrr * 0.15).toLocaleString('en-IN')}`, growth: '+15.2%' }
-        ],
+        revenueByZone,
         recentTransactions,
         recentSignups,
         alerts
@@ -575,6 +623,16 @@ router.get('/employee', async (req, res) => {
       overdueQuery += zOver.sqlClause;
     }
 
+    const { startDate, endDate } = req.query;
+    if (startDate && endDate) {
+      renterParams.push(startDate, endDate);
+      renterQuery += ` AND created_at >= $${renterParams.length - 1} AND created_at <= ($${renterParams.length}::date + INTERVAL '1 day') `;
+      resvParams.push(startDate, endDate);
+      resvQuery += ` AND created_at >= $${resvParams.length - 1} AND created_at <= ($${resvParams.length}::date + INTERVAL '1 day') `;
+      overdueParams.push(startDate, endDate);
+      overdueQuery += ` AND created_at >= $${overdueParams.length - 1} AND created_at <= ($${overdueParams.length}::date + INTERVAL '1 day') `;
+    }
+
     renterQuery += ` ORDER BY created_at DESC LIMIT 10`;
     resvQuery += ` ORDER BY created_at DESC LIMIT 10`;
     overdueQuery += ` ORDER BY created_at DESC LIMIT 10`;
@@ -591,7 +649,7 @@ router.get('/employee', async (req, res) => {
       mobile: r.mobile || '+91 98765 43210',
       status: r.status || 'Active Ride',
       vehicle: r.vehicle_id || 'EVM1024001',
-      joined: r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN') : 'Active'
+      joined: r.created_at ? new Date(r.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Active'
     }));
 
     const reservedRides = reservationsRes.rows.map((r, idx) => ({

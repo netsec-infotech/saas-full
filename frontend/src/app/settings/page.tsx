@@ -207,7 +207,7 @@ function SettingsContent() {
     general: {
       zone_name: 'Gotri Zone',
       time_zone: '(UTC +05:30) Asia/Kolkata',
-      date_format: 'DD MMM YYYY (31 May 2024)',
+      date_format: 'DD/MM/YYYY',
       time_format: '12 Hours (AM/PM)',
       currency: 'INR (₹) - Indian Rupee',
       auto_approve_registrations: true,
@@ -373,7 +373,7 @@ function SettingsContent() {
     },
     system: {
       system_time_zone: '(UTC +05:30) Asia/Kolkata',
-      system_date_format: 'DD-MM-YYYY',
+      system_date_format: 'DD/MM/YYYY',
       system_time_format: '12 Hour (AM/PM)',
       system_language: 'English',
       system_automatic_updates: true,
@@ -730,8 +730,9 @@ function SettingsContent() {
                               value={currentSettings.general.date_format}
                               onChange={(e) => updateField('general', 'date_format', e.target.value)}
                             >
-                              <option>DD MMM YYYY (31 May 2024)</option>
-                              <option>YYYY-MM-DD</option>
+                              <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                              <option value="DD MMM YYYY (31 May 2024)">DD MMM YYYY (31 May 2024)</option>
+                              <option value="YYYY-MM-DD">YYYY-MM-DD</option>
                             </select>
                           </div>
                         </div>
@@ -3070,7 +3071,8 @@ function SettingsContent() {
                             value={currentSettings.system.system_date_format}
                             onChange={(e) => updateField('system', 'system_date_format', e.target.value)}
                           >
-                            <option>DD-MM-YYYY</option>
+                            <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                            <option value="DD-MM-YYYY">DD-MM-YYYY</option>
                           </select>
                         </div>
                       </div>

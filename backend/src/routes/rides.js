@@ -2,13 +2,106 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 const { sendWhatsAppReceipt } = require('../utils/whatsapp');
-const { delByPattern } = require('../redis');
+const { getCache, setCache, delByPattern } = require('../redis');
 const { verifyPayUPaymentWithGateway } = require('./payu');
 const { generateNextRideId, resolveOrCreateRiderId, migrateLegacyIds } = require('../utils/idGenerator');
 const { calculateRentalPrice } = require('../utils/pricingCalculator');
 
 // Run idempotent legacy ID migration once on startup
 migrateLegacyIds().catch(() => {});
+
+function fmtDDMMYYYY(d = new Date()) {
+  const dt = d instanceof Date ? d : new Date(d);
+  if (isNaN(dt.getTime())) return '';
+  return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+}
+
+/**
+ * Record one or more payment components (Cash, PayU, Company QR) into payment_transactions.
+ * Preserves existing PayU verification and stores each split component separately.
+ */
+async function recordPaymentComponents({
+  components,
+  referenceId,
+  mobile,
+  customerName,
+  purpose,
+  payuTxId,
+  cashVoucher,
+  companyQrUtr,
+  companyQrConfirmed,
+  totalAmount,
+  paymentMethod,
+}) {
+  const recorded = [];
+  if (Array.isArray(components) && components.length > 0) {
+    for (const comp of components) {
+      const amt = parseFloat(comp?.amount || 0);
+      if (amt <= 0) continue;
+      const mLower = String(comp?.method || '').toLowerCase();
+      let methodLabel = 'Cash';
+      let txnId = comp?.reference || comp?.transaction_id || '';
+      let status = 'SUCCESS';
+
+      if (mLower.includes('payu')) {
+        methodLabel = 'PayU';
+        txnId = txnId || payuTxId || `PAYU-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+        if (txnId) {
+          try {
+            const gwCheck = await verifyPayUPaymentWithGateway(txnId);
+            if (gwCheck && gwCheck.verified && gwCheck.status === 'Success') {
+              status = 'SUCCESS';
+              await db.query(
+                `UPDATE payu_payments SET status = 'Success', rider_name = COALESCE(NULLIF($1, ''), rider_name), mobile = COALESCE(NULLIF($2, ''), mobile), reservation_id = COALESCE(reservation_id, $3), updated_at = NOW() WHERE tx_id = $4`,
+                [customerName || '', mobile || '', String(referenceId || ''), txnId]
+              ).catch(() => {});
+            }
+          } catch (_) {}
+        }
+      } else if (mLower.includes('qr') || mLower.includes('upi')) {
+        methodLabel = 'Company QR';
+        txnId = txnId || companyQrUtr || `CQR-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+        status = (comp?.confirmed === true || companyQrConfirmed === true) ? 'SUCCESS' : 'PENDING';
+      } else {
+        methodLabel = 'Cash';
+        const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        txnId = txnId || cashVoucher || `CSH-VCHR-${todayStr}-${Math.floor(1000 + Math.random() * 9000)}`;
+      }
+
+      try {
+        await db.query(`
+          INSERT INTO payment_transactions (
+            transaction_id, reference_id, amount, payment_method, status, mobile, customer_name, purpose
+          )
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+          ON CONFLICT (transaction_id) DO UPDATE SET status = EXCLUDED.status, amount = EXCLUDED.amount, updated_at = NOW()
+        `, [txnId, String(referenceId || txnId), amt, methodLabel, status, mobile || '', customerName || 'Rider', purpose]);
+        recorded.push({ transaction_id: txnId, payment_method: methodLabel, amount: amt, status });
+      } catch (e) {
+        console.warn('recordPaymentComponents insert error:', e.message);
+      }
+    }
+    return recorded;
+  }
+
+  // Fallback for single payment_method (Company QR)
+  const pmLower = String(paymentMethod || '').toLowerCase();
+  if ((pmLower.includes('company_qr') || pmLower.includes('company qr')) && totalAmount > 0) {
+    const txnId = companyQrUtr || `CQR-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+    const status = companyQrConfirmed === true ? 'SUCCESS' : 'PENDING';
+    try {
+      await db.query(`
+        INSERT INTO payment_transactions (
+          transaction_id, reference_id, amount, payment_method, status, mobile, customer_name, purpose
+        )
+        VALUES ($1, $2, $3, 'Company QR', $4, $5, $6, $7)
+        ON CONFLICT (transaction_id) DO UPDATE SET status = EXCLUDED.status, updated_at = NOW()
+      `, [txnId, String(referenceId || txnId), totalAmount, status, mobile || '', customerName || 'Rider', purpose]);
+      recorded.push({ transaction_id: txnId, payment_method: 'Company QR', amount: totalAmount, status });
+    } catch (_) {}
+  }
+  return recorded;
+}
 
 // 1. POST /api/rides/new - New Ride Registration (Direct to Renters Table)
 router.post('/new', async (req, res) => {
@@ -251,6 +344,7 @@ router.post('/new', async (req, res) => {
       { kind: 'pre_ride_rear', fileName: 'Pre-Ride Vehicle Rear View', url: uploadedDocs.veh_rear },
       { kind: 'pre_ride_left', fileName: 'Pre-Ride Vehicle Left View', url: uploadedDocs.veh_left },
       { kind: 'pre_ride_right', fileName: 'Pre-Ride Vehicle Right View', url: uploadedDocs.veh_right },
+      { kind: 'other_documents', fileName: 'Other Supporting Document', url: uploadedDocs.other_documents || uploadedDocs.other },
     ];
 
     for (const d of docEntries) {
@@ -281,15 +375,48 @@ router.post('/new', async (req, res) => {
       await delByPattern('payments:*');
     } catch (_) {}
 
+    // Record Split / Company QR components if provided
+    let splitRecorded = [];
+    if (Array.isArray(req.body.payment_components) && req.body.payment_components.length > 0) {
+      splitRecorded = await recordPaymentComponents({
+        components: req.body.payment_components,
+        referenceId: generatedRideId || String(insertedId),
+        mobile,
+        customerName: rider_name,
+        purpose: `Ride Booking (${package_name || 'Rental Plan'})`,
+        payuTxId: req.body.payu_tx_id,
+        cashVoucher,
+        companyQrUtr: req.body.company_qr_utr,
+        companyQrConfirmed: req.body.company_qr_confirmed,
+        totalAmount: totalAmt,
+        paymentMethod: req.body.payment_method || req.body.payment_mode,
+      });
+    } else if (String(req.body.payment_method || req.body.payment_mode || '').toLowerCase().includes('qr')) {
+      splitRecorded = await recordPaymentComponents({
+        components: null,
+        referenceId: generatedRideId || String(insertedId),
+        mobile,
+        customerName: rider_name,
+        purpose: `Ride Booking (${package_name || 'Rental Plan'})`,
+        companyQrUtr: req.body.company_qr_utr,
+        companyQrConfirmed: req.body.company_qr_confirmed,
+        totalAmount: totalAmt,
+        paymentMethod: 'company_qr',
+      });
+    }
+
+    const newReceiptId = generatedRideId || cashVoucher || req.body.payu_tx_id || (splitRecorded[0]?.transaction_id) || String(insertedId);
+
     // Do not auto-send WhatsApp receipt unless explicitly requested; user triggers it via Send WhatsApp button
     if (req.body.send_whatsapp === true) {
       sendWhatsAppReceipt({
         mobile,
         name: rider_name,
-        invoice_no: cashVoucher || req.body.payu_tx_id || `INV-${Date.now().toString().slice(-6)}`,
-        invoice_date: new Date().toLocaleDateString('en-IN'),
+        invoice_no: newReceiptId,
+        invoice_date: fmtDDMMYYYY(),
         plan: package_name || 'EV Rental Plan',
-        amount: totalAmt.toFixed(2)
+        amount: totalAmt.toFixed(2),
+        receipt_url: `/api/receipts/${encodeURIComponent(newReceiptId)}`
       }).catch(() => {});
     }
 
@@ -300,6 +427,8 @@ router.post('/new', async (req, res) => {
         id: insertedId,
         rider_id: generatedRiderId,
         ride_id: generatedRideId,
+        receipt_id: newReceiptId,
+        receipt_url: `/api/receipts/${encodeURIComponent(newReceiptId)}`,
         rider_name,
         mobile,
         vehicle_id,
@@ -379,7 +508,35 @@ const handleRetainRide = async (req, res) => {
       cashVoucher = `CSH-VCHR-${todayStr}-${Math.floor(1000 + Math.random() * 9000)}`;
     }
 
-    if (isCash && totalAmt > 0) {
+    // Record Split / Company QR components for Retain Ride
+    let retainSplitRecorded = [];
+    if (Array.isArray(req.body.payment_components) && req.body.payment_components.length > 0) {
+      retainSplitRecorded = await recordPaymentComponents({
+        components: req.body.payment_components,
+        referenceId: retainRideId || String(insertedId),
+        mobile: mobile || cleanMob,
+        customerName: rName,
+        purpose: `Retain Ride (${packageName})`,
+        payuTxId: req.body.payu_tx_id,
+        cashVoucher,
+        companyQrUtr: req.body.company_qr_utr,
+        companyQrConfirmed: req.body.company_qr_confirmed,
+        totalAmount: totalAmt,
+        paymentMethod: req.body.payment_method || req.body.pay_method || req.body.payment_mode,
+      });
+    } else if (String(req.body.payment_method || req.body.pay_method || req.body.payment_mode || '').toLowerCase().includes('qr')) {
+      retainSplitRecorded = await recordPaymentComponents({
+        components: null,
+        referenceId: retainRideId || String(insertedId),
+        mobile: mobile || cleanMob,
+        customerName: rName,
+        purpose: `Retain Ride (${packageName})`,
+        companyQrUtr: req.body.company_qr_utr,
+        companyQrConfirmed: req.body.company_qr_confirmed,
+        totalAmount: totalAmt,
+        paymentMethod: 'company_qr',
+      });
+    } else if (isCash && totalAmt > 0) {
       try {
         await db.query(`
           INSERT INTO payment_transactions (
@@ -398,24 +555,55 @@ const handleRetainRide = async (req, res) => {
       } catch (_) {}
     } else if (req.body.payu_tx_id) {
       try {
+        const gwCheck = await verifyPayUPaymentWithGateway(req.body.payu_tx_id);
+        const isGwSuccess = gwCheck && gwCheck.verified && gwCheck.status === 'Success';
+        const gwStatus = isGwSuccess ? 'Success' : (gwCheck?.status === 'Failed' ? 'Failed' : 'Pending');
+        const ptStatus = isGwSuccess ? 'SUCCESS' : (gwCheck?.status === 'Failed' ? 'FAILED' : 'PENDING');
+        const errorMsg = isGwSuccess ? null : (gwCheck?.errorMsg || 'Transaction not confirmed at PayU gateway');
+
         await db.query(`
           UPDATE payu_payments
-          SET status = 'Success',
-              rider_name = COALESCE(NULLIF($1, ''), rider_name),
-              mobile = COALESCE(NULLIF($2, ''), mobile),
-              reservation_id = COALESCE(reservation_id, $3),
+          SET status = $1,
+              error_message = $2,
+              rider_name = COALESCE(NULLIF($3, ''), rider_name),
+              mobile = COALESCE(NULLIF($4, ''), mobile),
+              reservation_id = COALESCE(reservation_id, $5),
+              payu_id = COALESCE($6, payu_id),
+              bank_ref_num = COALESCE($7, bank_ref_num),
+              raw_response = COALESCE($8, raw_response),
               updated_at = NOW()
-          WHERE tx_id = $4
-        `, [rName, mobile || cleanMob, String(insertedId), req.body.payu_tx_id]);
+          WHERE tx_id = $9
+        `, [
+          gwStatus,
+          errorMsg,
+          rName,
+          mobile || cleanMob,
+          String(insertedId),
+          gwCheck?.payuId || null,
+          gwCheck?.bankRefNum || null,
+          gwCheck?.raw ? JSON.stringify(gwCheck.raw) : null,
+          req.body.payu_tx_id
+        ]);
         await db.query(`
           UPDATE payment_transactions
-          SET status = 'SUCCESS',
-              customer_name = COALESCE(NULLIF($1, ''), customer_name),
-              mobile = COALESCE(NULLIF($2, ''), mobile),
+          SET status = $1,
+              customer_name = COALESCE(NULLIF($2, ''), customer_name),
+              mobile = COALESCE(NULLIF($3, ''), mobile),
               updated_at = NOW()
-          WHERE transaction_id = $3
-        `, [rName, mobile || cleanMob, req.body.payu_tx_id]);
+          WHERE transaction_id = $4
+        `, [ptStatus, rName, mobile || cleanMob, req.body.payu_tx_id]);
       } catch (_) {}
+    }
+
+    // Increment coupon usage if applied
+    if (req.body.coupon_code) {
+      db.query(
+        `UPDATE coupons 
+         SET current_usage = COALESCE(current_usage, 0) + 1,
+             status = CASE WHEN redemption_limit > 0 AND (COALESCE(current_usage, 0) + 1) >= redemption_limit THEN 'Utilized' ELSE status END
+         WHERE LOWER(code) = LOWER($1)`,
+        [String(req.body.coupon_code).trim()]
+      ).catch(() => {});
     }
 
     // Persist vehicle inspection photos uploaded during retain ride
@@ -428,6 +616,7 @@ const handleRetainRide = async (req, res) => {
         { kind: 'pre_ride_right', fileName: 'Retain Ride Vehicle Right View', url: rDocs.veh_right || rDocs['Right Side'] },
         { kind: 'odometer', fileName: 'Retain Ride Odometer Reading', url: rDocs.odometer || rDocs['Odometer Reading'] },
         { kind: 'chassis', fileName: 'Retain Ride Chassis Number', url: rDocs.chassis || rDocs['Chassis Number'] },
+        { kind: 'other_documents', fileName: 'Other Supporting Document', url: rDocs.other_documents || rDocs.other },
       ];
       for (const d of retainDocEntries) {
         if (d.url && typeof d.url === 'string' && d.url.trim().length > 5) {
@@ -449,13 +638,16 @@ const handleRetainRide = async (req, res) => {
       await delByPattern('payments:*');
     } catch (_) {}
 
+    const retainReceiptId = retainRideId || cashVoucher || req.body.payu_tx_id || (retainSplitRecorded[0]?.transaction_id) || String(insertedId);
+
     sendWhatsAppReceipt({
       mobile: mobile || cleanMob,
       name: rName,
-      invoice_no: cashVoucher || req.body.payu_tx_id || `RET-${Date.now().toString().slice(-6)}`,
-      invoice_date: new Date().toLocaleDateString('en-IN'),
+      invoice_no: retainReceiptId,
+      invoice_date: fmtDDMMYYYY(),
       plan: `${packageName} (${vehicleCode})`,
-      amount: totalAmt.toFixed(2)
+      amount: totalAmt.toFixed(2),
+      receipt_url: `/api/receipts/${encodeURIComponent(retainReceiptId)}`
     }).catch(() => {});
 
     // Ensure vehicle inventory marks as In Ride with current renter
@@ -483,6 +675,10 @@ const handleRetainRide = async (req, res) => {
       message: 'Ride retained successfully! WhatsApp receipt sent.',
       data: {
         id: insertedId,
+        rider_id: retainRiderId,
+        ride_id: retainRideId,
+        receipt_id: retainReceiptId,
+        receipt_url: `/api/receipts/${encodeURIComponent(retainReceiptId)}`,
         rider_name: rName,
         mobile: mobile || cleanMob,
         vehicle_id: vehicleCode,
@@ -725,11 +921,38 @@ router.post('/return', async (req, res) => {
 });
 
 // 4. GET /api/rides/active - List All Currently Active Rides (with Vehicle, Battery & Extension details)
+// GET /api/rides/active - Fetch all Active, Retained, and Extended Rides
 router.get('/active', async (req, res) => {
   try {
+    const rawZone = (req.query.zone || '').trim();
+    const search = (req.query.search || '').trim();
+    const isAllZones = !rawZone || rawZone.toLowerCase() === 'all zones' || rawZone.toLowerCase() === 'all';
+    const cacheKey = `rides:active:${isAllZones ? 'all' : rawZone}:${search.toLowerCase()}`;
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      return res.json(cached);
+    }
+
+    const params = [];
+    let zoneClause = '';
+    if (!isAllZones) {
+      const { buildZoneSqlFilter } = require('../utils/zoneHelper');
+      const zf = buildZoneSqlFilter(rawZone, ['r.zone', 'v.zone'], params, 1);
+      zoneClause = zf.sqlClause;
+    }
+
+    let searchClause = '';
+    if (search) {
+      params.push(`%${search}%`);
+      const idx = params.length;
+      searchClause = ` AND (r.rider_name ILIKE $${idx} OR r.mobile ILIKE $${idx} OR r.vehicle_id ILIKE $${idx} OR r.ride_id ILIKE $${idx} OR r.rider_id ILIKE $${idx}) `;
+    }
+
     const query = `
       SELECT 
         r.id,
+        r.rider_id,
+        r.ride_id,
         r.rider_name,
         r.mobile,
         r.vehicle_id,
@@ -742,7 +965,8 @@ router.get('/active', async (req, res) => {
         r.deposit,
         r.total,
         r.wallet_balance,
-        r.avatar_url,
+        CASE WHEN r.avatar_url LIKE 'data:%' AND LENGTH(r.avatar_url) > 20000 THEN NULL ELSE r.avatar_url END AS avatar_url,
+        r.zone AS renter_zone,
         r.created_at,
         v.registration_number,
         COALESCE(v.evegah_model_name, v.vehicle_model, 'Evegah City') as vehicle_model,
@@ -753,10 +977,13 @@ router.get('/active', async (req, res) => {
       FROM renters r
       LEFT JOIN vehicles v ON (v.code = r.vehicle_id OR v.registration_number = r.vehicle_id)
       LEFT JOIN batteries b ON (b.battery_id = r.battery_id OR b.id::text = r.battery_id)
-      WHERE r.status = 'Active Ride'
-      ORDER BY r.rental_start_date DESC
+      WHERE LOWER(TRIM(COALESCE(r.status, ''))) IN ('active ride', 'retain ride', 'extended', 'extend', 'active')
+      ${zoneClause}
+      ${searchClause}
+      ORDER BY COALESCE(r.rental_start_date, r.created_at) DESC
+      LIMIT 150
     `;
-    const dbRes = await db.query(query);
+    const dbRes = await db.query(query, params);
 
     const now = new Date();
     const activeRides = dbRes.rows.map(row => {
@@ -783,11 +1010,13 @@ router.get('/active', async (req, res) => {
       };
     });
 
-    res.json({
+    const payload = {
       status: 'success',
       count: activeRides.length,
       data: activeRides
-    });
+    };
+    setCache(cacheKey, payload, 15);
+    res.json(payload);
   } catch (err) {
     console.error('Error fetching active rides:', err);
     res.status(500).json({ status: 'error', message: err.message });
@@ -943,7 +1172,14 @@ router.post('/extend', async (req, res) => {
       payment_method = 'payu',
       transaction_id,
       reason,
-      notes
+      notes,
+      deposit_carry_forward,
+      carried_deposit,
+      coupon_code,
+      coupon_discount,
+      payment_components,
+      company_qr_utr,
+      company_qr_confirmed
     } = req.body;
 
     const cleanMob = (mobile || '').replace(/\D/g, '').slice(-10);
@@ -1010,13 +1246,19 @@ router.post('/extend', async (req, res) => {
       newReturnDate.setDate(newReturnDate.getDate() + 1);
     }
 
+    const durationText = addDays > 0 ? `${addDays} Day(s)` : `${addHours || 2} Hour(s)`;
+    const carriedDepAmt = deposit_carry_forward ? parseFloat(carried_deposit || renter?.deposit || 0) : 0;
+    const extPurpose = carriedDepAmt > 0
+      ? `Extend Ride (+${durationText}) | Deposit Carried Forward: ₹${carriedDepAmt.toFixed(2)}`
+      : `Extend Ride (+${durationText})`;
+
     const isCash = String(payment_method || '').toLowerCase().includes('cash');
-    let cashVoucher = req.body.cash_voucher_number || null;
+    let cashVoucher = req.body.cash_voucher_number || req.body.cash_voucher_no || null;
     if (isCash && !cashVoucher) {
       const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       cashVoucher = `CSH-VCHR-${todayStr}-${Math.floor(1000 + Math.random() * 9000)}`;
     }
-    const finalTxnId = transaction_id || cashVoucher || `EXT-${Date.now().toString().slice(-6)}`;
+    const finalTxnId = transaction_id || cashVoucher || company_qr_utr || `EXT-${Date.now().toString().slice(-6)}`;
 
     // 4. Update Database Records
     try {
@@ -1025,7 +1267,7 @@ router.post('/extend', async (req, res) => {
         SET total = total + $1,
             rent = rent + $1,
             return_date = $2,
-            status = 'Active Ride'
+            status = 'Extended'
         WHERE (mobile LIKE $3 AND mobile != '') OR vehicle_id = $4
       `, [addAmt, newReturnDate, `%${cleanMob}%`, resolvedVeh]);
 
@@ -1044,26 +1286,75 @@ router.post('/extend', async (req, res) => {
             transaction_id = COALESCE($2, transaction_id),
             payment_mode = $3,
             payment_status = 'Paid',
-            status = 'Active Ride'
+            status = 'Extended'
         WHERE (mobile LIKE $4 AND mobile != '') OR vehicle_number = $5
       `, [addAmt, finalTxnId, isCash ? 'Cash' : (payment_method || 'PayU'), `%${cleanMob}%`, resolvedVeh]).catch(() => {});
 
-      // Record in payment_transactions table and confirm in payu_payments
-      try {
-        await db.query(`
-          INSERT INTO payment_transactions (
-            transaction_id, reference_id, amount, payment_method, status, mobile, customer_name, purpose
-          )
-          VALUES ($1, $2, $3, $4, 'SUCCESS', $5, $6, 'extend')
-          ON CONFLICT (transaction_id) DO UPDATE SET status = 'SUCCESS', updated_at = NOW()
-        `, [finalTxnId, finalTxnId, addAmt, isCash ? 'Cash' : (payment_method || 'PayU'), cleanMob, resolvedName]);
+      // Increment coupon usage if applied
+      if (coupon_code) {
+        db.query(
+          `UPDATE coupons 
+           SET current_usage = COALESCE(current_usage, 0) + 1,
+               status = CASE WHEN redemption_limit > 0 AND (COALESCE(current_usage, 0) + 1) >= redemption_limit THEN 'Utilized' ELSE status END
+           WHERE LOWER(code) = LOWER($1)`,
+          [String(coupon_code).trim()]
+        ).catch(() => {});
+      }
 
-        if (finalTxnId) {
+      // Record in payment_transactions table (split components or single method)
+      try {
+        if (Array.isArray(payment_components) && payment_components.length > 0) {
+          await recordPaymentComponents({
+            components: payment_components,
+            referenceId: renter?.ride_id || String(renter?.id || finalTxnId),
+            mobile: cleanMob,
+            customerName: resolvedName,
+            purpose: extPurpose,
+            payuTxId: transaction_id,
+            cashVoucher,
+            companyQrUtr: company_qr_utr,
+            companyQrConfirmed: company_qr_confirmed,
+            totalAmount: addAmt,
+            paymentMethod: payment_method,
+          });
+        } else {
+          const pmLabel = String(payment_method || '').toLowerCase().includes('qr')
+            ? 'Company QR'
+            : (isCash ? 'Cash' : (payment_method || 'PayU'));
+          let extPtStatus = 'SUCCESS';
+          if (pmLabel.toLowerCase().includes('payu') && transaction_id) {
+            const gwCheck = await verifyPayUPaymentWithGateway(transaction_id);
+            const isGwSuccess = gwCheck && gwCheck.verified && gwCheck.status === 'Success';
+            extPtStatus = isGwSuccess ? 'SUCCESS' : (gwCheck?.status === 'Failed' ? 'FAILED' : 'PENDING');
+            await db.query(`
+              UPDATE payu_payments
+              SET status = $1,
+                  error_message = $2,
+                  rider_name = COALESCE(NULLIF($3, ''), rider_name),
+                  mobile = COALESCE(NULLIF($4, ''), mobile),
+                  payu_id = COALESCE($5, payu_id),
+                  bank_ref_num = COALESCE($6, bank_ref_num),
+                  raw_response = COALESCE($7, raw_response),
+                  updated_at = NOW()
+              WHERE tx_id = $8
+            `, [
+              isGwSuccess ? 'Success' : (gwCheck?.status === 'Failed' ? 'Failed' : 'Pending'),
+              isGwSuccess ? null : (gwCheck?.errorMsg || 'Transaction not confirmed at PayU gateway'),
+              resolvedName,
+              cleanMob,
+              gwCheck?.payuId || null,
+              gwCheck?.bankRefNum || null,
+              gwCheck?.raw ? JSON.stringify(gwCheck.raw) : null,
+              transaction_id
+            ]);
+          }
           await db.query(`
-            UPDATE payu_payments
-            SET status = 'Success', rider_name = COALESCE(NULLIF($1, ''), rider_name), mobile = COALESCE(NULLIF($2, ''), mobile), updated_at = NOW()
-            WHERE tx_id = $3
-          `, [resolvedName, cleanMob, finalTxnId]);
+            INSERT INTO payment_transactions (
+              transaction_id, reference_id, amount, payment_method, status, mobile, customer_name, purpose
+            )
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            ON CONFLICT (transaction_id) DO UPDATE SET status = EXCLUDED.status, purpose = EXCLUDED.purpose, updated_at = NOW()
+          `, [finalTxnId, renter?.ride_id || String(renter?.id || finalTxnId), addAmt, pmLabel, extPtStatus, cleanMob, resolvedName, extPurpose]);
         }
       } catch (_) {}
 
@@ -1076,30 +1367,34 @@ router.post('/extend', async (req, res) => {
       console.warn('DB extend ride error:', dbErr.message);
     }
 
-    const durationText = addDays > 0 ? `${addDays} Day(s)` : `${addHours || 2} Hour(s)`;
-
     // Send WhatsApp Receipt
     sendWhatsAppReceipt({
       mobile: mobile || cleanMob,
       name: resolvedName,
       invoice_no: finalTxnId,
-      invoice_date: new Date().toLocaleDateString('en-IN'),
+      invoice_date: fmtDDMMYYYY(),
       plan: `Ride Extended (+${durationText})`,
-      amount: addAmt.toFixed(2)
+      amount: addAmt.toFixed(2),
+      receipt_url: `/api/receipts/${encodeURIComponent(finalTxnId)}`
     }).catch(() => {});
 
     res.json({
       status: 'success',
-      message: `Ride extended successfully by ${durationText}! New return date: ${newReturnDate.toLocaleDateString('en-IN')}`,
+      message: `Ride extended successfully by ${durationText}! New return date: ${fmtDDMMYYYY(newReturnDate)}`,
       data: {
         rider_name: resolvedName,
         mobile: cleanMob,
         vehicle_id: resolvedVeh,
         additional_fare: addAmt,
+        carried_deposit: carriedDepAmt,
+        coupon_code: coupon_code || null,
+        coupon_discount: parseFloat(coupon_discount || 0),
         payment_method: payment_method || 'PayU',
         transaction_id: finalTxnId,
+        receipt_id: finalTxnId,
+        receipt_url: `/api/receipts/${encodeURIComponent(finalTxnId)}`,
         new_return_date: newReturnDate.toISOString(),
-        status: 'Active Ride'
+        status: 'Extended'
       }
     });
   } catch (err) {

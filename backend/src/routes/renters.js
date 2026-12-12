@@ -1218,7 +1218,9 @@ router.get('/', async (req, res) => {
         db.query(`
           SELECT id, rider_id, rider_name, mobile, email, date_of_birth, address, present_address, gender,
                  vehicle_id, battery_id, package_name, rental_start_date, return_date,
-                 status, rent, deposit, total, avatar_url, wallet_balance, zone, kyc_status, booking_source, created_at
+                 status, rent, deposit, total,
+                 CASE WHEN avatar_url LIKE 'data:%' AND LENGTH(avatar_url) > 20000 THEN NULL ELSE avatar_url END AS avatar_url,
+                 wallet_balance, zone, kyc_status, booking_source, created_at
           FROM renters
           WHERE NOT (
             (rider_name ILIKE '%evegah rider%' OR rider_name = 'Rider')

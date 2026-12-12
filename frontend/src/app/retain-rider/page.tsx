@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import { api } from '@/lib/api';
+import { formatDateDDMMYYYY } from '@/utils/dateFormat';
 
 /* ──────────────────────────────────────────────────────────────
    RETAIN RIDER REGISTRATION  ·  Step 1 — Rider Search
@@ -331,7 +332,11 @@ export default function RetainRiderPage() {
   const fetchRiders = async () => {
     setLoading(true);
     try {
-      const res: any = await api.get('/renters?limit=200');
+      const z = typeof window !== 'undefined'
+        ? (localStorage.getItem('evegah_active_zone') || localStorage.getItem('evegah_selected_zone') || 'All Zones')
+        : 'All Zones';
+      const zParam = z && z !== 'All Zones' ? `&zone=${encodeURIComponent(z)}` : '';
+      const res: any = await api.get(`/renters?limit=100${zParam}`);
       const list = Array.isArray(res) ? res : (res?.data || res?.renters || []);
       // Filter out test placeholder entries
       const realList = list.filter((item: any) => {
@@ -346,7 +351,7 @@ export default function RetainRiderPage() {
           const riderId = formatCleanRiderId(item.reservation_id || item.renter_id || item.id, idx);
           const dateVal = item.rental_start_date || item.created_at;
           const lastRideFormatted = dateVal
-            ? new Date(dateVal).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+            ? formatDateDDMMYYYY(dateVal)
             : 'Active Booking';
           const isFemale = realName.toLowerCase().includes('priya') || realName.toLowerCase().includes('kinjal') || realName.toLowerCase().includes('neha');
           const st = (item.status || '').toLowerCase();

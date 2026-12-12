@@ -887,13 +887,10 @@ export default function SuperAdminDashboard() {
     };
 
     fetchZones();
-    fetchBackendStats('All Zones');
-    fetchDrafts();
-    const draftTimer = setInterval(fetchDrafts, 15000);
 
     if (typeof window !== 'undefined') {
       window.addEventListener('evegah_role_changed', loadUser);
-      return () => { clearInterval(draftTimer); window.removeEventListener('evegah_role_changed', loadUser); };
+      return () => { window.removeEventListener('evegah_role_changed', loadUser); };
     }
   }, []);
 
@@ -950,98 +947,27 @@ export default function SuperAdminDashboard() {
           {/* TopBar with filter, profile, and zone selection matching other pages */}
           <TopBar
             onDateChange={(s, e, txt) => {
+              const activeZ = typeof window !== 'undefined'
+                ? (localStorage.getItem('evegah_active_zone') || localStorage.getItem('evegah_selected_zone') || 'All Zones')
+                : selectedZone;
               setStartDate(s);
               setEndDate(e);
               setSelectedRange(txt);
-              fetchBackendStats(selectedZone, s, e);
+              fetchBackendStats(activeZ, s, e);
             }}
           />
 
           <div className="ev-body">
-            
-            {/* Sub-header Actions row with operational Calendar date range filter */}
-            <div className="sa-sub-header">
-              <div style={{ position: 'relative' }}>
-                <div 
-                  className="sa-date-box" 
-                  onClick={() => setIsDateDropdownOpen(!isDateDropdownOpen)}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <span>{selectedRange}</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                    <line x1="16" y1="2" x2="16" y2="6" />
-                    <line x1="8" y1="2" x2="8" y2="6" />
-                    <line x1="3" y1="10" x2="21" y2="10" />
-                  </svg>
-                </div>
-
-                {isDateDropdownOpen && (
-                  <div style={{
-                    position: 'absolute',
-                    top: '38px',
-                    left: 0,
-                    background: '#fff',
-                    border: '1.5px solid #E2E8F0',
-                    borderRadius: '10px',
-                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)',
-                    zIndex: 100,
-                    minWidth: '220px',
-                    padding: '6px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '2px'
-                  }}>
-                    {[
-                      'Today (Live Operations)',
-                      'This Week',
-                      'This Month',
-                      'This Quarter',
-                      'This Year',
-                      'All Time Records'
-                    ].map((range) => (
-                      <button
-                        key={range}
-                        onClick={() => {
-                          const { s, e } = resolveRangeDates(range);
-                          setSelectedRange(range);
-                          setStartDate(s);
-                          setEndDate(e);
-                          setIsDateDropdownOpen(false);
-                          fetchBackendStats(selectedZone, s, e);
-                        }}
-                        style={{
-                          background: selectedRange === range ? '#EEF2FF' : 'transparent',
-                          color: selectedRange === range ? '#6366F1' : '#334155',
-                          fontWeight: selectedRange === range ? 700 : 500,
-                          padding: '8px 12px',
-                          borderRadius: '6px',
-                          border: 'none',
-                          textAlign: 'left',
-                          fontSize: '12px',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        {range}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <button className="sa-export-btn" onClick={handleExportReport}>Export Report</button>
-            </div>
-
             {/* KPI Cards Row (5 columns) */}
             <div className="sa-kpi-row-5">
               {[
-                { label: 'Total Users', value: (liveStats?.totalUsers || 3).toLocaleString('en-US'), change: '14.2%', icon: (
+                { label: 'Total Users', value: (liveStats?.totalUsers ?? 0).toLocaleString('en-US'), change: '14.2%', icon: (
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
                 ), bg: '#EEF2FF', color: '#6366F1' },
-                { label: 'Total Franchises', value: (liveStats?.totalFranchises || 48).toString(), change: '8.7%', icon: (
+                { label: 'Total Franchises', value: (liveStats?.totalFranchises ?? 0).toString(), change: '8.7%', icon: (
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                 ), bg: '#EEF2FF', color: '#4F46E5' },
-                { label: 'Active Subscriptions', value: (liveStats?.activeSubscriptions || 6).toLocaleString('en-US'), change: '16.5%', icon: (
+                { label: 'Active Subscriptions', value: (liveStats?.activeSubscriptions ?? 0).toLocaleString('en-US'), change: '16.5%', icon: (
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                 ), bg: '#ECFDF5', color: '#10B981' },
                 { label: 'MRR', value: liveStats ? liveStats.mrr : '₹17,065', change: '18.5%', icon: (
@@ -1428,289 +1354,6 @@ export default function SuperAdminDashboard() {
 
             </div>
 
-            {/* Section: Saved Draft Applications Table for Direct Employee Pick-Up */}
-            <div style={{
-              background: '#FFFFFF',
-              border: '1px solid #E2E8F0',
-              borderRadius: '16px',
-              padding: '20px 24px',
-              marginBottom: '24px',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.03)'
-            }}>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                marginBottom: '16px',
-                flexWrap: 'wrap',
-                gap: '12px'
-              }}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-                      📋 Saved Draft Applications
-                    </h3>
-                    <span style={{
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      color: '#4F46E5',
-                      background: '#EEF2FF',
-                      padding: '2px 9px',
-                      borderRadius: '12px',
-                      border: '1px solid #C7D2FE'
-                    }}>
-                      {draftApplications.length} Active {draftApplications.length === 1 ? 'Draft' : 'Drafts'}
-                    </span>
-                  </div>
-                  <p style={{ fontSize: '12px', color: '#64748B', margin: '4px 0 0' }}>
-                    Incomplete rider applications saved by staff. Click &ldquo;Pick Up Draft&rdquo; to resume directly without re-entering details.
-                  </p>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <button
-                    type="button"
-                    onClick={fetchDrafts}
-                    disabled={loadingDrafts}
-                    style={{
-                      padding: '6px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #E2E8F0',
-                      background: '#F8FAFC',
-                      color: '#475569',
-                      fontSize: '11.5px',
-                      fontWeight: 700,
-                      cursor: loadingDrafts ? 'wait' : 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px'
-                    }}
-                    title="Refresh draft applications"
-                  >
-                    🔄 {loadingDrafts ? 'Refreshing...' : 'Refresh'}
-                  </button>
-                  <a
-                    href="/new-rider"
-                    style={{
-                      padding: '6px 14px',
-                      borderRadius: '8px',
-                      background: '#2A195C',
-                      color: '#FFFFFF',
-                      fontSize: '11.5px',
-                      fontWeight: 700,
-                      textDecoration: 'none',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '5px'
-                    }}
-                  >
-                    + New Registration
-                  </a>
-                </div>
-              </div>
-
-              {draftApplications.length === 0 ? (
-                <div style={{
-                  padding: '32px 16px',
-                  textAlign: 'center',
-                  background: '#F8FAFC',
-                  borderRadius: '12px',
-                  border: '1px dashed #CBD5E1'
-                }}>
-                  <div style={{ fontSize: '28px', marginBottom: '6px' }}>📝</div>
-                  <div style={{ fontSize: '14px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
-                    No Pending Draft Applications
-                  </div>
-                  <div style={{ fontSize: '12px', color: '#64748B', maxWidth: '400px', margin: '0 auto 12px' }}>
-                    When staff saves an ongoing registration from the onboarding flow, it will be listed here for any employee or admin to pick up.
-                  </div>
-                  <a
-                    href="/new-rider"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '7px 16px',
-                      borderRadius: '8px',
-                      background: '#6366F1',
-                      color: '#FFFFFF',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      textDecoration: 'none'
-                    }}
-                  >
-                    Start New Registration &rarr;
-                  </a>
-                </div>
-              ) : (
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '12.5px' }}>
-                    <thead>
-                      <tr style={{ background: '#F8FAFC', borderBottom: '1.5px solid #E2E8F0', color: '#64748B', fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase' }}>
-                        <th style={{ padding: '10px 14px' }}>Draft Ref</th>
-                        <th style={{ padding: '10px 14px' }}>Rider / Customer</th>
-                        <th style={{ padding: '10px 14px' }}>Saved Step &amp; Progress</th>
-                        <th style={{ padding: '10px 14px' }}>Vehicle / Plan</th>
-                        <th style={{ padding: '10px 14px' }}>Saved At</th>
-                        <th style={{ padding: '10px 14px' }}>Time Remaining</th>
-                        <th style={{ padding: '10px 14px', textAlign: 'right' }}>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {draftApplications.map((draft: any) => {
-                        const mins = draft.minutes_remaining !== undefined ? parseInt(draft.minutes_remaining) : 1440;
-                        const hours = Math.floor(mins / 60);
-                        const remMins = mins % 60;
-                        const timeRemainingStr = hours > 24 
-                          ? `${Math.floor(hours / 24)}d ${hours % 24}h left`
-                          : hours > 0 
-                            ? `${hours}h ${remMins}m left` 
-                            : `${mins}m left`;
-                        const isUrgent = mins < 180;
-                        const isWarning = mins < 720;
-
-                        const stepMap: Record<number, string> = {
-                          1: '/new-rider',
-                          2: '/new-rider/rental',
-                          3: '/new-rider/payment',
-                          4: '/new-rider/documents',
-                          5: '/new-rider/review'
-                        };
-                        const resumeUrl = `${stepMap[draft.current_step] || '/new-rider'}?draftId=${draft.draft_id}&resume=true`;
-
-                        const vehiclePlanStr = draft.form_data?.rental?.model 
-                          ? `${draft.form_data.rental.model} • ${draft.form_data.rental.package_name || draft.form_data.rental.plan_name || 'Pass'}`
-                          : draft.form_data?.rental?.package_name || 'Plan not selected yet';
-
-                        return (
-                          <tr
-                            key={draft.draft_id}
-                            style={{
-                              borderBottom: '1px solid #F1F5F9',
-                              transition: 'background 0.15s'
-                            }}
-                          >
-                            <td style={{ padding: '12px 14px' }}>
-                              <div style={{ fontFamily: 'monospace', fontWeight: 800, color: '#1E1548', fontSize: '12.5px' }}>
-                                {draft.draft_id}
-                              </div>
-                              <div style={{ fontSize: '10.5px', color: '#94A3B8' }}>
-                                by {draft.created_by || 'Staff'}
-                              </div>
-                            </td>
-                            <td style={{ padding: '12px 14px' }}>
-                              <div style={{ fontWeight: 700, color: '#0F172A' }}>
-                                {draft.rider_name || 'Draft Rider'}
-                              </div>
-                              <div style={{ fontSize: '11px', color: '#64748B' }}>
-                                {draft.mobile ? `+91 ${String(draft.mobile).replace(/\D/g, '').slice(-10)}` : 'No mobile saved'}
-                              </div>
-                            </td>
-                            <td style={{ padding: '12px 14px' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span style={{
-                                  padding: '2px 7px',
-                                  borderRadius: '6px',
-                                  fontSize: '10.5px',
-                                  fontWeight: 800,
-                                  background: '#EDE9FE',
-                                  color: '#5B21B6'
-                                }}>
-                                  Step {draft.current_step} of 5
-                                </span>
-                                <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#334155' }}>
-                                  {draft.step_name || 'KYC Verification'}
-                                </span>
-                              </div>
-                              <div style={{ width: '110px', height: '4px', background: '#E2E8F0', borderRadius: '4px', marginTop: '5px', overflow: 'hidden' }}>
-                                <div style={{ width: `${(draft.current_step / 5) * 100}%`, height: '100%', background: '#6366F1' }} />
-                              </div>
-                            </td>
-                            <td style={{ padding: '12px 14px' }}>
-                              <div style={{ fontSize: '11.5px', fontWeight: 600, color: '#334155' }}>
-                                {vehiclePlanStr}
-                              </div>
-                              {draft.form_data?.rental?.zone && (
-                                <div style={{ fontSize: '10.5px', color: '#94A3B8' }}>
-                                  Zone: {draft.form_data.rental.zone}
-                                </div>
-                              )}
-                            </td>
-                            <td style={{ padding: '12px 14px', fontSize: '11.5px', color: '#64748B' }}>
-                              {new Date(draft.updated_at || draft.created_at).toLocaleString('en-IN', {
-                                day: '2-digit',
-                                month: 'short',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })}
-                            </td>
-                            <td style={{ padding: '12px 14px' }}>
-                              <span style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                                padding: '3px 8px',
-                                borderRadius: '10px',
-                                fontSize: '11px',
-                                fontWeight: 700,
-                                background: isUrgent ? '#FEF2F2' : isWarning ? '#FFFBEB' : '#ECFDF5',
-                                color: isUrgent ? '#DC2626' : isWarning ? '#D97706' : '#059669',
-                                border: `1px solid ${isUrgent ? '#FECACA' : isWarning ? '#FDE68A' : '#A7F3D0'}`
-                              }}>
-                                ⏳ {timeRemainingStr}
-                              </span>
-                            </td>
-                            <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                                <a
-                                  href={resumeUrl}
-                                  style={{
-                                    padding: '6px 14px',
-                                    borderRadius: '8px',
-                                    background: '#10B981',
-                                    color: '#FFFFFF',
-                                    fontSize: '11.5px',
-                                    fontWeight: 800,
-                                    textDecoration: 'none',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '5px',
-                                    boxShadow: '0 2px 6px rgba(16,185,129,0.3)',
-                                    transition: 'all 0.15s'
-                                  }}
-                                  title="Pick up and resume this draft application"
-                                >
-                                  ⚡ Pick Up Draft &rarr;
-                                </a>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteDraft(draft.draft_id)}
-                                  disabled={deletingDraftId === draft.draft_id}
-                                  style={{
-                                    padding: '5px 8px',
-                                    borderRadius: '8px',
-                                    border: '1px solid #FECACA',
-                                    background: '#FEF2F2',
-                                    color: '#DC2626',
-                                    fontSize: '11px',
-                                    fontWeight: 700,
-                                    cursor: deletingDraftId === draft.draft_id ? 'wait' : 'pointer'
-                                  }}
-                                  title="Discard draft"
-                                >
-                                  {deletingDraftId === draft.draft_id ? '...' : '🗑 Discard'}
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-
             {/* Row 4: Recent Transactions, Recent Signups, Alerts */}
             <div className="sa-row-4-grid">
               
@@ -1718,29 +1361,31 @@ export default function SuperAdminDashboard() {
               <div className="sa-card">
                 <div className="sa-card-hdr">
                   <span className="sa-card-title">Recent Transactions</span>
-                  <a href="/super-admin/saas-revenue" className="sa-link-all">View All</a>
+                  <a href="/payment/history" className="sa-link-all">View All</a>
                 </div>
                 <div className="sa-card-body" style={{ padding: '12px 14px' }}>
                   <div className="sa-list">
-                    {(liveStats?.recentTransactions || [
-                      { title: 'Payment from Himanshu Chavda', desc: 'Weekly Package (Gotri Zone)', val: '₹1,500', time: 'Just now', bg: '#ECFDF5', color: '#10B981', symbol: '✓' },
-                      { title: 'Payment from Vikram Patel', desc: 'Monthly Package (Gotri Zone)', val: '₹5,000', time: '5 min ago', bg: '#ECFDF5', color: '#10B981', symbol: '✓' },
-                      { title: 'Payment from Priya Sharma', desc: 'Weekly Package (Daman Zone)', val: '₹1,800', time: '12 min ago', bg: '#ECFDF5', color: '#10B981', symbol: '✓' }
-                    ]).map((row: any, idx: number) => (
-                      <div className="sa-list-item" key={idx}>
-                        <div className="sa-list-left">
-                          <span className="sa-list-icon" style={{ background: row.bg, color: row.color, fontWeight: 'bold' }}>{row.symbol}</span>
-                          <div className="sa-list-info">
-                            <span className="sa-list-title">{row.title}</span>
-                            <span className="sa-list-desc">{row.desc}</span>
+                    {(liveStats?.recentTransactions || []).length === 0 ? (
+                      <div style={{ padding: '20px 8px', textAlign: 'center', color: '#94A3B8', fontSize: '12px', fontWeight: 600 }}>
+                        No transactions found for the selected filter.
+                      </div>
+                    ) : (
+                      (liveStats?.recentTransactions || []).map((row: any, idx: number) => (
+                        <div className="sa-list-item" key={idx}>
+                          <div className="sa-list-left">
+                            <span className="sa-list-icon" style={{ background: row.bg, color: row.color, fontWeight: 'bold' }}>{row.symbol}</span>
+                            <div className="sa-list-info">
+                              <span className="sa-list-title">{row.title}</span>
+                              <span className="sa-list-desc">{row.desc}</span>
+                            </div>
+                          </div>
+                          <div className="sa-list-right">
+                            <span className="sa-list-val">{row.val}</span>
+                            <span className="sa-list-time">{row.time}</span>
                           </div>
                         </div>
-                        <div className="sa-list-right">
-                          <span className="sa-list-val">{row.val}</span>
-                          <span className="sa-list-time">{row.time}</span>
-                        </div>
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </div>
               </div>
@@ -1749,29 +1394,31 @@ export default function SuperAdminDashboard() {
               <div className="sa-card">
                 <div className="sa-card-hdr">
                   <span className="sa-card-title">Recent Signups</span>
-                  <a href="/super-admin/tenants" className="sa-link-all">View All</a>
+                  <a href="/renters" className="sa-link-all">View All</a>
                 </div>
                 <div className="sa-card-body" style={{ padding: '12px 14px' }}>
                   <div className="sa-list">
-                    {(liveStats?.recentSignups || [
-                      { name: 'Himanshu Chavda', email: '+91 81282 51172', zone: 'Gotri Zone', time: 'Recently', initials: 'HC' },
-                      { name: 'Amit Kumar', email: '+91 98765 43210', zone: 'Aatapi Zone', time: 'Recently', initials: 'AK' },
-                      { name: 'Neha Gupta', email: '+91 91254 56789', zone: 'Daman Zone', time: 'Recently', initials: 'NG' }
-                    ]).map((row: any, idx: number) => (
-                      <div className="sa-list-item" key={idx}>
-                        <div className="sa-list-left">
-                          <span className="sa-list-icon" style={{ background: '#EEF2FF', color: '#6366F1', fontWeight: 'bold', fontSize: '10.5px' }}>{row.initials}</span>
-                          <div className="sa-list-info">
-                            <span className="sa-list-title">{row.name}</span>
-                            <span className="sa-list-desc">{row.email}</span>
+                    {(liveStats?.recentSignups || []).length === 0 ? (
+                      <div style={{ padding: '20px 8px', textAlign: 'center', color: '#94A3B8', fontSize: '12px', fontWeight: 600 }}>
+                        No rider signups found for the selected filter.
+                      </div>
+                    ) : (
+                      (liveStats?.recentSignups || []).map((row: any, idx: number) => (
+                        <div className="sa-list-item" key={idx}>
+                          <div className="sa-list-left">
+                            <span className="sa-list-icon" style={{ background: '#EEF2FF', color: '#6366F1', fontWeight: 'bold', fontSize: '10.5px' }}>{row.initials}</span>
+                            <div className="sa-list-info">
+                              <span className="sa-list-title">{row.name}</span>
+                              <span className="sa-list-desc">{row.email}</span>
+                            </div>
+                          </div>
+                          <div className="sa-list-right">
+                            <span className="sa-list-val" style={{ fontSize: '11px', color: '#475569' }}>{row.zone}</span>
+                            <span className="sa-list-time">{row.time}</span>
                           </div>
                         </div>
-                        <div className="sa-list-right">
-                          <span className="sa-list-val" style={{ fontSize: '11px', color: '#475569' }}>{row.zone}</span>
-                          <span className="sa-list-time">{row.time}</span>
-                        </div>
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </div>
               </div>
@@ -1780,28 +1427,29 @@ export default function SuperAdminDashboard() {
               <div className="sa-card">
                 <div className="sa-card-hdr">
                   <span className="sa-card-title">Alerts</span>
-                  <a href="/super-admin/system-monitoring" className="sa-link-all">View All</a>
+                  <a href="/alerts" className="sa-link-all">View All</a>
                 </div>
                 <div className="sa-card-body" style={{ padding: '12px 14px' }}>
                   <div className="sa-list">
-                    {(liveStats?.alerts || [
-                      { title: 'Gotri Zone: 4 active rides currently dispatched', time: 'Live', color: '#10B981' },
-                      { title: 'Total Fleet: 8 EVs connected across 3 Franchises', time: '5 min ago', color: '#3B82F6' },
-                      { title: 'Daily Recurring Revenue: ₹17,065 updated', time: '10 min ago', color: '#8B5CF6' },
-                      { title: 'Platform Telemetry: All GPS & BMS nodes active', time: '15 min ago', color: '#10B981' }
-                    ]).map((row: any, idx: number) => (
-                      <div className="sa-list-item" key={idx}>
-                        <div className="sa-list-left">
-                          <span className="sa-alert-indicator" style={{ background: row.color }} />
-                          <div className="sa-list-info">
-                            <span className="sa-list-title" style={{ fontWeight: '600' }}>{row.title}</span>
+                    {(liveStats?.alerts || []).length === 0 ? (
+                      <div style={{ padding: '20px 8px', textAlign: 'center', color: '#94A3B8', fontSize: '12px', fontWeight: 600 }}>
+                        No active alerts.
+                      </div>
+                    ) : (
+                      (liveStats?.alerts || []).map((row: any, idx: number) => (
+                        <div className="sa-list-item" key={idx}>
+                          <div className="sa-list-left">
+                            <span className="sa-alert-indicator" style={{ background: row.color }} />
+                            <div className="sa-list-info">
+                              <span className="sa-list-title" style={{ fontWeight: '600' }}>{row.title}</span>
+                            </div>
+                          </div>
+                          <div className="sa-list-right">
+                            <span className="sa-list-time">{row.time}</span>
                           </div>
                         </div>
-                        <div className="sa-list-right">
-                          <span className="sa-list-time">{row.time}</span>
-                        </div>
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </div>
               </div>

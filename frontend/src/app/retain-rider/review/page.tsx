@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
-import { api } from '@/lib/api';
+import { api, getBaseUrl } from '@/lib/api';
 
 /* ──────────────────────────────────────────────────────────────
    STEP 4 · RETAIN RIDER - REVIEW & CONFIRM
@@ -273,9 +273,13 @@ export default function RetainRiderReviewPage() {
         total: totalPayable,
         zone_name: rental?.pickup_zone || 'Gotri Zone',
         return_date: rental?.return_date ? (rental.return_time ? `${rental.return_date} ${rental.return_time}` : rental.return_date) : null,
-        payment_method: payMethod === 'cash' ? 'Cash' : 'PayU',
+        payment_method: payment?.payment_method || (payMethod === 'cash' ? 'Cash' : 'PayU'),
+        payment_components: payment?.payment_components || undefined,
         cash_voucher_number: voucherToUse,
         payu_tx_id: payment?.payu_tx_id || null,
+        company_qr_utr: payment?.company_qr_utr || null,
+        company_qr_confirmed: payment?.company_qr_confirmed || false,
+        coupon_code: payment?.coupon_code || null,
         documents: {
           veh_front: vehFront,
           veh_rear: vehRear,
@@ -285,6 +289,7 @@ export default function RetainRiderReviewPage() {
           chassis: vehChassis,
           signature: docSignature,
           comments: docComments,
+          other_documents: typeof window !== 'undefined' ? (localStorage.getItem('evegah_retain_doc_other') || null) : null,
         }
       });
 
@@ -297,8 +302,9 @@ export default function RetainRiderReviewPage() {
         }).catch(() => {});
       }
 
-      if (resData?.data?.id) {
-        setConfirmedRideId(`RID-${String(resData.data.id).slice(0, 6).toUpperCase()}`);
+      const recId = resData?.data?.receipt_id || resData?.data?.ride_id || resData?.data?.id;
+      if (recId) {
+        setConfirmedRideId(String(recId));
       }
       if (resData?.data?.cash_voucher_number) {
         setConfirmedVoucherId(resData.data.cash_voucher_number);
@@ -549,6 +555,15 @@ export default function RetainRiderReviewPage() {
               )}
             </p>
             <div className="modal-actions">
+              <a
+                href={`${getBaseUrl()}/receipts/${encodeURIComponent(confirmedRideId)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="modal-wa-btn"
+                style={{ background: '#2A195C' }}
+              >
+                <span>📄</span> Download Receipt
+              </a>
               <a
                 href={`https://wa.me/${cleanPhone}?text=${waReceiptText}`}
                 target="_blank"

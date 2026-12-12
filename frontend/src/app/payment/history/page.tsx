@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import { api } from '@/lib/api';
+import { formatDateTimeDDMMYYYY } from '@/utils/dateFormat';
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap');
@@ -318,16 +319,7 @@ export default function PaymentHistoryPage() {
   // Keep the date/time value as one visual unit. This prevents the browser from
   // creating awkward wrapped/repeated-looking time fragments inside the table.
   const formatDateTime = (value: string) => {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '—';
-    return date.toLocaleString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    });
+    return formatDateTimeDDMMYYYY(value, '—');
   };
 
   const isAllSelected = displayRecords.length > 0 && displayRecords.every(r => selectedIds.includes(r.id));
@@ -491,10 +483,7 @@ export default function PaymentHistoryPage() {
                   onClick={async () => {
                     setIsSyncing(true);
                     try {
-                      const pendingPayu = records.filter(r => r.status === 'Pending' && (r.payment_method || '').includes('PayU'));
-                      for (const p of pendingPayu) {
-                        await api.get(`/payments/payu/status/${p.tx_id}`).catch(() => {});
-                      }
+                      await api.post('/payments/payu/reconcile', {}).catch(() => {});
                       await fetchPaymentHistory();
                     } catch (_) {}
                     finally {
@@ -502,12 +491,12 @@ export default function PaymentHistoryPage() {
                     }
                   }}
                   disabled={isSyncing}
-                  title="Query PayU gateway for all pending transactions to verify and confirm them"
+                  title="Verify PayU transactions directly against PayU Gateway and remove dropped/failed attempts"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  {isSyncing ? 'Syncing PayU...' : 'Sync Pending PayU'}
+                  {isSyncing ? 'Verifying PayU...' : 'Sync & Verify PayU'}
                 </button>
                 <button className="ph-btn ph-btn-primary" onClick={fetchPaymentHistory}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
