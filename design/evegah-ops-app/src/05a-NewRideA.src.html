@@ -1,0 +1,172 @@
+{"file":"NewRideA","title":"New Ride — steps 1–4","page":"p05","pageName":"05 — New Ride","flowTitle":"▶ Flow · New Ride steps 1–4 (rider, OTP, KYC, vehicle)"}
+@@ n01 | 05.01 New Ride Landing
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 24px">
+<div class="ab"><a class="ib" href="Home.dc.html" aria-label="Back">{ic:chevron-left:s24}</a><span class="t">New ride</span></div>
+<div class="row" style="align-items:flex-end;gap:0"><div class="grow col" style="gap:6px"><h1 class="h1">Register &<br>dispatch</h1><span class="cap c2">5 stages · about 6 minutes</span></div><img class="prod" src="{IMG:mink}" alt="Evegah Mink" style="height:150px;margin:-10px -12px -30px 0"></div>
+<div class="row" style="gap:4px;margin-top:16px"><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px;background:var(--lime);color:var(--pri)">KYC</span><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px">Rental</span><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px">Docs</span><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px">Pay</span><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px">Review</span></div>
+</div>
+<div class="ct" style="padding-top:16px">
+<div class="card" style="gap:4px" data-rise="1"><h3 class="h3" style="margin-bottom:4px">Keep these ready</h3>
+<div class="li"><span class="th s36">{ic:phone:s16}</span><span class="grow">Rider’s phone for the OTP</span></div>
+<div class="li"><span class="th s36">{ic:id:s16}</span><span class="grow">Aadhaar or DigiLocker access</span></div>
+<div class="li"><span class="th s36">{ic:rupee:s16}</span><span class="grow">Deposit <span class="mono">₹2,000</span> + first package</span></div></div>
+[[st:Resume a draft|expires in 24 h]]
+<button type="button" class="ride" style="font:inherit;text-align:left;cursor:pointer;border:0" [[go:n07]] data-rise="1"><span class="av">KM</span><div class="grow col" style="gap:2px"><span class="bm">Karan Mehta</span><span class="cap c2">Stage 2 · Rental details</span><div class="track" style="margin-top:6px"><i class="a" style="width:40%"></i></div></div><span class="cap c3 mono">18h</span></button>
+<button type="button" class="ride" style="font:inherit;text-align:left;cursor:pointer;border:0" [[go:n06]] data-rise="1"><span class="av">DR</span><div class="grow col" style="gap:2px"><span class="bm">Divya Rao</span><span class="cap c2">Stage 3 · Documents</span><div class="track" style="margin-top:6px"><i class="a" style="width:60%"></i></div></div><span class="cap c3 mono">5h</span></button>
+[[bn:in|Rider already registered? Use Retain Ride to avoid duplicate accounts.]]
+</div>
+<div class="ft">[[btn:p|Start registration|n02]]</div>
+@@ n02 | 05.02 Rider Details
+[[close:New ride|n90]]
+[[step:1/5|KYC verification]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">Personal details</h2><p class="c2">Enter details exactly as per Aadhaar. Required fields are marked *.</p></div>
+<div class="seg2"><button type="button" class="on">Manual entry</button><button type="button" [[go:n04]]>Switch to DigiLocker</button></div>
+[[f:|Full name *|Rahul Patel|As per Aadhaar card]]
+[[f:|Date of birth *|14 Mar 1998|Minimum age 16 years||calendar]]
+<div class="fld"><label>Gender *</label><div class="row" style="gap:24px">[[opt:r|1|Male]][[opt:r|0|Female]][[opt:r|0|Other]]</div></div>
+[[f:|Mobile number *|+91 98765 43210|OTP will be sent to this number|phone]]
+[[f:|Email (optional)|~name@example.com]]
+[[f:|Father / guardian name|Mahesh Patel]]
+<div class="grid2">[[f:|Reference name *|Kiran Shah]][[f:|Reference mobile *|99250 41187]]</div>
+[[f:|Emergency contact (optional)|~10-digit mobile||phone]]
+[[st:Present address]]
+[[f:|Address line 1 *|B-14, Shreeji Society, Gotri]]
+<div class="grid2">[[f:|City *|Vadodara]][[sel:|State *|Gujarat]]</div>
+[[f:|Pincode *|390021]]
+<div class="card p0">[[opt:c|1|Permanent address is the same as present address]]</div>
+[[st:Identity proof]]
+[[sel:|Identity type *|Aadhaar card]]
+[[f:|Identity number *|XXXX XXXX 4821|Upload the document in step 3 · Documents]]
+<div class="card" style="gap:8px"><div class="row between"><span class="bm">KYC progress</span><span class="bm cok">100%</span></div><div class="bar t4 ok"><i style="width:100%"></i></div></div>
+</div>
+<div class="ft">[[btn:p|Save & continue|n03]]<div class="row" style="justify-content:center;gap:16px"><button type="button" class="lnk" [[go:n02a]]>Preview: validation errors</button><button type="button" class="lnk" [[go:n02b]]>Preview: duplicate rider</button></div></div>
+@@ n02a | 05.02a Rider Details — Validation Errors
+[[close:New ride|n90]]
+[[step:1/5|KYC verification]]
+<div class="ct c12">
+[[bn:er|All required (*) fields must be valid to unlock Step 2 · 5 to fix]]
+<div class="card" style="gap:8px"><div class="row between"><span class="bm">KYC progress</span><span class="bm cwn">72%</span></div><div class="bar t4 wn"><i style="width:72%"></i></div></div>
+[[f:err|Full name *|Ra|Enter full name as on Aadhaar (min 3 letters)]]
+[[f:err|Date of birth *|12 Jan 2011|Rider must be at least 16 years old||calendar]]
+[[f:err|Mobile number *|98765 4321|Enter a valid 10-digit mobile number|phone|x]]
+<div class="grid2">[[f:|Reference name *|Kiran Shah]][[f:err|Reference mobile *|98765 43210|Must differ from rider]]</div>
+[[f:|Address line 1 *|B-14, Shreeji Society, Gotri]]
+[[f:err|Pincode *|3900|Enter a 6-digit pincode]]
+</div>
+<div class="ft">[[btn:off|Save & continue]]<button type="button" class="lnk tc" [[go:n02]]>Back to valid example</button></div>
+@@ n02b | 05.02b Duplicate Rider Found
+[[close:New ride|n90]]
+[[step:1/5|KYC verification]]
+<div class="ct">
+[[bn:in|A rider with +91 98765 43210 is already registered. Duplicate accounts are not allowed.]]
+<div class="col"><h2 class="h2">Is this the same rider?</h2><p class="c2">Match found on mobile number and Aadhaar (last 4 digits 4821).</p></div>
+<div class="card"><div class="row"><span class="av">RS</span><div class="grow col" style="gap:2px"><span class="h3">Rahul Patel</span><span class="cap c2">RID-10482 · +91 98765 43210</span></div>[[bdg:ok|Active]]</div><div class="hr"></div><div class="meta"><div><span>Current vehicle</span><b>EVM6025012</b></div><div><span>Plan</span><b>Weekly</b></div><div><span>Rides</span><b>14</b></div></div></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Existing account</h3>[[kv:Registered|14 Jun 2026 · Alkapuri Zone]][[kv:KYC|Verified via DigiLocker]][[kv:Total rides|14]][[kv:Outstanding|₹0]]</div>
+</div>
+<div class="ft">[[btn:p|Open existing rider · Retain ride|@Retain]][[btn:o|Not the same person — edit mobile|n02]]</div>
+@@ n03 | 05.03 Mobile Verification
+[[close:New ride|n90]]
+[[step:1/5|KYC verification]]
+<div class="ct" style="gap:20px">
+<div class="col"><h2 class="h2">Verify rider’s mobile</h2><p class="c2">Ask Rahul to read out the 6-digit code sent to +91 98765 43210.</p></div>
+[[otp:|482|3]]
+<p class="cap c3" style="margin-top:-8px">Resend OTP in 00:18</p>
+<div class="row" style="gap:20px"><button type="button" class="lnk" disabled style="color:var(--t3)">Resend OTP</button><button type="button" class="lnk">Send via call instead</button></div>
+[[bn:in|Maximum 3 attempts. After that, verification locks for 15 minutes.]]
+</div>
+<div class="ft">[[btn:p|Verify & continue|n03b]]</div>
+@@ n03b | 05.03b Mobile Verified
+[[close:New ride|n90]]
+[[step:1/5|KYC verification]]
+<div class="ct" style="gap:20px">
+<div class="col"><h2 class="h2">Verify rider’s mobile</h2><p class="c2">Code sent to +91 98765 43210</p></div>
+[[otp:ok|482915|-1]]
+[[bn:ok|Mobile number verified · 10:22 AM]]
+</div>
+<div class="ft">[[btn:p|Continue|n04]]</div>
+@@ n04 | 05.04 Identity / KYC Verification
+[[close:New ride|n90]]
+[[step:1/5|KYC verification]]
+<div class="ct">
+<div class="col"><h2 class="h2">Verify identity</h2><p class="c2">Choose how to verify Rahul’s Aadhaar and driving licence.</p></div>
+<div class="card sel" style="gap:8px"><div class="row g8"><span class="rb on"></span><span class="cp">{ic:shield}</span><span class="h3 grow">DigiLocker</span>[[bdg:b|Recommended]]</div><p class="cap c2" style="padding-left:30px">Instant. Aadhaar and licence are fetched with the rider’s consent. No document photos needed.</p></div>
+<button type="button" class="card" style="gap:8px;text-align:left;font:inherit;cursor:pointer" [[go:n06]]><div class="row g8"><span class="rb"></span><span class="c2">{ic:upload}</span><span class="h3 grow">Upload documents</span></div><p class="cap c2" style="padding-left:30px">Capture photos of each document. Reviewed by the KYC team, usually within 30 minutes.</p></button>
+[[st:Verification status]]
+<div class="card p0">
+<div class="li"><span class="c2">{ic:id}</span><span class="grow bm">Aadhaar card</span>[[bdg:n|Not started]]</div>
+<div class="li"><span class="c2">{ic:id}</span><span class="grow bm">Driving licence</span>[[bdg:n|Not started]]</div>
+<div class="li"><span class="c2">{ic:user}</span><div class="grow col" style="gap:2px"><span class="bm">Face match</span><span class="cap c2">Done with rider photo at step 7</span></div>[[bdg:n|Later]]</div>
+</div>
+</div>
+<div class="ft">[[btn:p|Continue with DigiLocker|n05]]</div>
+@@ n05 | 05.05 DigiLocker Verification
+[[close:New ride|n90]]
+[[step:1/5|KYC verification]]
+<div class="ct">
+<span class="tag">Prototype state · external DigiLocker step</span>
+<div class="col"><h2 class="h2">Waiting for rider’s consent</h2><p class="c2">Rahul has opened DigiLocker on his phone. Ask him to approve sharing Aadhaar and driving licence with Evegah.</p></div>
+<div class="card"><div class="tl">
+<div class="it"><span class="dot ok">{ic:check:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Consent link sent</span><span class="cap c2">SMS to +91 98765 43210 · 10:24 AM</span></div></div>
+<div class="it"><span class="dot cur">{ic:clock:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Rider approves sharing</span><span class="cap cwn">Link expires in 09:12</span></div></div>
+<div class="it"><span class="dot">{ic:download:s16}</span><div class="grow col" style="gap:2px"><span class="bm c2">Documents fetched</span><span class="cap c3">Pending</span></div></div>
+</div></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Fetched so far</h3>[[kv:Aadhaar|XXXX XXXX 4821 ✓]][[kv:Name match|Rahul Patel ✓]][[kv:Date of birth|14 Mar 1998 ✓]][[kv:Driving licence|Fetching…]]</div>
+[[bn:wn|If the rider can’t finish DigiLocker, switch to manual upload. Data fetched so far is kept.]]
+</div>
+<div class="ft"><button type="button" class="btn p" aria-busy="true" [[go:n07]]><span class="spin"></span>Waiting for consent…</button>[[btn:t|Switch to manual upload|n06]]</div>
+@@ n06 | 05.06 Document Upload
+[[close:New ride|n90]]
+[[step:3/5|Documents]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">Upload documents</h2><p class="c2">JPG, PNG or PDF · max 5 MB each · all four corners visible, no glare.</p></div>
+<div class="card ok" style="flex-direction:row;align-items:center"><span class="th s44 ok">{ic:shield}</span><div class="grow col" style="gap:2px"><span class="bm">Aadhaar — front</span><span class="cap c2">aadhaar_front.jpg · Verified 10:31 AM</span></div>[[bdg:ok|Verified]]</div>
+<div class="card" style="flex-direction:row;align-items:center"><span class="th s44">{ic:file}</span><div class="grow col" style="gap:2px"><span class="bm">Aadhaar — back</span><span class="cap c2">aadhaar_back.jpg · 1.6 MB</span></div>[[bdg:in|In review]]</div>
+<div class="card" style="flex-direction:row;align-items:center;border-color:var(--pri)"><span class="th s44">{ic:file}</span><div class="grow col" style="gap:6px"><span class="bm">Driving licence — front</span><span class="cap c2">Uploading… 64% · 2.1 MB</span><div class="bar t4"><i style="width:64%"></i></div></div><button type="button" class="ib" aria-label="Cancel upload">{ic:x}</button></div>
+<div class="card er" style="flex-direction:row;align-items:center"><span class="th s44 er">{ic:alert}</span><div class="grow col" style="gap:2px"><span class="bm">Driving licence — back</span><span class="cap cer">license_back.heic · Unsupported format. Use JPG, PNG or PDF.</span></div><button type="button" class="ib tonal" aria-label="Retry upload">{ic:refresh}</button></div>
+<div class="card dash" style="flex-direction:row;align-items:center"><span class="th s44 n">{ic:upload}</span><div class="grow col" style="gap:2px"><span class="bm">Address proof (optional)</span><span class="cap c2">Only if address differs from Aadhaar · Tap to capture or upload</span></div></div>
+[[bn:er|Re-upload Driving licence — back to continue.]]
+</div>
+<div class="ft">[[btn:off|Continue]]<button type="button" class="lnk tc" [[go:n07]]>Prototype: skip to vehicle selection</button></div>
+@@ n07 | 05.07 Vehicle Selection
+[[close:New ride|n90]]
+[[step:2/5|Rental details]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">Pick a vehicle</h2><p class="c2">Available, charged above 80% and inspected today.</p></div>
+<div class="box" style="height:48px;border-radius:999px">{ic:search}<input aria-label="Search vehicle ID" placeholder="Search vehicle ID">{ic:scan}</div>
+[[chips:0|Available · 14|Mink|Pro|King]]
+<button type="button" class="card sel" style="text-align:left;font:inherit;cursor:pointer;gap:10px" [[go:n08]] data-rise="1"><div class="row"><span class="thimg lg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVM6025012</span><span class="cap c2">Evegah Mink · Bay 4</span>[[bdg:ok|Available]]</div></div><div class="row between"><span class="cap c3">Charge</span><span class="mono bm">88%</span></div>[[cells:88|bare]]</button>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer;gap:10px" data-rise="1"><div class="row"><span class="thimg lg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVM6025019</span><span class="cap c2">Evegah Mink · Bay 2</span>[[bdg:ok|Available]]</div></div><div class="row between"><span class="cap c3">Charge</span><span class="mono bm">92%</span></div>[[cells:92|bare]]</button>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer;gap:10px" data-rise="1"><div class="row"><span class="thimg lg"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVC6026037</span><span class="cap c2">Evegah Pro · Bay 6</span>[[bdg:ok|Available]]</div></div><div class="row between"><span class="cap c3">Charge</span><span class="mono bm">81%</span></div>[[cells:81|bare]]</button>
+<div class="card dim" aria-disabled="true"><div class="row"><span class="thimg wn"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVC6026031</span><span class="cap c2">Brake repair · not assignable</span></div>[[bdg:wn|In service]]</div></div>
+</div>
+<div class="ft">[[btn:p|Select EVM6025012|n08]]</div>
+@@ n08 | 05.08 Vehicle Details
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 22px">
+<div class="ab"><button type="button" class="ib" aria-label="Back" [[go:n07]]>{ic:chevron-left:s24}</button><span class="t">Vehicle details</span>[[bdg:ok|Available · Bay 4]]</div>
+<div class="prodstage" style="height:230px"><img class="prod" src="{IMG:mink}" alt="Evegah Mink EVM6025012"></div>
+<div class="row between" style="margin-top:8px"><div class="col" style="gap:0"><span class="h2 mono">EVM6025012</span><span class="cap c2">Evegah Mink · 2025 · Violet</span></div><div class="col" style="gap:0;text-align:right"><span class="mega" data-count="88" data-suf="%">88%</span><span class="cap c2">~85 km range</span></div></div>
+<div style="margin-top:10px">[[cells:88|bare]]</div>
+</div>
+<div class="ct c12" style="padding-top:16px">
+<div class="grid3" data-rise="1"><div class="stat"><span class="cap c2">Odometer</span><b class="mono">8,214</b><span class="cap c3">km</span></div><div class="stat"><span class="cap c2">Top speed</span><b class="mono">45</b><span class="cap c3">km/h</span></div><div class="stat"><span class="cap c2">Serviced</span><b class="mono">22 Nov</b><span class="cap c3">2026</span></div></div>
+<div class="card" style="gap:0" data-rise="1">[[kv:Battery|BAT-48V-0291]][[kv:Insurance valid till|31 Mar 2027]][[kv:RC / permit|Valid]]</div>
+<div class="card p0" data-rise="1">
+<div class="li"><span class="cok">{ic:check}</span><span class="grow">Tyres & brakes · checked 09:12 AM</span></div>
+<div class="li"><span class="cok">{ic:check}</span><span class="grow">Lights & horn</span></div>
+<div class="li"><span class="cwn">{ic:alert}</span><span class="grow">Minor scratch, left side panel</span>[[bdg:wn|Logged]]</div>
+</div>
+</div>
+<div class="ft">[[btn:p|Assign to Rahul Patel|@NewRideB]]</div>
+@@ n90 | 05.21 Cancel Registration (dialog)
+[[close:New ride|n02]]
+[[step:1/5|KYC verification]]
+<div class="ct">
+<div class="col"><h2 class="h2">Rider details</h2><p class="c2">Enter details exactly as on the rider’s ID.</p></div>
+[[f:|Full name|Rahul Patel|As per Aadhaar card]]
+[[f:|Mobile number|+91 98765 43210|OTP will be sent to this number|phone]]
+</div>
+<div class="ft">[[btn:p|Continue|n03]]</div>
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="Discard this registration?"><span class="circ wn">{ic:alert:s28}</span><h2 class="h2">Discard this registration?</h2><p class="c2">Rider details and uploaded documents won’t be kept. You can save it as a draft instead.</p><div class="col g8" style="width:100%">[[btn:d|Discard|@Home]][[btn:s|Save as draft|@Home]][[btn:t|Keep editing|n02]]</div></div></div>

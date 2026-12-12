@@ -1,0 +1,129 @@
+{"file":"Maintenance","title":"Vehicle Maintenance flow","page":"p11","pageName":"11 — Maintenance","flowTitle":"▶ Flow · Vehicle Maintenance"}
+@@ m01 | 11.01 Maintenance Dashboard
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 20px">
+<div class="ab"><a class="ib" href="Home.dc.html" aria-label="Back">{ic:chevron-left:s24}</a><span class="t">Maintenance</span><span class="pill"><span class="mono">14</span> closed this week</span></div>
+<div class="row" style="gap:14px;margin-top:6px">[[ring:3|10|in the workshop|sm]]<div class="grow col" style="gap:8px"><div class="glass row between"><span class="cap c2">Open</span><b class="mono">7</b></div><div class="glass row between"><span class="cap c2">High priority</span><b class="mono" style="color:#FECACA">2</b></div><div class="glass row between"><span class="cap c2">Avg fix time</span><b class="mono">26 h</b></div></div></div>
+</div>
+<div class="ct c12" style="padding-top:16px">
+[[btn:p|New maintenance request|m02]]
+[[st:Open requests|View all]]
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer;gap:8px" [[go:m10]] data-rise="1"><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="bm">Rear brake · <span class="mono">MNT-26-1187</span></span><span class="cap c2 mono">EVM6025019 · 2 h ago</span></div>[[bdg:er|High]]</div><div class="row between cap c3"><span>SLA 8 h</span><span class="mono">5h 48m left</span></div><div class="track"><i class="a" style="width:28%;background:var(--er)"></i></div></button>
+<div class="card" style="gap:8px" data-rise="1"><div class="row"><span class="thimg"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="bm">Throttle lag · <span class="mono">MNT-26-1179</span></span><span class="cap c2 mono">EVC6026031 · in progress</span></div>[[bdg:wn|Medium]]</div><div class="row between cap c3"><span>SLA 24 h</span><span class="mono">ETA 4:00 PM</span></div><div class="track"><i class="a" style="width:70%;background:var(--wn)"></i></div></div>
+<div class="card" style="gap:8px" data-rise="1"><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="bm">Mirror loose · <span class="mono">MNT-26-1170</span></span><span class="cap c2 mono">EVM6025004 · awaiting parts</span></div>[[bdg:n|Low]]</div></div>
+</div>
+@@ m02 | 11.02 Maintenance Request Landing
+[[bar:New request|m01]]
+<div class="ct">
+<div class="col"><h1 class="h1">Report a vehicle issue</h1><p class="c2">Takes about a minute. The workshop gets photos and priority straight away.</p></div>
+<button type="button" class="card sel" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer" [[go:m03]]><span class="th p">{ic:scan}</span><div class="grow col" style="gap:2px"><span class="h3">Scan vehicle QR</span><span class="cap c2">Fastest way to pick the vehicle</span></div><span class="cp">{ic:chevron-right}</span></button>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer" [[go:m03]]><span class="th">{ic:search}</span><div class="grow col" style="gap:2px"><span class="h3">Search vehicle</span><span class="cap c2">By number, rider or rental</span></div><span class="c3">{ic:chevron-right}</span></button>
+[[st:Recently inspected with issues]]
+<div class="card p0"><button type="button" class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer" [[go:m04]]><span class="thimg wn"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="bm">EVC6026031</span><span class="cap c2">Brakes flagged at 09:52 AM</span></div><span class="c3">{ic:chevron-right}</span></button></div>
+</div>
+@@ m03 | 11.03 Search Vehicle
+<div class="hdr" style="padding-left:8px"><button type="button" class="ib" aria-label="Back" [[go:m02]]>{ic:chevron-left:s24}</button><div class="box grow" style="height:48px;border-radius:999px;border:2px solid var(--pri)">{ic:search}<input aria-label="Search vehicle" defaultValue="1132">{ic:x}</div></div>
+<div class="ct c12">
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer" [[go:m04]]><div class="row"><span class="thimg"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVC6026031</span><span class="cap c2">Evegah Pro · Bay 3 · returned 09:40</span></div>[[bdg:ok|Available]]</div></button>
+</div>
+@@ m04 | 11.04 Vehicle Details
+[[close:New request|m01]]
+[[step:1/5|Vehicle]]
+<div class="ct c12">
+<div class="card"><div class="row"><span class="thimg"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVC6026031</span><span class="cap c2">Evegah Pro · 2025</span></div>[[bdg:ok|Available]]</div><div class="meta"><div><span>Odometer</span><b>11,402 km</b></div><div><span>Battery</span><b>18%</b></div><div><span>Last service</span><b>04 Nov</b></div></div></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Maintenance status</h3>[[kv:Open tickets|None]][[kv:Next scheduled service|12,000 km]][[kv:Warranty|Valid till Feb 2027]]</div>
+[[bn:in|Raising a request moves the vehicle to “In service” so it can’t be assigned.]]
+</div>
+<div class="ft">[[btn:p|Report issue on this vehicle|m05]]</div>
+@@ m05 | 11.05 Maintenance Issue Selection
+[[close:New request|m01]]
+[[step:2/5|Issue]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">What’s wrong?</h2><p class="c2">Select all that apply.</p></div>
+<div class="grid2">
+<button type="button" class="card sel" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="cp">{ic:alert}</span><span class="bm">Brakes</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2">{ic:gauge}</span><span class="bm">Motor / throttle</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2">{ic:battery}</span><span class="bm">Battery / charging</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2">{ic:scooter}</span><span class="bm">Tyres & wheels</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2">{ic:zap}</span><span class="bm">Lights & electricals</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2">{ic:shield}</span><span class="bm">Body & panels</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2">{ic:activity}</span><span class="bm">IoT / tracker</span></button>
+<button type="button" class="card" style="font:inherit;cursor:pointer;align-items:flex-start"><span class="c2">{ic:more}</span><span class="bm">Other</span></button>
+</div>
+</div>
+<div class="ft">[[btn:p|Continue · 1 selected|m06]]</div>
+@@ m06 | 11.06 Issue Description
+[[close:New request|m01]]
+[[step:3/5|Description]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">Describe the brake issue</h2><p class="c2">Be specific — the workshop reads this before collecting the vehicle.</p></div>
+[[ta:foc|What did you observe?|Rear brake lever travels to the handlebar. Front brake fine. Noticed at return inspection.|86 / 500 characters]]
+[[sel:|When was it noticed?|Today, return inspection]]
+<div class="fld"><label>Is the vehicle safe to ride?</label><div class="card p0">[[opt:r|0|Yes, rideable]][[opt:r|1|No — do not ride|Workshop will collect it]]</div></div>
+</div>
+<div class="ft">[[btn:p|Continue|m07]]</div>
+@@ m07 | 11.07 Photo Upload
+[[close:New request|m01]]
+[[step:4/5|Photos]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">Add photos</h2><p class="c2">At least 1 photo of the issue. Up to 6 · JPG or PNG · max 5 MB each.</p></div>
+<div class="grid2">
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Rear brake lever</p></div>
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Brake drum</p></div>
+<div><div class="slot" style="border-color:var(--pri)"><span class="spin g"></span>72%</div><p class="cap2">Uploading…</p></div>
+<div><div class="slot">{ic:camera:s28}Add photo</div><p class="cap2">Optional</p></div>
+</div>
+</div>
+<div class="ft">[[btn:p|Continue|m08]]</div>
+@@ m08 | 11.08 Maintenance Priority
+[[close:New request|m01]]
+[[step:5/5|Priority]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">Set priority</h2><p class="c2">Safety issues are at least High.</p></div>
+<div class="card"><div class="row g8"><span class="rb"></span><span class="h3 grow">Low</span>[[bdg:n|72 h]]</div><p class="cap c2" style="padding-left:30px">Cosmetic, no impact on riding</p></div>
+<div class="card"><div class="row g8"><span class="rb"></span><span class="h3 grow">Medium</span>[[bdg:wn|24 h]]</div><p class="cap c2" style="padding-left:30px">Affects comfort or range</p></div>
+<div class="card sel"><div class="row g8"><span class="rb on"></span><span class="h3 grow">High</span>[[bdg:er|8 h]]</div><p class="cap c2" style="padding-left:30px">Safety risk · vehicle off the road</p></div>
+<div class="card"><div class="row g8"><span class="rb"></span><span class="h3 grow">Critical</span>[[bdg:er|2 h]]</div><p class="cap c2" style="padding-left:30px">Accident, fire or battery swelling · alerts hub manager</p></div>
+[[sel:|Workshop|Makarpura Service Centre]]
+</div>
+<div class="ft">[[btn:p|Review request|m09]]</div>
+@@ m09 | 11.09 Submit Maintenance Request
+[[bar:Review request|m08]]
+<div class="ct c12">
+<div class="card" style="gap:0"><div class="row between" style="margin-bottom:6px"><h3 class="h3">EVC6026031</h3>[[bdg:er|High]]</div>[[kv:Issue|Brakes]][[kv:Rideable|No]][[kv:Photos|3 attached]][[kv:Workshop|Makarpura]][[kv:SLA|Fix within 8 h]]</div>
+<div class="card" style="gap:6px"><span class="lab c2">Description</span><p>Rear brake lever travels to the handlebar. Front brake fine. Noticed at return inspection.</p></div>
+[[bn:wn|The vehicle will be marked “In service” and removed from assignment.]]
+</div>
+<div class="ft">[[btn:p|Submit request|m10]]</div>
+@@ m10 | 11.10 Maintenance Request Details
+[[bar:MNT-26-1192|m01]]
+<div class="ct c12">
+[[bn:ok|Request submitted · workshop notified 11:24 AM]]
+<div class="card"><div class="row"><span class="th er">{ic:wrench}</span><div class="grow col" style="gap:2px"><span class="h3">Rear brake failure</span><span class="cap c2">EVC6026031 · High · SLA 7 h 52 min left</span></div></div><div class="row g8">[[bdg:in|Raised]][[bdg:n|Not rideable]]</div></div>
+<div class="card" style="gap:0">[[kv:Raised by|Vivek Joshi]][[kv:Workshop|Makarpura Service Centre]][[kv:Pickup|Today by 1:00 PM]][[kv:Vehicle status|In service]]</div>
+<div class="grid3"><div class="slot done" style="height:84px">{ic:image}</div><div class="slot done" style="height:84px">{ic:image}</div><div class="slot done" style="height:84px">{ic:image}</div></div>
+</div>
+<div class="ft">[[btn:p|Track status|m11]]</div>
+@@ m11 | 11.11 Maintenance Status
+[[bar:Status · MNT-26-1179|m01]]
+<div class="ct c12">
+<div class="card"><div class="row"><span class="th wn">{ic:wrench}</span><div class="grow col" style="gap:2px"><span class="h3">Throttle lag</span><span class="cap c2">EVC6026031 · Medium</span></div>[[bdg:wn|In progress]]</div></div>
+<div class="card"><div class="tl">
+<div class="it"><span class="dot ok">{ic:check:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Raised</span><span class="cap c2">07 Dec, 5:10 PM · Ravi Verma</span></div></div>
+<div class="it"><span class="dot ok">{ic:check:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Accepted by workshop</span><span class="cap c2">07 Dec, 5:42 PM · Makarpura</span></div></div>
+<div class="it"><span class="dot cur">{ic:wrench:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Repair in progress</span><span class="cap c2">Controller recalibration · ETA today 4:00 PM</span></div></div>
+<div class="it"><span class="dot">{ic:shield:s16}</span><div class="grow col" style="gap:2px"><span class="bm c2">Quality check</span></div></div>
+<div class="it"><span class="dot">{ic:check:s16}</span><div class="grow col" style="gap:2px"><span class="bm c2">Back in service</span></div></div>
+</div></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Parts & cost</h3>[[kv:Throttle sensor|₹640]][[kv:Labour|₹300]][[kv:Billed to|Evegah (wear & tear)]]</div>
+</div>
+<div class="ft">[[btn:o|View vehicle history|m12]]</div>
+@@ m12 | 11.12 Maintenance History
+[[bar:History · EVC6026031|m11]]
+<div class="ct c12">
+[[chips:0|All · 6|Open · 2|Closed · 4]]
+<div class="card"><div class="row"><span class="th er">{ic:wrench}</span><div class="grow col" style="gap:2px"><span class="bm">MNT-26-1192 · Rear brake</span><span class="cap c2">08 Dec · High</span></div>[[bdg:in|Raised]]</div></div>
+<div class="card"><div class="row"><span class="th wn">{ic:wrench}</span><div class="grow col" style="gap:2px"><span class="bm">MNT-26-1179 · Throttle lag</span><span class="cap c2">07 Dec · Medium</span></div>[[bdg:wn|In progress]]</div></div>
+<div class="card"><div class="row"><span class="th ok">{ic:wrench}</span><div class="grow col" style="gap:2px"><span class="bm">MNT-26-1020 · General service</span><span class="cap c2">04 Nov · 22 h to close · ₹1,150</span></div>[[bdg:ok|Closed]]</div></div>
+<div class="card"><div class="row"><span class="th ok">{ic:wrench}</span><div class="grow col" style="gap:2px"><span class="bm">MNT-26-0874 · Puncture rear</span><span class="cap c2">12 Oct · 3 h to close · ₹180</span></div>[[bdg:ok|Closed]]</div></div>
+</div>

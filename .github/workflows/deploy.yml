@@ -1,0 +1,74 @@
+# Deploys main to the production server (evegah.cloud) over SSH.
+# Off by default: it only runs after the repository variable DEPLOY_ENABLED is set to "true".
+# Setup: .github/DEPLOYMENT.md
+name: Deploy to production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Check out the deploy script
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ vars.DEPLOY_PORT || '22' }}
+        run: |
+          test -n "$SSH_KEY" || { echo "::error::Secret DEPLOY_SSH_KEY is not set"; exit 1; }
+          test -n "$HOST" || { echo "::error::Secret DEPLOY_HOST is not set"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            echo "::warning::DEPLOY_KNOWN_HOSTS is not set; trusting the host key found now (set it to pin the key)."
+            ssh-keyscan -p "$PORT" -H "$HOST" > ~/.ssh/known_hosts
+          fi
+
+      - name: Deploy on the server
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/home/evegah/saas-full' }}
+          DEPLOY_RESTART_CMD: ${{ vars.DEPLOY_RESTART_CMD }}
+          RUN_MIGRATIONS: ${{ vars.RUN_MIGRATIONS || 'false' }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o BatchMode=yes "$USER@$HOST" \
+            "DEPLOY_PATH='$DEPLOY_PATH' DEPLOY_SHA='$GITHUB_SHA' DEPLOY_RESTART_CMD=$(printf '%q' "$DEPLOY_RESTART_CMD") RUN_MIGRATIONS='$RUN_MIGRATIONS' bash -s" \
+            < .github/scripts/deploy.sh
+
+      - name: Check the site responds
+        env:
+          SITE_URL: ${{ vars.DEPLOY_HEALTHCHECK_URL || 'https://evegah.cloud/' }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L "$SITE_URL" || true)
+            echo "Attempt $i: $SITE_URL -> $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 10
+          done
+          echo "::error::$SITE_URL did not return 200 after deploy"
+          exit 1
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>/*EVEGAH_CSS*/</style>
+<style>
+html,body{margin:0}
+#panel{font:13px/18px system-ui,sans-serif;color:var(--figma-color-text,#111);padding:14px;display:flex;flex-direction:column;gap:10px}
+#panel h1{font-size:15px;margin:0}
+#panel p{margin:0;color:var(--figma-color-text-secondary,#555)}
+#panel button{height:32px;border-radius:6px;border:1px solid var(--figma-color-border,#ccc);background:var(--figma-color-bg,#fff);color:inherit;font:600 12px system-ui;cursor:pointer}
+#panel button.primary{background:#1E1548;border-color:#1E1548;color:#fff}
+#panel button:disabled{opacity:.5;cursor:default}
+#mods{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;max-height:170px;overflow:auto;border:1px solid var(--figma-color-border,#ddd);border-radius:6px;padding:6px}
+#mods label{display:flex;gap:6px;align-items:center;font-size:12px}
+#bar{height:6px;background:#eee;border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#16A34A}
+#log{height:130px;overflow:auto;font:11px/15px ui-monospace,monospace;background:var(--figma-color-bg-secondary,#f5f5f5);border-radius:6px;padding:6px;white-space:pre-wrap}
+#stage{position:absolute;left:-30000px;top:0;width:1440px}
+[data-np]::before,[data-np]::after{content:none!important}
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>Evegah Ops Importer</h1>
+  <p>Builds the aligned Evegah Ops screens on the <b>current page</b> (<span id="page">…</span>), one section per module, with prototype links. Starter plans can’t add pages, so open the page you want first.</p>
+  <button id="retheme">1 · Re-theme library to live brand (colours + font)</button>
+  <div id="mods"></div>
+  <button id="go" class="primary">2 · Import selected screens</button>
+  <div id="bar"><i></i></div>
+  <div id="log"></div>
+  <button id="close">Close</button>
+</div>
+<div id="stage"></div>
+<script>
+const DATA = /*DATA*/;
+const $ = s => document.querySelector(s);
+const log = m => { const l = $('#log'); l.textContent += m + '\n'; l.scrollTop = l.scrollHeight; };
+const TEST = /[?&]test/.test(location.search);
+const OUT = []; // test mode collects trees
+function send(msg) { if (TEST) { OUT.push(msg); setTimeout(() => window.dispatchEvent(new MessageEvent('message', { data: { pluginMessage: fakeReply(msg) } })), 0); } else parent.postMessage({ pluginMessage: msg }, '*'); }
+function fakeReply(m) { return m.type === 'init' ? { type: 'ready', family: 'Plus Jakarta Sans', page: 'test' } : m.type === 'screen' ? { type: 'built', key: m.key } : m.type === 'finish' ? { type: 'done', links: { ok: 0, missing: 0 }, created: 0 } : { type: 'rethemed', vars: 0, styles: 0 }; }
+let waiter = null;
+window.onmessage = (e) => { const m = e.data && e.data.pluginMessage; if (!m) return;
+  if (m.type === 'ready') $('#page').textContent = m.page;
+  if (m.type === 'error') log('⚠ ' + (m.key ? m.key + ': ' : '') + m.message);
+  if (m.type === 'rethemed') log('Re-themed ' + m.vars + ' colour variables and ' + m.styles + ' text styles (' + m.family + ').');
+  if (m.type === 'done') log('Done. ' + m.created + ' layers · ' + m.links.ok + ' prototype links' + (m.links.missing ? ' · ' + m.links.missing + ' skipped' : '') + '.');
+  if (waiter) { const w = waiter; waiter = null; w(m); }
+};
+const ask = msg => new Promise(res => { waiter = res; send(msg); });
+
+// ---------- module list
+const ALL = DATA.modules.concat(DATA.docs.map(d => ({ key: d.key, section: d.section, screens: [d], wide: true })));
+$('#mods').innerHTML = ALL.map((m, i) => `<label><input type="checkbox" data-i="${i}" checked>${m.section.replace(/ \(.*\)$/, '')}${m.wide ? '' : ' · ' + m.screens.length}</label>`).join('');
+
+// ---------- DOM → layer tree
+function rgba(s) { const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(parseFloat); return { r: p[0] / 255, g: p[1] / 255, b: p[2] / 255, a: p.length > 3 ? p[3] : 1 }; }
+function rad(v, w, h) { if (!v) return 0; const x = String(v).split(' ')[0]; const n = x.endsWith('%') ? Math.min(w, h) * parseFloat(x) / 100 : parseFloat(x) || 0; return Math.min(n, Math.min(w, h) / 2); }
+function shadow(s) { if (!s || s === 'none') return null; const c = rgba(s); const nums = s.replace(/rgba?\([^)]*\)/, '').trim().split(/\s+/).map(parseFloat); if (!c || nums.length < 3) return null; return { color: c, x: nums[0], y: nums[1], blur: nums[2], spread: nums[3] || 0 }; }
+function nameOf(el) { return el.getAttribute('aria-label') || (el.className && typeof el.className === 'string' ? el.className.split(' ')[0] : '') || el.tagName.toLowerCase(); }
+function materialize(root) {
+  root.querySelectorAll('*').forEach(el => {
+    if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
+    for (const ps of ['::before', '::after']) {
+      const cs = getComputedStyle(el, ps); const c = cs.content;
+      if (!c || c === 'none' || c === 'normal') continue;
+      const sp = document.createElement('span');
+      for (const k of ['display', 'position', 'top', 'left', 'right', 'bottom', 'width', 'height', 'background-color', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'box-shadow', 'margin', 'flex', 'flex-shrink', 'align-self', 'z-index', 'font', 'color'])
+        sp.style.setProperty(k, cs.getPropertyValue(k));
+      const txt = c.replace(/^["']|["']$/g, ''); if (txt) sp.textContent = txt;
+      sp.setAttribute('data-pseudo', ps);
+      if (ps === '::before') el.insertBefore(sp, el.firstChild); else el.appendChild(sp);
+    }
+  });
+  root.querySelectorAll('*').forEach(el => el.setAttribute('data-np', ''));
+}
+function linkOf(el, mod) {
+  const oc = el.getAttribute && el.getAttribute('onclick');
+  if (oc) { const m = /go\('(\w+)'\)/.exec(oc); if (m) return mod + '#' + m[1]; }
+  if (el.tagName === 'A') { const m = /^(\w+)\.html(?:#(\w+))?$/.exec(el.getAttribute('href') || ''); if (m) return m[1] + '#' + (m[2] || ''); }
+  return null;
+}
+function textLeaf(tn, el, base) {
+  const raw = tn.textContent.replace(/\s+/g, ' ').trim(); if (!raw) return null;
+  const range = document.createRange(); range.selectNodeContents(tn);
+  const rects = Array.from(range.getClientRects()).filter(r => r.width > 0.5);
+  if (!rects.length) return null;
+  const cs = getComputedStyle(el);
+  const size = parseFloat(cs.fontSize), lh = cs.lineHeight === 'normal' ? Math.round(size * 1.3) : parseFloat(cs.lineHeight);
+  const tops = new Set(rects.map(r => Math.round(r.top)));
+  const lines = tops.size, first = rects[0];
+  const left = Math.min(...rects.map(r => r.left)), right = Math.max(...rects.map(r => r.right));
+  const chars = cs.textTransform === 'uppercase' ? raw.toUpperCase() : raw;
+  const y = first.top + first.height / 2 - lh / 2 - base.top;
+  const node = { t: 'text', chars, size, weight: parseInt(cs.fontWeight) || 400, lh, ls: parseFloat(cs.letterSpacing) || 0, color: rgba(cs.color) || { r: 0, g: 0, b: 0, a: 1 }, align: cs.textAlign, y };
+  if (lines > 1) { // wrap inside the parent's content box
+    const pr = el.getBoundingClientRect(); const pl = parseFloat(cs.paddingLeft) || 0, prr = parseFloat(cs.paddingRight) || 0;
+    node.multi = true; node.x = pr.left + pl - base.left; node.w = pr.width - pl - prr;
+  } else { node.x = left - base.left; node.w = right - left; }
+  return node;
+}
+function gradOf(bi) {
+  if (!bi || bi === 'none' || bi.indexOf('gradient(') < 0) return null;
+  const last = bi.slice(bi.lastIndexOf('-gradient(') + 10);
+  const cols = (last.match(/rgba?\([^)]*\)/g) || []).map(rgba).filter(Boolean);
+  return cols.length >= 2 ? cols : null;
+}
+function svgLeaf(el, r, base) {
+  const cs = getComputedStyle(el);
+  const c = el.cloneNode(true);
+  c.setAttribute('width', r.width); c.setAttribute('height', r.height);
+  c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  c.removeAttribute('style'); c.removeAttribute('aria-hidden'); c.removeAttribute('role');
+  const os = el.querySelectorAll('*'), ks = c.querySelectorAll('*');
+  os.forEach((o, i) => { const k = ks[i]; if (!k) return; const s = getComputedStyle(o);
+    [['fill','fill'],['stroke','stroke'],['strokeWidth','stroke-width'],['strokeLinecap','stroke-linecap'],['strokeLinejoin','stroke-linejoin'],['strokeDasharray','stroke-dasharray'],['opacity','opacity'],['fillOpacity','fill-opacity'],['strokeOpacity','stroke-opacity']]
+      .forEach(([p, a]) => { const v = s[p]; if (v && v !== 'normal') k.setAttribute(a, String(v).replace(/"/g, '')); });
+    k.removeAttribute('class'); k.removeAttribute('data-ride'); });
+  if (el.classList.contains('ic')) {
+    c.removeAttribute('class');
+    c.setAttribute('fill', 'none'); c.setAttribute('stroke', cs.color); c.setAttribute('stroke-width', cs.strokeWidth || '1.75');
+    c.setAttribute('stroke-linecap', 'round'); c.setAttribute('stroke-linejoin', 'round');
+  }
+  return { t: 'svg', name: 'Icon', x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height, svg: c.outerHTML };
+}
+function walk(el, base, out, ctx, isRoot) {
+  const cs = getComputedStyle(el);
+  if (cs.display === 'none' || cs.visibility === 'hidden') return;
+  const r = el.getBoundingClientRect();
+  const tag = el.tagName.toUpperCase();
+  if (tag === 'SVG') { if (r.width >= 1 && r.height >= 1) out.push(svgLeaf(el, r, base)); return; }
+  if (tag === 'IMG') { out.push({ t: 'img', key: el.getAttribute('data-key') || '', name: el.getAttribute('alt') || 'Image', x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }); return; }
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
+    const val = el.value || el.getAttribute('value') || '', ph = el.getAttribute('placeholder') || '';
+    const txt = val || ph; if (!txt) return;
+    const size = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || Math.round(size * 1.5);
+    out.push({ t: 'text', chars: txt, size, weight: parseInt(cs.fontWeight) || 400, lh, ls: 0, color: val ? rgba(cs.color) : { r: 0.392, g: 0.455, b: 0.545, a: 1 }, align: 'left', x: r.left - base.left, y: r.top + r.height / 2 - lh / 2 - base.top, w: r.width });
+    return;
+  }
+  if (r.width < 0.5 && r.height < 0.5 && !el.children.length) return;
+  const bg = rgba(cs.backgroundColor); const hasBg = bg && bg.a > 0;
+  const sides = ['Top', 'Right', 'Bottom', 'Left'];
+  const bw = sides.map(s => cs['border' + s + 'Style'] !== 'none' ? parseFloat(cs['border' + s + 'Width']) || 0 : 0);
+  const hasBorder = bw.some(w => w > 0);
+  const clip = !isRoot && (cs.overflowX !== 'visible' || cs.overflowY !== 'visible');
+  const link = linkOf(el, ctx.mod);
+  const sh = shadow(cs.boxShadow);
+  const op = parseFloat(cs.opacity);
+  const grad = gradOf(cs.backgroundImage);
+  let make = isRoot || hasBg || grad || hasBorder || clip || link || sh || op < 1;
+  if (make && !isRoot && (r.width < 1 || r.height < 1)) return;
+  let target = out, nb = base;
+  if (make) {
+    const node = { t: 'frame', name: nameOf(el), x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height, children: [] };
+    if (hasBg) node.fill = bg;
+    if (grad) node.grad = grad;
+    if (hasBorder) { const si = bw.findIndex(w => w > 0); node.stroke = { w: bw, color: rgba(cs['border' + sides[si] + 'Color']) || { r: 0.9, g: 0.9, b: 0.9, a: 1 }, dashed: cs['border' + sides[si] + 'Style'] === 'dashed' }; }
+    node.radius = [rad(cs.borderTopLeftRadius, r.width, r.height), rad(cs.borderTopRightRadius, r.width, r.height), rad(cs.borderBottomRightRadius, r.width, r.height), rad(cs.borderBottomLeftRadius, r.width, r.height)];
+    if (isRoot) node.clip = true; else if (clip) node.clip = true;
+    if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') node.scroll = true;
+    if (op < 1) node.opacity = op;
+    if (sh) node.shadow = sh;
+    if (link) node.link = link;
+    out.push(node); target = node.children; nb = r;
+  }
+  for (const ch of el.childNodes) {
+    if (ch.nodeType === 3) { const t = textLeaf(ch, el, nb); if (t) target.push(t); }
+    else if (ch.nodeType === 1) walk(ch, nb, target, ctx, false);
+  }
+}
+async function toTree(html, mod, width) {
+  const stage = $('#stage'); stage.style.width = width + 'px';
+  stage.innerHTML = html;
+  const root = stage.firstElementChild;
+  stage.querySelectorAll('img').forEach(i => { const k = i.getAttribute('src'); if (DATA.images[k]) { i.setAttribute('data-key', k); i.src = 'data:image/png;base64,' + DATA.images[k]; } });
+  await Promise.all(Array.from(stage.querySelectorAll('img')).map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  materialize(root);
+  const out = []; walk(root, root.getBoundingClientRect(), out, { mod }, true);
+  const t = out[0]; t.x = 0; t.y = 0; return t;
+}
+function count(n) { return 1 + (n.children || []).reduce((a, c) => a + count(c), 0); }
+
+// ---------- actions
+async function init() { await ask({ type: 'init', images: DATA.images }); }
+$('#retheme').onclick = async () => { $('#retheme').disabled = true; await ask({ type: 'retheme' }); $('#retheme').disabled = false; };
+$('#close').onclick = () => send({ type: 'close' });
+$('#go').onclick = async () => {
+  $('#go').disabled = true;
+  await document.fonts.ready;
+  const chosen = Array.from(document.querySelectorAll('#mods input:checked')).map(i => ALL[+i.dataset.i]);
+  const total = chosen.reduce((a, m) => a + m.screens.length, 0); let done = 0;
+  for (const m of chosen) {
+    log('▸ ' + m.section);
+    for (let i = 0; i < m.screens.length; i++) {
+      const s = m.screens[i];
+      try {
+        const tree = await toTree(s.html, m.key, m.wide ? s.w : 390);
+        const reply = await ask({ type: 'screen', section: m.section, key: m.key + '#' + (s.id || ''), first: i === 0, title: s.title, wide: !!m.wide, tree });
+        if (reply.type === 'error') log('  ✗ ' + s.title + ': ' + reply.message); else if (TEST) log('  ✓ ' + s.title + ' (' + count(tree) + ' layers)');
+      } catch (e) { log('  ✗ ' + s.title + ': ' + e.message); }
+      done++; $('#bar i').style.width = (100 * done / total) + '%';
+    }
+  }
+  $('#stage').innerHTML = '';
+  await ask({ type: 'finish' });
+  $('#go').disabled = false;
+};
+init();
+</script>
+</body>
+</html>

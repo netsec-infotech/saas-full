@@ -1,0 +1,105 @@
+{"file":"Exchange","title":"Exchange Ride flow","page":"p08","pageName":"08 — Exchange Ride","flowTitle":"▶ Flow · Exchange Ride"}
+@@ x01 | 08.01 Exchange Ride Landing
+[[bar:Exchange ride|@Home]]
+<div class="ct">
+<div class="col"><h1 class="h1">Swap a rider’s vehicle</h1><p class="c2">Replace the vehicle on an active rental. The rental, plan and expiry stay the same.</p></div>
+<button type="button" class="box" style="height:48px;border-radius:999px;cursor:pointer;font:inherit" [[go:x02]]>{ic:search}<span class="v c3" style="font-size:14px;text-align:left">Search ride ID, rider or vehicle</span>{ic:scan}</button>
+[[st:Common reasons]]
+<div class="card p0">
+<div class="li"><span class="cer">{ic:wrench}</span><div class="grow col" style="gap:2px"><span class="bm">Breakdown or fault</span><span class="cap c2">Brakes, motor, controller, puncture</span></div></div>
+<div class="li"><span class="cwn">{ic:battery}</span><div class="grow col" style="gap:2px"><span class="bm">Low range / battery issue</span><span class="cap c2">Swap battery first if the vehicle is fine</span></div></div>
+<div class="li"><span class="cin">{ic:user}</span><div class="grow col" style="gap:2px"><span class="bm">Rider request</span><span class="cap c2">Different model or size · may change price</span></div></div>
+</div>
+[[bn:in|Breakdowns caused by a vehicle fault are free. Rider-caused damage is charged after inspection.]]
+</div>
+@@ x02 | 08.02 Search Existing Rental
+<div class="hdr" style="padding-left:8px"><button type="button" class="ib" aria-label="Back" [[go:x01]]>{ic:chevron-left:s24}</button><div class="box grow" style="height:48px;border-radius:999px;border:2px solid var(--pri)">{ic:search}<input aria-label="Search rental" defaultValue="Priya">{ic:x}</div></div>
+<div class="ct c12">
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer" [[go:x03]]><div class="row"><span class="av">PN</span><div class="grow col" style="gap:2px"><span class="h3">Priya Nair</span><span class="cap c2">EVR-2026-12-05-NR-002 · EVM6025019</span></div>[[bdg:ok|Active]]</div><div class="row g8" style="background:var(--bg);border-radius:12px;padding:10px 12px"><span class="c2">{ic:calendar:s16}</span><span class="bm">05 Dec → 12 Dec 2026 · Weekly</span></div></button>
+<div class="card dim"><div class="row"><span class="av">PN</span><div class="grow col" style="gap:2px"><span class="h3">Priya Natarajan</span><span class="cap c2">No active rental · last 22 Oct</span></div>[[bdg:n|Inactive]]</div></div>
+</div>
+@@ x03 | 08.03 Existing Vehicle Details
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 22px">
+<div class="ab"><button type="button" class="ib" aria-label="Cancel" [[go:x02]]>{ic:x:s24}</button><span class="t">Exchange ride</span>[[bdg:in|On ride]]</div>
+[[step:1/5|Current vehicle]]
+<div class="row" style="align-items:flex-end;gap:0;margin-top:4px"><div class="grow col" style="gap:4px"><span class="h2 mono">EVM6025019</span><span class="cap c2">Evegah Mink · with Priya Nair</span><span class="cap c2">Battery <span class="mono">71%</span> · <span class="mono">3,544 km</span></span></div><img class="prod" src="{IMG:mink}" alt="" style="height:120px;margin:-8px -10px -24px 0"></div>
+</div>
+<div class="ct c12" style="padding-top:16px">
+<div class="card" style="gap:0" data-rise="1">[[kv:Ride ID|EVR-2026-12-05-NR-002]][[kv:Package|Weekly · ₹1,850]][[kv:Return due|12 Dec, 8:00 PM]][[kv:Deposit held|₹2,000]]</div>
+[[sel:|Reason for exchange|Breakdown — brakes not holding|Decides who pays for repairs]]
+[[ta:|Rider’s description|Rear brake lever goes all the way to the handle. Started this morning.]]
+</div>
+<div class="ft">[[btn:p|Start inspection|x04]]</div>
+@@ x04 | 08.04 Old Vehicle Inspection
+[[close:Exchange ride|x02]]
+[[step:2/5|Inspection]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">Inspect EVM6025019</h2><p class="c2">Mark every item. 7 of 8 done.</p></div>
+<div class="card p0">
+<div class="li"><span class="grow">Front brake</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow">Rear brake</span><div class="seg2" style="padding:2px;width:132px"><button type="button">OK</button><button type="button" class="on" style="background:var(--erb);color:var(--ert)">Issue</button></div></div>
+<div class="li"><span class="grow">Tyres & wheels</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow">Lights & indicators</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow">Body panels</span><div class="seg2" style="padding:2px;width:132px"><button type="button">OK</button><button type="button" class="on" style="background:var(--erb);color:var(--ert)">Issue</button></div></div>
+<div class="li"><span class="grow">Motor & throttle</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow">Battery & charger port</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow cer bm">Mirrors & accessories *</span><div class="seg2" style="padding:2px;width:132px;border-color:var(--er)"><button type="button">OK</button><button type="button">Issue</button></div></div>
+</div>
+<p class="hint cer row g4" style="margin-top:-4px">{ic:alert:s16}Mark “Mirrors & accessories” to continue</p>
+[[ta:|Damage notes|Scratch and crack on right front panel, approx. 8 cm. Rider says it happened while parking.|Rider-caused damage is charged after review]]
+</div>
+<div class="ft">[[btn:off|Continue]]<button type="button" class="lnk tc" [[go:x05]]>Prototype: continue with checklist complete</button></div>
+@@ x05 | 08.05 Old Vehicle Photos
+[[close:Exchange ride|x02]]
+[[step:3/5|Damage photos]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">Photograph the vehicle</h2><p class="c2">6 standard angles plus a close-up of each issue found.</p></div>
+<div class="grid2">
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Front</p></div>
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Back</p></div>
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Left side</p></div>
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Right side</p></div>
+<div><div class="slot done" style="border:2px solid var(--er)">{ic:image:s28}</div><p class="cap2 cer"><span>{ic:alert:s16}</span>Close-up · panel crack</p></div>
+<div><div class="slot">{ic:camera:s28}Add close-up</div><p class="cap2">Close-up · rear brake</p></div>
+</div>
+</div>
+<div class="ft">[[btn:p|Continue|x06]]</div>
+@@ x06 | 08.06 Replacement Vehicle Selection
+[[close:Exchange ride|x02]]
+[[step:4/5|Replacement]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">Choose replacement</h2><p class="c2">Same model keeps the price. A different model changes the rate for the remaining 3 days.</p></div>
+[[chips:0|Same model · 2|All available · 9]]
+<button type="button" class="card sel" style="text-align:left;font:inherit;cursor:pointer" [[go:x07]]><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025027</span><span class="cap c2">Evegah Mink · Bay 1</span></div>[[bdg:ok|Available]]</div><div class="meta"><div><span>Battery</span><b>95%</b></div><div><span>Odometer</span><b>1,208 km</b></div><div><span>Price change</span><b>₹0</b></div></div></button>
+<div class="card"><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025029</span><span class="cap c2">Evegah Mink · Bay 6</span></div>[[bdg:ok|Available]]</div><div class="meta"><div><span>Battery</span><b>83%</b></div><div><span>Odometer</span><b>2,077 km</b></div><div><span>Price change</span><b>₹0</b></div></div></div>
+<div class="card"><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Evegah Pro · upgrade</span></div>[[bdg:ok|Available]]</div><div class="meta"><div><span>Battery</span><b>91%</b></div><div><span>Odometer</span><b>8,390 km</b></div><div><span>Price change</span><b>+₹120</b></div></div></div>
+</div>
+<div class="ft">[[btn:p|Select EVM6025027|x07]]</div>
+@@ x07 | 08.07 New Vehicle Details
+[[bar:New vehicle|x06]]
+<div class="ct c12">
+<div class="hero">{ic:scooter:s72}[[bdg:ok|Available · Bay 1]]</div>
+<div class="col"><h1 class="h1">EVM6025027</h1><p class="c2">Evegah Mink · 2026 · Pearl White</p></div>
+<div class="card" style="gap:0">[[kv:Battery|BAT-48V-0377 · 95%]][[kv:Range|~92 km]][[kv:Inspected|Today 08:55 AM · all OK]][[kv:Insurance valid till|30 Apr 2027]]</div>
+<div class="card p0">[[opt:c|1|Handover photos captured (6 of 6)]][[opt:c|1|Odometer 1,208 km recorded]]</div>
+</div>
+<div class="ft">[[btn:p|Use this vehicle|x08]]</div>
+@@ x08 | 08.08 Payment / Additional Charges
+[[close:Exchange ride|x02]]
+[[step:5/5|Charges]]
+<div class="ct c12">
+<div class="card"><div class="row between"><div class="col" style="gap:2px"><span class="cap c3">Returning</span><span class="bm">EVM6025019</span></div><span class="cp">{ic:swap}</span><div class="col" style="gap:2px;text-align:right"><span class="cap c3">Issuing</span><span class="bm cp">EVM6025027</span></div></div></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Additional charges</h3>[[kv:Brake fault (vehicle fault)|₹0]][[kv:Right front panel damage|₹450]][[kv:Model price change|₹0]][[kv:GST 18%|₹81]][[tot:Total payable|₹531]]</div>
+<div class="card p0">[[opt:r|1|Collect now|ICICI UPI QR, PayU QR or cash]][[opt:r|0|Pay later (settle at return)|Added to ride dues]][[opt:r|0|Deduct from deposit (₹2,000 held)|Needs Super Admin approval]]</div>
+[[bn:wn|Damage charge needs rider acknowledgement. A photo of the damage is attached to the invoice.]]
+</div>
+<div class="ft">[[btn:p|Collect ₹531 & confirm exchange|x09]]</div>
+@@ x09 | 08.09 Exchange Confirmation
+<div class="ct mid" style="gap:14px">
+<span class="circ ok">{ic:swap:s36}</span>
+<h1 class="d1">Vehicle exchanged</h1>
+<div class="swapstage" style="width:100%" data-rise="1"><div class="col" style="align-items:center;gap:4px;opacity:.55"><span class="thimg lg"><img src="{IMG:mink}" alt=""></span><span class="cap mono">EVM6025019</span><span class="cap c3">to service</span></div><span class="arrow">{ic:arrow-right}</span><div class="col" style="align-items:center;gap:4px"><span class="thimg lg"><img src="{IMG:mink}" alt=""></span><span class="cap mono bm">EVM6025027</span><span class="cap cok">with Priya</span></div></div>
+<div class="card" style="gap:0;width:100%;text-align:left" data-rise="1">[[kv:Ride|EVR-2026-12-05-NR-002 · unchanged]][[kv:Return due|12 Dec, 8:00 PM]][[kv:Charges paid|₹531 · UPI]][[kv:Service ticket|MNT-26-1187]]</div>
+</div>
+<div class="ft">[[btn:p|Share invoice|@NewRideC]][[btn:o|Back to home|@Home]]</div>

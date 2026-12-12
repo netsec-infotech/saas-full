@@ -1,0 +1,134 @@
+{"file":"Vehicles","title":"Vehicle Management flow","page":"p10","pageName":"10 — Vehicle Management","flowTitle":"▶ Flow · Vehicle Management"}
+@@ v01 | 10.01 Vehicle Dashboard
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 20px">
+<div class="row between" style="padding:10px 0 4px"><h1 class="h1">Fleet</h1><span class="pill"><span class="livedot"></span>Gotri hub</span></div>
+<div class="seg2" style="margin:6px 0 4px"><button type="button" class="on">Vehicles</button><a href="Battery.dc.html" style="flex:1;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:500 13px var(--font);color:#C9C3EE;text-decoration:none">Batteries</a></div>
+<div class="row" style="align-items:center;gap:6px;margin-top:8px">[[ring:14|49|available now|sm]]<img class="prod" src="{IMG:mink}" alt="" style="height:128px;margin-left:auto"></div>
+<div class="grid3" style="margin-top:8px"><div class="glass col" style="gap:0"><span class="cap c2">On ride</span><b class="mono">28</b></div><div class="glass col" style="gap:0"><span class="cap c2">Service</span><b class="mono">6</b></div><div class="glass col" style="gap:0"><span class="cap c2">Idle 24h+</span><b class="mono">1</b></div></div>
+</div>
+<div class="ct c12" style="padding-top:16px">
+<div class="grid3" data-rise="1"><button type="button" class="qa" style="font:inherit;cursor:pointer" [[go:v05]]><span class="th p">{ic:plus}</span>Register</button><button type="button" class="qa" style="font:inherit;cursor:pointer" [[go:v07]]><span class="th">{ic:shield}</span>Inspect</button><button type="button" class="qa" style="font:inherit;cursor:pointer" [[go:v09]]><span class="th">{ic:user-check}</span>Assign</button></div>
+[[st:Needs attention]]
+<button type="button" class="card" style="flex-direction:row;align-items:center;text-align:left;font:inherit;cursor:pointer" [[go:v07]] data-rise="1"><span class="thimg wn"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="bm mono">EVC6026031</span><span class="cap c2">Returned · inspection due 11:00 AM</span></div>[[bdg:wn|Inspect]]</button>
+<div class="card" style="flex-direction:row;align-items:center" data-rise="1"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="bm mono">EVK6026040</span><span class="cap c2">Idle 31 h · Bay 7 · 96%</span></div>[[bdg:n|Idle]]</div>
+<button type="button" class="ride" style="font:inherit;text-align:left;cursor:pointer;border:0" [[go:v02]]><span class="th">{ic:grid}</span><div class="grow col" style="gap:2px"><span class="bm">Vehicle inventory</span><span class="cap c2">49 vehicles at Gotri hub</span></div><span class="c3">{ic:chevron-right}</span></button>
+</div>
+[[nav:Fleet]]
+@@ v02 | 10.02 Vehicle Inventory
+[[bar:Vehicle inventory|v01|<button type="button" class="ib" aria-label="Search vehicles" onClick="{{go.v03}}">{ic:search}</button><button type="button" class="ib" aria-label="Filter">{ic:filter}</button>]]
+<div class="ct c12">
+[[chips:0|All · 40|Available · 11|On rent · 24|Service · 3|Idle · 2]]
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer" [[go:v04]]><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Evegah Mink · Bay 2</span></div>[[bdg:ok|Available]]</div><div class="meta"><div><span>Battery</span><b>92%</b></div><div><span>Odometer</span><b>3,120 km</b></div><div><span>Service</span><b>30 Nov</b></div></div></button>
+<div class="card"><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025012</span><span class="cap c2">Evegah Pro · Rahul Patel</span></div>[[bdg:in|On rent]]</div><div class="meta"><div><span>Battery</span><b>98%</b></div><div><span>Odometer</span><b>8,616 km</b></div><div><span>Service</span><b>22 Nov</b></div></div></div>
+<div class="card"><div class="row"><span class="thimg wn"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVC6026031</span><span class="cap c2">Evegah Pro · Workshop</span></div>[[bdg:wn|In service]]</div><div class="meta"><div><span>Battery</span><b>18%</b></div><div><span>Odometer</span><b>11,402 km</b></div><div><span>Ticket</span><b>MNT-1187</b></div></div></div>
+</div>
+@@ v03 | 10.03 Vehicle Search
+<div class="hdr" style="padding-left:8px"><button type="button" class="ib" aria-label="Back" [[go:v02]]>{ic:chevron-left:s24}</button><div class="box grow" style="height:48px;border-radius:999px;border:2px solid var(--pri)">{ic:search}<input aria-label="Search vehicle" defaultValue="4502">{ic:x}</div></div>
+<div class="ct c12">
+<p class="cap c2">1 result · search by number, chassis, IoT ID or rider</p>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer" [[go:v04]]><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Evegah Mink · Bay 2</span></div>[[bdg:ok|Available]]</div></button>
+</div>
+@@ v04 | 10.04 Vehicle Details
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 22px">
+<div class="ab"><button type="button" class="ib" aria-label="Back" [[go:v02]]>{ic:chevron-left:s24}</button><span class="t mono">EVM6025019</span>[[bdg:ok|Available · Bay 2]]</div>
+<div class="prodstage" style="height:210px"><img class="prod" src="{IMG:mink}" alt="Evegah Mink EVM6025019"></div>
+<div class="row between" style="margin-top:8px"><div class="col" style="gap:0"><span class="h2">Evegah Mink</span><span class="cap c2">2026 · Pearl White</span></div><div class="col" style="gap:0;text-align:right"><span class="mega" data-count="92" data-suf="%">92%</span><span class="cap c2">charge</span></div></div>
+<div style="margin-top:10px">[[cells:92|bare]]</div>
+</div>
+<div class="ct c12" style="padding-top:16px">
+<div class="grid3" data-rise="1"><div class="stat"><span class="cap c2">Km</span><b class="mono">3,120</b></div><div class="stat"><span class="cap c2">Rides</span><b class="mono">37</b></div><div class="stat"><span class="cap c2">IoT</span><b class="mono cok">online</b></div></div>
+<div class="card" style="gap:0" data-rise="1">[[kv:Battery|BAT-48V-0377]][[kv:Insurance|till 30 Apr 2027]][[kv:Last inspection|Today 09:20 AM]]</div>
+<div class="grid2" data-rise="1">
+<button type="button" class="btn o" [[go:v06]]>{ic:sliders}Status</button>
+<button type="button" class="btn o" [[go:v07]]>{ic:shield}Inspect</button>
+<button type="button" class="btn o" [[go:v09]]>{ic:user-check}Assign</button>
+<button type="button" class="btn o" [[go:v10]]>{ic:history}History</button>
+</div>
+<a class="btn s" href="S11-04.dc.html">{ic:wrench}Raise maintenance request</a>
+</div>
+@@ v05 | 10.05 Vehicle Registration
+[[close:Register vehicle|v01]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">Register a vehicle</h2><p class="c2">Adds a new vehicle to Gotri Zone hub. It stays “Pending inspection” until the first inspection passes.</p></div>
+[[f:err|Vehicle ID *|EVM60250|Use format EVM6025033 (model code + 7 digits)|tag]]
+[[f:|Registration number|GJ06 MX 4621|As on the RC]]
+[[f:|Chassis / VIN|MA1EVG26M004621|17 characters]]
+[[sel:|Model|Evegah Mink]]
+[[sel:|Colour|Pearl White]]
+[[f:ok|Battery ID|BAT-48V-0419|Battery found · 97% · unassigned|battery|scan]]
+[[f:|IoT device ID|~Scan the tracker QR||activity|scan]]
+[[f:|Insurance valid till|30 Apr 2027|||calendar]]
+<div class="card dash" style="flex-direction:row;align-items:center"><span class="th s44 n">{ic:upload}</span><div class="grow col" style="gap:2px"><span class="bm">RC certificate</span><span class="cap c2">JPG, PNG or PDF · max 5 MB</span></div></div>
+</div>
+<div class="ft">[[btn:off|Register vehicle]]</div>
+@@ v06 | 10.06 Vehicle Status
+[[bar:Change status|v04]]
+<div class="ct c12">
+<div class="card" style="flex-direction:row;align-items:center"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Current status</span></div>[[bdg:ok|Available]]</div>
+[[st:New status]]
+<div class="card p0">[[opt:r|0|Available|Ready to assign]][[opt:r|1|Hold|Temporarily not assignable]][[opt:r|0|In service|Opens a maintenance request]][[opt:r|0|Retired|Removed from fleet · admin approval needed]]</div>
+[[sel:|Reason|Reserved for corporate pickup]]
+[[ta:|Note|Hold until 2:00 PM for Swiggy fleet pickup (PO-8812).]]
+[[bn:in|Riders and other employees see the new status immediately.]]
+</div>
+<div class="ft">[[btn:p|Update status|v04]]</div>
+@@ v07 | 10.07 Vehicle Inspection
+[[bar:Inspect EVC6026031|v01]]
+<div class="ct c12">
+<p class="c2">Returned 09:40 AM by Vikram Rao · EVR-2026-12-06-NR-001</p>
+<div class="card p0">
+<div class="li"><span class="grow">Brakes</span><div class="seg2" style="padding:2px;width:132px"><button type="button">OK</button><button type="button" class="on" style="background:var(--erb);color:var(--ert)">Issue</button></div></div>
+<div class="li"><span class="grow">Tyres & wheels</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow">Lights & horn</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow">Body & seat</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow">Motor & throttle</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow">IoT tracker online</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+</div>
+[[f:|Odometer (km)|11,402|Previous 10,987 km]]
+[[bn:wn|1 issue found. Vehicle will move to “In service” and a maintenance request will be raised.]]
+</div>
+<div class="ft">[[btn:p|Continue to photos|v08]]</div>
+@@ v08 | 10.08 Vehicle Condition Photos
+[[bar:Condition photos|v07]]
+<div class="ct c12">
+<p class="c2">6 angles required · tap a slot to capture · long-press to retake</p>
+<div class="grid2">
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Front</p></div>
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Back</p></div>
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Left</p></div>
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Right</p></div>
+<div><div class="slot">{ic:camera:s28}Add photo</div><p class="cap2">Odometer</p></div>
+<div><div class="slot">{ic:camera:s28}Add photo</div><p class="cap2">Brake close-up</p></div>
+</div>
+<p class="hint cer row g4">{ic:alert:s16}2 photos missing</p>
+</div>
+<div class="ft">[[btn:off|Submit inspection]]</div>
+@@ v09 | 10.09 Vehicle Assignment
+[[bar:Assign vehicle|v04]]
+<div class="ct c12">
+<div class="card" style="flex-direction:row;align-items:center"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">EVM6025019</span><span class="cap c2">Evegah Mink · 92%</span></div>[[bdg:ok|Available]]</div>
+<div class="seg2"><button type="button" class="on">To a rental</button><button type="button">To a hub / bay</button></div>
+[[f:foc|Ride ID or rider|EVR-2026-12-08-NR-009 · Divya Rao||search]]
+<div class="card p0">
+<div class="li"><span class="cok">{ic:check}</span><span class="grow">Inspected today (09:20 AM)</span></div>
+<div class="li"><span class="cok">{ic:check}</span><span class="grow">Battery ≥ 80% (92%)</span></div>
+<div class="li"><span class="cok">{ic:check}</span><span class="grow">No open maintenance tickets</span></div>
+<div class="li"><span class="cer">{ic:x}</span><span class="grow cer">Rider KYC still in review</span></div>
+</div>
+[[bn:er|Can’t assign yet: Divya Rao’s KYC must be verified first.]]
+</div>
+<div class="ft">[[btn:off|Assign vehicle]]</div>
+@@ v10 | 10.10 Vehicle History
+[[bar:History · EVM6025019|v04]]
+<div class="ct c12">
+[[chips:0|All|Rentals|Swaps|Service|Status]]
+<div class="card"><div class="tl">
+<div class="it"><span class="dot ok">{ic:shield:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Inspection passed</span><span class="cap c2">Today 09:20 AM · Vivek Joshi</span></div></div>
+<div class="it"><span class="dot ok">{ic:user-check:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Returned by Priya Nair</span><span class="cap c2">Yesterday 7:48 PM · exchanged (brake fault)</span></div></div>
+<div class="it"><span class="dot ok">{ic:zap:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Battery swapped</span><span class="cap c2">06 Dec · BAT-0215 → BAT-0377</span></div></div>
+<div class="it"><span class="dot ok">{ic:wrench:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Service completed</span><span class="cap c2">30 Nov · MNT-26-1102 · general service</span></div></div>
+<div class="it"><span class="dot ok">{ic:plus:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Registered</span><span class="cap c2">02 Mar 2026 · Gotri Zone hub</span></div></div>
+</div></div>
+</div>

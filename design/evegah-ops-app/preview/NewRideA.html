@@ -1,0 +1,234 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New Ride — steps 1–4 · Evegah Ops design preview</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="evegah.css"><link rel="stylesheet" href="theme-v2.css"><style>
+body{margin:0;background:#E2E8F0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#17251E}
+.pvnav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid #E5EAE6}
+.pvnav a{font:500 13px "Plus Jakarta Sans",sans-serif;color:#475569;text-decoration:none;padding:6px 10px;border-radius:999px}.pvnav a.on{background:#1E1548;color:#fff}
+.pvh{padding:24px 32px 0}.pvh h1{margin:0;font:700 24px "Plus Jakarta Sans",sans-serif}.pvh p{margin:4px 0 0;color:#475569;font-size:14px}
+.pvg{display:flex;flex-wrap:wrap;gap:40px;padding:24px 32px 64px}
+.pv{display:flex;flex-direction:column;gap:8px;scroll-margin-top:72px}.pv>.t{font:600 13px "Plus Jakarta Sans",sans-serif;color:#475569}
+.pv>.scr{box-shadow:0 2px 12px rgba(15,23,42,.12);border-radius:20px;transition:outline-color .3s;outline:3px solid transparent;outline-offset:4px}
+.pv.hit>.scr{outline-color:#1E1548}
+.pvdoc{padding:24px 32px 64px}.pvdoc>.doc{box-shadow:0 2px 12px rgba(15,23,42,.12)}
+</style></head><body><nav class="pvnav"><span style="font:600 12px sans-serif;color:#fff;background:#1E1548;border-radius:999px;padding:6px 10px">DESIGN PREVIEW · sample data</span><a href="index.html">All modules</a><a href="All.html">All screens</a><a href="Overview.html">Overview</a><a href="Auth.html">Auth</a><a href="Home.html">Home</a><a href="Dashboard.html">Dashboard</a><a href="NewRideA.html" class="on">NewRideA</a><a href="NewRideB.html">NewRideB</a><a href="NewRideC.html">NewRideC</a><a href="Retain.html">Retain</a><a href="Extend.html">Extend</a><a href="Exchange.html">Exchange</a><a href="Return.html">Return</a><a href="Battery.html">Battery</a><a href="Vehicles.html">Vehicles</a><a href="Maintenance.html">Maintenance</a><a href="Transactions.html">Transactions</a><a href="Profile.html">Profile</a><a href="Flows.html">Flows</a><a href="Handoff.html">Handoff</a><a href="Handoff2.html">Handoff2</a></nav><div class="pvh"><h1>New Ride — steps 1–4</h1><p>12 screens · buttons jump to the target screen · cross-module buttons open that module</p></div><div class="pvg">
+<section class="pv" id="n01"><div class="t">05.01 New Ride Landing</div><div class="scr" aria-label="05.01 New Ride Landing">
+<div class="si"></div>
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 24px">
+<div class="ab"><a class="ib" href="Home.html" aria-label="Back"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a><span class="t">New ride</span></div>
+<div class="row" style="align-items:flex-end;gap:0"><div class="grow col" style="gap:6px"><h1 class="h1">Register &<br>dispatch</h1><span class="cap c2">5 stages · about 6 minutes</span></div><img class="prod" src="img/mink.png" alt="Evegah Mink" style="height:150px;margin:-10px -12px -30px 0"></div>
+<div class="row" style="gap:4px;margin-top:16px"><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px;background:var(--lime);color:var(--pri)">KYC</span><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px">Rental</span><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px">Docs</span><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px">Pay</span><span class="pill" style="flex:1;justify-content:center;padding:6px 0;font-size:11px">Review</span></div>
+</div>
+<div class="ct" style="padding-top:16px">
+<div class="card" style="gap:4px" data-rise="1"><h3 class="h3" style="margin-bottom:4px">Keep these ready</h3>
+<div class="li"><span class="th s36"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2z M11 18h2"></path></svg></span><span class="grow">Rider’s phone for the OTP</span></div>
+<div class="li"><span class="th s36"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z M6 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M5 16a3 3 0 0 1 6 0M14 10h5M14 14h4"></path></svg></span><span class="grow">Aadhaar or DigiLocker access</span></div>
+<div class="li"><span class="th s36"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"></path></svg></span><span class="grow">Deposit <span class="mono">₹2,000</span> + first package</span></div></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Resume a draft</h3><button type="button" class="lnk">expires in 24 h</button></div>
+<button type="button" class="ride" style="font:inherit;text-align:left;cursor:pointer;border:0"  type="button" onclick="go('n07')" data-rise="1"><span class="av">KM</span><div class="grow col" style="gap:2px"><span class="bm">Karan Mehta</span><span class="cap c2">Stage 2 · Rental details</span><div class="track" style="margin-top:6px"><i class="a" style="width:40%"></i></div></div><span class="cap c3 mono">18h</span></button>
+<button type="button" class="ride" style="font:inherit;text-align:left;cursor:pointer;border:0"  type="button" onclick="go('n06')" data-rise="1"><span class="av">DR</span><div class="grow col" style="gap:2px"><span class="bm">Divya Rao</span><span class="cap c2">Stage 3 · Documents</span><div class="track" style="margin-top:6px"><i class="a" style="width:60%"></i></div></div><span class="cap c3 mono">5h</span></button>
+<div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01"></path></svg><span>Rider already registered? Use Retain Ride to avoid duplicate accounts.</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('n02')">Start registration</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="n02"><div class="t">05.02 Rider Details</div><div class="scr" aria-label="05.02 Rider Details">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('n90')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 5</span><span class="c2">KYC verification</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">Personal details</h2><p class="c2">Enter details exactly as per Aadhaar. Required fields are marked *.</p></div>
+<div class="seg2"><button type="button" class="on">Manual entry</button><button type="button"  type="button" onclick="go('n04')">Switch to DigiLocker</button></div>
+<div class="fld"><label>Full name *</label><div class="box"><input aria-label="Full name *" value="Rahul Patel"></div><p class="hint">As per Aadhaar card</p></div>
+<div class="fld"><label>Date of birth *</label><div class="box"><input aria-label="Date of birth *" value="14 Mar 1998"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M16 2v4M8 2v4M3 10h18"></path></svg></div><p class="hint">Minimum age 16 years</p></div>
+<div class="fld"><label>Gender *</label><div class="row" style="gap:24px"><div class="opt"><span class="rb on"></span><div class="grow col"><span class="">Male</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="">Female</span></div></div><div class="opt"><span class="rb"></span><div class="grow col"><span class="">Other</span></div></div></div></div>
+<div class="fld"><label>Mobile number *</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2z M11 18h2"></path></svg><input aria-label="Mobile number *" value="+91 98765 43210"></div><p class="hint">OTP will be sent to this number</p></div>
+<div class="fld"><label>Email (optional)</label><div class="box"><input aria-label="Email (optional)" placeholder="name@example.com"></div></div>
+<div class="fld"><label>Father / guardian name</label><div class="box"><input aria-label="Father / guardian name" value="Mahesh Patel"></div></div>
+<div class="grid2"><div class="fld"><label>Reference name *</label><div class="box"><input aria-label="Reference name *" value="Kiran Shah"></div></div><div class="fld"><label>Reference mobile *</label><div class="box"><input aria-label="Reference mobile *" value="99250 41187"></div></div></div>
+<div class="fld"><label>Emergency contact (optional)</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2z M11 18h2"></path></svg><input aria-label="Emergency contact (optional)" placeholder="10-digit mobile"></div></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Present address</h3></div>
+<div class="fld"><label>Address line 1 *</label><div class="box"><input aria-label="Address line 1 *" value="B-14, Shreeji Society, Gotri"></div></div>
+<div class="grid2"><div class="fld"><label>City *</label><div class="box"><input aria-label="City *" value="Vadodara"></div></div><div class="fld"><label>State *</label><div class="box"><span class="v">Gujarat</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></div></div></div>
+<div class="fld"><label>Pincode *</label><div class="box"><input aria-label="Pincode *" value="390021"></div></div>
+<div class="card p0"><div class="opt"><span class="cb on"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="grow col"><span class="">Permanent address is the same as present address</span></div></div></div>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Identity proof</h3></div>
+<div class="fld"><label>Identity type *</label><div class="box"><span class="v">Aadhaar card</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></div></div>
+<div class="fld"><label>Identity number *</label><div class="box"><input aria-label="Identity number *" value="XXXX XXXX 4821"></div><p class="hint">Upload the document in step 3 · Documents</p></div>
+<div class="card" style="gap:8px"><div class="row between"><span class="bm">KYC progress</span><span class="bm cok">100%</span></div><div class="bar t4 ok"><i style="width:100%"></i></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('n03')">Save & continue</button><div class="row" style="justify-content:center;gap:16px"><button type="button" class="lnk"  type="button" onclick="go('n02a')">Preview: validation errors</button><button type="button" class="lnk"  type="button" onclick="go('n02b')">Preview: duplicate rider</button></div></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="n02a"><div class="t">05.02a Rider Details — Validation Errors</div><div class="scr" aria-label="05.02a Rider Details — Validation Errors">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('n90')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 5</span><span class="c2">KYC verification</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="bn er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg><span>All required (*) fields must be valid to unlock Step 2 · 5 to fix</span></div>
+<div class="card" style="gap:8px"><div class="row between"><span class="bm">KYC progress</span><span class="bm cwn">72%</span></div><div class="bar t4 wn"><i style="width:72%"></i></div></div>
+<div class="fld err"><label>Full name *</label><div class="box"><input aria-label="Full name *" value="Ra"></div><p class="hint"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg>Enter full name as on Aadhaar (min 3 letters)</p></div>
+<div class="fld err"><label>Date of birth *</label><div class="box"><input aria-label="Date of birth *" value="12 Jan 2011"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M16 2v4M8 2v4M3 10h18"></path></svg></div><p class="hint"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg>Rider must be at least 16 years old</p></div>
+<div class="fld err"><label>Mobile number *</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2z M11 18h2"></path></svg><input aria-label="Mobile number *" value="98765 4321"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></div><p class="hint"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg>Enter a valid 10-digit mobile number</p></div>
+<div class="grid2"><div class="fld"><label>Reference name *</label><div class="box"><input aria-label="Reference name *" value="Kiran Shah"></div></div><div class="fld err"><label>Reference mobile *</label><div class="box"><input aria-label="Reference mobile *" value="98765 43210"></div><p class="hint"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg>Must differ from rider</p></div></div>
+<div class="fld"><label>Address line 1 *</label><div class="box"><input aria-label="Address line 1 *" value="B-14, Shreeji Society, Gotri"></div></div>
+<div class="fld err"><label>Pincode *</label><div class="box"><input aria-label="Pincode *" value="3900"></div><p class="hint"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg>Enter a 6-digit pincode</p></div>
+</div>
+<div class="ft"><button type="button" class="btn p" disabled>Save & continue</button><button type="button" class="lnk tc"  type="button" onclick="go('n02')">Back to valid example</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="n02b"><div class="t">05.02b Duplicate Rider Found</div><div class="scr" aria-label="05.02b Duplicate Rider Found">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('n90')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 5</span><span class="c2">KYC verification</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+<div class="ct">
+<div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01"></path></svg><span>A rider with +91 98765 43210 is already registered. Duplicate accounts are not allowed.</span></div>
+<div class="col"><h2 class="h2">Is this the same rider?</h2><p class="c2">Match found on mobile number and Aadhaar (last 4 digits 4821).</p></div>
+<div class="card"><div class="row"><span class="av">RS</span><div class="grow col" style="gap:2px"><span class="h3">Rahul Patel</span><span class="cap c2">RID-10482 · +91 98765 43210</span></div><span class="bdg ok">Active</span></div><div class="hr"></div><div class="meta"><div><span>Current vehicle</span><b>EVM6025012</b></div><div><span>Plan</span><b>Weekly</b></div><div><span>Rides</span><b>14</b></div></div></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Existing account</h3><div class="kv"><span>Registered</span><b>14 Jun 2026 · Alkapuri Zone</b></div><div class="kv"><span>KYC</span><b>Verified via DigiLocker</b></div><div class="kv"><span>Total rides</span><b>14</b></div><div class="kv"><span>Outstanding</span><b>₹0</b></div></div>
+</div>
+<div class="ft"><a class="btn p" href="Retain.html">Open existing rider · Retain ride</a><button class="btn o" type="button" onclick="go('n02')">Not the same person — edit mobile</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="n03"><div class="t">05.03 Mobile Verification</div><div class="scr" aria-label="05.03 Mobile Verification">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('n90')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 5</span><span class="c2">KYC verification</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+<div class="ct" style="gap:20px">
+<div class="col"><h2 class="h2">Verify rider’s mobile</h2><p class="c2">Ask Rahul to read out the 6-digit code sent to +91 98765 43210.</p></div>
+<div class="otp" role="group" aria-label="One-time code"><span>4</span><span>8</span><span>2</span><span class="a"></span><span></span><span></span></div>
+<p class="cap c3" style="margin-top:-8px">Resend OTP in 00:18</p>
+<div class="row" style="gap:20px"><button type="button" class="lnk" disabled style="color:var(--t3)">Resend OTP</button><button type="button" class="lnk">Send via call instead</button></div>
+<div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01"></path></svg><span>Maximum 3 attempts. After that, verification locks for 15 minutes.</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('n03b')">Verify & continue</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="n03b"><div class="t">05.03b Mobile Verified</div><div class="scr" aria-label="05.03b Mobile Verified">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('n90')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 5</span><span class="c2">KYC verification</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+<div class="ct" style="gap:20px">
+<div class="col"><h2 class="h2">Verify rider’s mobile</h2><p class="c2">Code sent to +91 98765 43210</p></div>
+<div class="otp ok" role="group" aria-label="One-time code"><span>4</span><span>8</span><span>2</span><span>9</span><span>1</span><span>5</span></div>
+<div class="bn ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Mobile number verified · 10:22 AM</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('n04')">Continue</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="n04"><div class="t">05.04 Identity / KYC Verification</div><div class="scr" aria-label="05.04 Identity / KYC Verification">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('n90')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 5</span><span class="c2">KYC verification</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+<div class="ct">
+<div class="col"><h2 class="h2">Verify identity</h2><p class="c2">Choose how to verify Rahul’s Aadhaar and driving licence.</p></div>
+<div class="card sel" style="gap:8px"><div class="row g8"><span class="rb on"></span><span class="cp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10 M9 12l2 2 4-4"></path></svg></span><span class="h3 grow">DigiLocker</span><span class="bdg b">Recommended</span></div><p class="cap c2" style="padding-left:30px">Instant. Aadhaar and licence are fetched with the rider’s consent. No document photos needed.</p></div>
+<button type="button" class="card" style="gap:8px;text-align:left;font:inherit;cursor:pointer"  type="button" onclick="go('n06')"><div class="row g8"><span class="rb"></span><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg></span><span class="h3 grow">Upload documents</span></div><p class="cap c2" style="padding-left:30px">Capture photos of each document. Reviewed by the KYC team, usually within 30 minutes.</p></button>
+<div class="row between" style="padding-top:8px"><h3 class="h3">Verification status</h3></div>
+<div class="card p0">
+<div class="li"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z M6 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M5 16a3 3 0 0 1 6 0M14 10h5M14 14h4"></path></svg></span><span class="grow bm">Aadhaar card</span><span class="bdg n">Not started</span></div>
+<div class="li"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z M6 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M5 16a3 3 0 0 1 6 0M14 10h5M14 14h4"></path></svg></span><span class="grow bm">Driving licence</span><span class="bdg n">Not started</span></div>
+<div class="li"><span class="c2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21a8 8 0 0 1 16 0"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Face match</span><span class="cap c2">Done with rider photo at step 7</span></div><span class="bdg n">Later</span></div>
+</div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('n05')">Continue with DigiLocker</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="n05"><div class="t">05.05 DigiLocker Verification</div><div class="scr" aria-label="05.05 DigiLocker Verification">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('n90')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 5</span><span class="c2">KYC verification</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+<div class="ct">
+<span class="tag">Prototype state · external DigiLocker step</span>
+<div class="col"><h2 class="h2">Waiting for rider’s consent</h2><p class="c2">Rahul has opened DigiLocker on his phone. Ask him to approve sharing Aadhaar and driving licence with Evegah.</p></div>
+<div class="card"><div class="tl">
+<div class="it"><span class="dot ok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Consent link sent</span><span class="cap c2">SMS to +91 98765 43210 · 10:24 AM</span></div></div>
+<div class="it"><span class="dot cur"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 2"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Rider approves sharing</span><span class="cap cwn">Link expires in 09:12</span></div></div>
+<div class="it"><span class="dot"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm c2">Documents fetched</span><span class="cap c3">Pending</span></div></div>
+</div></div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Fetched so far</h3><div class="kv"><span>Aadhaar</span><b>XXXX XXXX 4821 ✓</b></div><div class="kv"><span>Name match</span><b>Rahul Patel ✓</b></div><div class="kv"><span>Date of birth</span><b>14 Mar 1998 ✓</b></div><div class="kv"><span>Driving licence</span><b>Fetching…</b></div></div>
+<div class="bn wn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg><span>If the rider can’t finish DigiLocker, switch to manual upload. Data fetched so far is kept.</span></div>
+</div>
+<div class="ft"><button type="button" class="btn p" aria-busy="true"  type="button" onclick="go('n07')"><span class="spin"></span>Waiting for consent…</button><button class="btn t" type="button" onclick="go('n06')">Switch to manual upload</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="n06"><div class="t">05.06 Document Upload</div><div class="scr" aria-label="05.06 Document Upload">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('n90')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 3 of 5</span><span class="c2">Documents</span></div><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">Upload documents</h2><p class="c2">JPG, PNG or PDF · max 5 MB each · all four corners visible, no glare.</p></div>
+<div class="card ok" style="flex-direction:row;align-items:center"><span class="th s44 ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10 M9 12l2 2 4-4"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Aadhaar — front</span><span class="cap c2">aadhaar_front.jpg · Verified 10:31 AM</span></div><span class="bdg ok">Verified</span></div>
+<div class="card" style="flex-direction:row;align-items:center"><span class="th s44"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Aadhaar — back</span><span class="cap c2">aadhaar_back.jpg · 1.6 MB</span></div><span class="bdg in">In review</span></div>
+<div class="card" style="flex-direction:row;align-items:center;border-color:var(--pri)"><span class="th s44"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"></path></svg></span><div class="grow col" style="gap:6px"><span class="bm">Driving licence — front</span><span class="cap c2">Uploading… 64% · 2.1 MB</span><div class="bar t4"><i style="width:64%"></i></div></div><button type="button" class="ib" aria-label="Cancel upload"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+<div class="card er" style="flex-direction:row;align-items:center"><span class="th s44 er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Driving licence — back</span><span class="cap cer">license_back.heic · Unsupported format. Use JPG, PNG or PDF.</span></div><button type="button" class="ib tonal" aria-label="Retry upload"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"></path></svg></button></div>
+<div class="card dash" style="flex-direction:row;align-items:center"><span class="th s44 n"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg></span><div class="grow col" style="gap:2px"><span class="bm">Address proof (optional)</span><span class="cap c2">Only if address differs from Aadhaar · Tap to capture or upload</span></div></div>
+<div class="bn er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg><span>Re-upload Driving licence — back to continue.</span></div>
+</div>
+<div class="ft"><button type="button" class="btn p" disabled>Continue</button><button type="button" class="lnk tc"  type="button" onclick="go('n07')">Prototype: skip to vehicle selection</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="n07"><div class="t">05.07 Vehicle Selection</div><div class="scr" aria-label="05.07 Vehicle Selection">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('n90')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 2 of 5</span><span class="c2">Rental details</span></div><div class="seg"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+<div class="ct c12">
+<div class="col"><h2 class="h2">Pick a vehicle</h2><p class="c2">Available, charged above 80% and inspected today.</p></div>
+<div class="box" style="height:48px;border-radius:999px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M20 20l-3.5-3.5"></path></svg><input aria-label="Search vehicle ID" placeholder="Search vehicle ID"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg></div>
+<div class="chips"><button type="button" class="chip on">Available · 14</button><button type="button" class="chip">Mink</button><button type="button" class="chip">Pro</button><button type="button" class="chip">King</button></div>
+<button type="button" class="card sel" style="text-align:left;font:inherit;cursor:pointer;gap:10px"  type="button" onclick="go('n08')" data-rise="1"><div class="row"><span class="thimg lg"><img src="img/mink.png" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVM6025012</span><span class="cap c2">Evegah Mink · Bay 4</span><span class="bdg ok">Available</span></div></div><div class="row between"><span class="cap c3">Charge</span><span class="mono bm">88%</span></div><div class="cells bare" role="img" aria-label="Charge 88%"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div></button>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer;gap:10px" data-rise="1"><div class="row"><span class="thimg lg"><img src="img/mink.png" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVM6025019</span><span class="cap c2">Evegah Mink · Bay 2</span><span class="bdg ok">Available</span></div></div><div class="row between"><span class="cap c3">Charge</span><span class="mono bm">92%</span></div><div class="cells bare" role="img" aria-label="Charge 92%"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div></button>
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer;gap:10px" data-rise="1"><div class="row"><span class="thimg lg"><img src="img/pro.png" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVC6026037</span><span class="cap c2">Evegah Pro · Bay 6</span><span class="bdg ok">Available</span></div></div><div class="row between"><span class="cap c3">Charge</span><span class="mono bm">81%</span></div><div class="cells bare" role="img" aria-label="Charge 81%"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></div></button>
+<div class="card dim" aria-disabled="true"><div class="row"><span class="thimg wn"><img src="img/pro.png" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVC6026031</span><span class="cap c2">Brake repair · not assignable</span></div><span class="bdg wn">In service</span></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('n08')">Select EVM6025012</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="n08"><div class="t">05.08 Vehicle Details</div><div class="scr" aria-label="05.08 Vehicle Details">
+<div class="si"></div>
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 22px">
+<div class="ab"><button type="button" class="ib" aria-label="Back"  type="button" onclick="go('n07')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t">Vehicle details</span><span class="bdg ok">Available · Bay 4</span></div>
+<div class="prodstage" style="height:230px"><img class="prod" src="img/mink.png" alt="Evegah Mink EVM6025012"></div>
+<div class="row between" style="margin-top:8px"><div class="col" style="gap:0"><span class="h2 mono">EVM6025012</span><span class="cap c2">Evegah Mink · 2025 · Violet</span></div><div class="col" style="gap:0;text-align:right"><span class="mega" data-count="88" data-suf="%">88%</span><span class="cap c2">~85 km range</span></div></div>
+<div style="margin-top:10px"><div class="cells bare" role="img" aria-label="Charge 88%"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div></div>
+</div>
+<div class="ct c12" style="padding-top:16px">
+<div class="grid3" data-rise="1"><div class="stat"><span class="cap c2">Odometer</span><b class="mono">8,214</b><span class="cap c3">km</span></div><div class="stat"><span class="cap c2">Top speed</span><b class="mono">45</b><span class="cap c3">km/h</span></div><div class="stat"><span class="cap c2">Serviced</span><b class="mono">22 Nov</b><span class="cap c3">2026</span></div></div>
+<div class="card" style="gap:0" data-rise="1"><div class="kv"><span>Battery</span><b>BAT-48V-0291</b></div><div class="kv"><span>Insurance valid till</span><b>31 Mar 2027</b></div><div class="kv"><span>RC / permit</span><b>Valid</b></div></div>
+<div class="card p0" data-rise="1">
+<div class="li"><span class="cok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span class="grow">Tyres & brakes · checked 09:12 AM</span></div>
+<div class="li"><span class="cok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span class="grow">Lights & horn</span></div>
+<div class="li"><span class="cwn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg></span><span class="grow">Minor scratch, left side panel</span><span class="bdg wn">Logged</span></div>
+</div>
+</div>
+<div class="ft"><a class="btn p" href="NewRideB.html">Assign to Rahul Patel</a></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="n90"><div class="t">05.21 Cancel Registration (dialog)</div><div class="scr" aria-label="05.21 Cancel Registration (dialog)">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Cancel" type="button" onclick="go('n02')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><span class="t">New ride</span><button type="button" class="tlink">Save draft</button></div>
+<div class="stp"><div class="h"><span class="cp">Step 1 of 5</span><span class="c2">KYC verification</span></div><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+<div class="ct">
+<div class="col"><h2 class="h2">Rider details</h2><p class="c2">Enter details exactly as on the rider’s ID.</p></div>
+<div class="fld"><label>Full name</label><div class="box"><input aria-label="Full name" value="Rahul Patel"></div><p class="hint">As per Aadhaar card</p></div>
+<div class="fld"><label>Mobile number</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2z M11 18h2"></path></svg><input aria-label="Mobile number" value="+91 98765 43210"></div><p class="hint">OTP will be sent to this number</p></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('n03')">Continue</button></div>
+<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="Discard this registration?"><span class="circ wn"><svg class="ic s28" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg></span><h2 class="h2">Discard this registration?</h2><p class="c2">Rider details and uploaded documents won’t be kept. You can save it as a draft instead.</p><div class="col g8" style="width:100%"><a class="btn d" href="Home.html">Discard</a><a class="btn s" href="Home.html">Save as draft</a><button class="btn t" type="button" onclick="go('n02')">Keep editing</button></div></div></div>
+<div class="gi"></div>
+</div>
+</section>
+</div><script>
+function go(id){var el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});el.classList.add('hit');setTimeout(function(){el.classList.remove('hit')},900);}
+if(location.hash){setTimeout(function(){go(location.hash.slice(1))},300);}
+</script><script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="vendor/DrawSVGPlugin.min.js"></script><script src="vendor/MotionPathPlugin.min.js"></script><script src="vendor/lenis.min.js"></script><script src="motion.js"></script></body></html>

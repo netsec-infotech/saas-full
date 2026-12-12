@@ -1,0 +1,88 @@
+{"file":"Transactions","title":"Transactions & Invoices flow","page":"p12","pageName":"12 — Transactions & Invoices","flowTitle":"▶ Flow · Transactions & Invoices"}
+@@ t01 | 12.01 Transaction Dashboard
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 22px">
+<div class="row between" style="padding:10px 0 4px"><h1 class="h1">Payments</h1><span class="pill"><span class="livedot"></span>11:30 AM</span></div>
+<span class="cap c2" style="margin-top:6px;display:block">Collected today · Gotri hub</span>
+<span class="mega" style="font-size:48px;line-height:54px" data-count="38450" data-pre="₹" data-inr="1">₹38,450</span>
+<span class="cap c2">26 payments</span>
+<div class="row" style="gap:3px;height:12px;border-radius:999px;overflow:hidden;margin-top:14px"><i style="flex:58;height:12px;background:var(--lime)"></i><i style="flex:23;height:12px;background:#A29BFE"></i><i style="flex:19;height:12px;background:#fff"></i></div>
+<div class="row between cap c2" style="margin-top:8px"><span><b style="color:var(--lime)">●</b> ICICI UPI <span class="mono">₹22,300</span></span><span><b style="color:#A29BFE">●</b> PayU <span class="mono">₹8,830</span></span><span><b style="color:#fff">●</b> Cash <span class="mono">₹7,320</span></span></div>
+</div>
+<div class="ct c12" style="padding-top:16px">
+<div class="grid2" data-rise="1"><button type="button" class="stat" style="font:inherit;text-align:left;cursor:pointer" [[go:t04]]><span class="cap c2">Pending</span><span class="num" data-count="2">2</span><span class="cap cwn mono">₹2,450 waiting</span></button><div class="stat"><span class="cap c2">Failed</span><span class="num" data-count="1">1</span><span class="cap cer">Retry or switch</span></div></div>
+<div class="grid2" data-rise="1"><button type="button" class="btn o" [[go:t02]]>{ic:history}History</button><button type="button" class="btn o" [[go:t05]]>{ic:file}Invoices</button></div>
+[[st:Recent]]
+<button type="button" class="ride" style="font:inherit;text-align:left;cursor:pointer;border:0" [[go:t03]] data-rise="1"><span class="th g">{ic:rupee}</span><div class="grow col" style="gap:2px"><span class="bm">New ride · ICICI UPI</span><span class="cap c2">Rahul Patel · 10:47 AM</span></div><span class="h3 mono">₹4,233</span></button>
+<div class="ride" data-rise="1"><span class="th wn">{ic:clock}</span><div class="grow col" style="gap:2px"><span class="bm">Exchange · PayU QR</span><span class="cap c2">Karan Mehta · pending</span></div><span class="h3 mono">₹2,450</span></div>
+</div>
+[[nav:Payments]]
+@@ t02 | 12.02 Transaction History
+[[bar:Transactions|t01|<button type="button" class="ib" aria-label="Filter">{ic:filter}</button>]]
+<div class="ct c12">
+<div class="box" style="height:48px;border-radius:999px">{ic:search}<input aria-label="Search transactions" placeholder="Search txn ID, rider or amount"></div>
+[[chips:0|All|Success|Pending|Failed|Cash|UPI]]
+<span class="ov c2">Today · 08 Dec</span>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer;padding:14px 16px" [[go:t03]]><span class="th s40 ok">{ic:rupee}</span><div class="grow col" style="gap:2px"><span class="bm">New ride · UPI</span><span class="cap c2 ell">TXN-260812-4471 · Rahul Patel</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹4,233</span>[[bdg:ok|Success]]</div></button>
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer;padding:14px 16px" [[go:t04]]><span class="th s40 wn">{ic:rupee}</span><div class="grow col" style="gap:2px"><span class="bm">Exchange · UPI</span><span class="cap c2 ell">TXN-260812-4588 · Karan Mehta</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹2,450</span>[[bdg:wn|Pending]]</div></button>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="th s40 er">{ic:rupee}</span><div class="grow col" style="gap:2px"><span class="bm">Extension · UPI</span><span class="cap c2 ell">TXN-260812-4566 · Ankit Jain</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹920</span>[[bdg:er|Failed]]</div></div>
+<span class="ov c2">Yesterday · 07 Dec</span>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="th s40 ok">{ic:rupee}</span><div class="grow col" style="gap:2px"><span class="bm">Weekly · Cash</span><span class="cap c2 ell">TXN-260712-4402 · Mohammed Asif</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹1,850</span>[[bdg:ok|Success]]</div></div>
+</div>
+@@ t03 | 12.03 Transaction Details
+[[bar:TXN-260812-4471|t02]]
+<div class="ct c12">
+<div class="col" style="align-items:center;gap:6px;padding:8px 0"><span class="circ ok" style="width:56px;height:56px">{ic:check:s28}</span><span class="d1">₹4,233</span>[[bdg:ok|Success]]</div>
+<div class="card" style="gap:0">[[kv:Type|New ride · weekly]][[kv:Rider|Rahul Patel · RID-10482]][[kv:Rental|EVR-2026-12-08-NR-004]][[kv:Method|UPI · rahul.p@okicici]][[kv:UPI reference|634218907712]][[kv:Date|08 Dec 2026, 10:47 AM]][[kv:Collected by|Vivek Joshi]]</div>
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Breakdown</h3>[[kv:Plan|₹1,850]][[kv:Deposit|₹2,000]][[kv:Add-ons − coupon|₹50]][[kv:GST|₹333]]</div>
+</div>
+<div class="ft h2b">[[btn:o|Report issue|]][[btn:p|View invoice|t06]]</div>
+@@ t04 | 12.04 Payment Status
+[[bar:Payment status|t02]]
+<div class="ct c12">
+<div class="col" style="align-items:center;gap:6px;padding:8px 0"><span class="circ wn" style="width:56px;height:56px">{ic:clock:s28}</span><span class="d1">₹2,450</span>[[bdg:wn|Pending · 6 min]]</div>
+<div class="card" style="gap:0">[[kv:Transaction|TXN-260812-4588]][[kv:Rider|Karan Mehta]][[kv:Method|UPI collect request]][[kv:Requested|11:24 AM]]</div>
+<div class="card"><div class="tl">
+<div class="it"><span class="dot ok">{ic:check:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Request sent to rider</span><span class="cap c2">11:24 AM</span></div></div>
+<div class="it"><span class="dot cur">{ic:clock:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Waiting for bank confirmation</span><span class="cap c2">Usually under 2 minutes</span></div></div>
+<div class="it"><span class="dot">{ic:check:s16}</span><span class="bm c2">Settled</span></div>
+</div></div>
+[[bn:in|Never mark a UPI payment as received without bank confirmation. If the rider pays cash instead, cancel this request first.]]
+</div>
+<div class="ft">[[btn:p|Refresh status|t03]][[btn:o|Cancel request & collect cash|t02]]</div>
+@@ t05 | 12.05 Invoice List
+[[bar:Invoices|t01]]
+<div class="ct c12">
+<div class="box" style="height:48px;border-radius:999px">{ic:search}<input aria-label="Search invoices" placeholder="Search invoice no. or rider"></div>
+[[chips:0|All|Rentals|Extensions|Exchanges|Damage]]
+<button type="button" class="card" style="flex-direction:row;align-items:center;font:inherit;text-align:left;cursor:pointer;padding:14px 16px" [[go:t06]]><span class="th s40">{ic:file}</span><div class="grow col" style="gap:2px"><span class="bm">INV-26-08411</span><span class="cap c2">Rahul Patel · 08 Dec</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹4,233</span><span class="cap cok">Shared</span></div></button>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="th s40">{ic:file}</span><div class="grow col" style="gap:2px"><span class="bm">INV-26-08436</span><span class="cap c2">Rahul Patel · 08 Dec · retain</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹1,965</span><span class="cap cwn">Not shared</span></div></div>
+<div class="card" style="flex-direction:row;align-items:center;padding:14px 16px"><span class="th s40">{ic:file}</span><div class="grow col" style="gap:2px"><span class="bm">INV-26-08398</span><span class="cap c2">Mohammed Asif · 07 Dec</span></div><div class="col" style="align-items:flex-end;gap:4px"><span class="h3">₹1,850</span><span class="cap cok">Shared</span></div></div>
+</div>
+@@ t06 | 12.06 Invoice Preview
+[[bar:INV-26-08411|t05|<button type="button" class="ib" aria-label="Download PDF">{ic:download}</button>]]
+<div class="ct c12">
+<div class="inv">
+<div class="row between"><div class="row g8"><span class="th s36 p">{ic:zap:s16}</span><div class="col" style="gap:0"><b>Evegah Mobility Pvt. Ltd.</b><span class="cap c2">GSTIN 29AAHCE4521K1Z8</span></div></div>[[bdg:ok|Paid]]</div>
+<div class="hr"></div>
+<div class="grid2"><div class="col"><span class="cap c3">Billed to</span><span class="bm">Rahul Patel</span><span class="cap c2">RID-10482</span></div><div class="col" style="text-align:right"><span class="cap c3">Date</span><span class="bm">08 Dec 2026</span><span class="cap c2">Gotri Zone hub</span></div></div>
+<div class="hr"></div>
+<div style="font-size:13px">[[kv:Weekly plan · EVM6025012|₹1,850]][[kv:Security deposit|₹2,000]][[kv:Helmet add-on|₹150]][[kv:Coupon EVG100|− ₹100]][[kv:CGST 9% + SGST 9%|₹333]]</div>
+[[tot:Total paid|₹4,233]]
+<p class="cap c3">UPI · TXN-260812-4471</p>
+</div>
+</div>
+<div class="ft">[[btn:p|Share invoice|t07]]</div>
+@@ t07 | 12.07 Invoice Sharing
+[[bar:INV-26-08411|t05]]
+<div class="ct c12"><div class="inv"><div class="row between"><b>Evegah Mobility Pvt. Ltd.</b>[[bdg:ok|Paid]]</div><div class="hr"></div>[[kv:Billed to|Rahul Patel]][[kv:Total paid|₹4,233]]</div></div>
+<div class="scrim bot"><div class="sheet" role="dialog" aria-label="Share invoice"><span class="handle"></span><h2 class="h2">Share invoice</h2>
+<div class="grid3" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<button type="button" class="qa" style="font:inherit;border:0;padding:6px 0;cursor:pointer"><span class="th ok">{ic:message}</span>WhatsApp</button>
+<button type="button" class="qa" style="font:inherit;border:0;padding:6px 0;cursor:pointer"><span class="th in">{ic:phone}</span>SMS</button>
+<button type="button" class="qa" style="font:inherit;border:0;padding:6px 0;cursor:pointer"><span class="th">{ic:mail}</span>Email</button>
+<button type="button" class="qa" style="font:inherit;border:0;padding:6px 0;cursor:pointer"><span class="th n">{ic:download}</span>PDF</button>
+</div>
+[[f:|Send to|+91 98765 43210|Rider’s verified mobile||phone]]
+[[btn:p|Send on WhatsApp|t06]][[btn:t|Cancel|t06]]</div></div>
+NOGI

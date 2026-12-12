@@ -1,0 +1,178 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authentication & Onboarding flow · Evegah Ops design preview</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="evegah.css"><link rel="stylesheet" href="theme-v2.css"><style>
+body{margin:0;background:#E2E8F0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#17251E}
+.pvnav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid #E5EAE6}
+.pvnav a{font:500 13px "Plus Jakarta Sans",sans-serif;color:#475569;text-decoration:none;padding:6px 10px;border-radius:999px}.pvnav a.on{background:#1E1548;color:#fff}
+.pvh{padding:24px 32px 0}.pvh h1{margin:0;font:700 24px "Plus Jakarta Sans",sans-serif}.pvh p{margin:4px 0 0;color:#475569;font-size:14px}
+.pvg{display:flex;flex-wrap:wrap;gap:40px;padding:24px 32px 64px}
+.pv{display:flex;flex-direction:column;gap:8px;scroll-margin-top:72px}.pv>.t{font:600 13px "Plus Jakarta Sans",sans-serif;color:#475569}
+.pv>.scr{box-shadow:0 2px 12px rgba(15,23,42,.12);border-radius:20px;transition:outline-color .3s;outline:3px solid transparent;outline-offset:4px}
+.pv.hit>.scr{outline-color:#1E1548}
+.pvdoc{padding:24px 32px 64px}.pvdoc>.doc{box-shadow:0 2px 12px rgba(15,23,42,.12)}
+</style></head><body><nav class="pvnav"><span style="font:600 12px sans-serif;color:#fff;background:#1E1548;border-radius:999px;padding:6px 10px">DESIGN PREVIEW · sample data</span><a href="index.html">All modules</a><a href="All.html">All screens</a><a href="Overview.html">Overview</a><a href="Auth.html" class="on">Auth</a><a href="Home.html">Home</a><a href="Dashboard.html">Dashboard</a><a href="NewRideA.html">NewRideA</a><a href="NewRideB.html">NewRideB</a><a href="NewRideC.html">NewRideC</a><a href="Retain.html">Retain</a><a href="Extend.html">Extend</a><a href="Exchange.html">Exchange</a><a href="Return.html">Return</a><a href="Battery.html">Battery</a><a href="Vehicles.html">Vehicles</a><a href="Maintenance.html">Maintenance</a><a href="Transactions.html">Transactions</a><a href="Profile.html">Profile</a><a href="Flows.html">Flows</a><a href="Handoff.html">Handoff</a><a href="Handoff2.html">Handoff2</a></nav><div class="pvh"><h1>Authentication & Onboarding flow</h1><p>11 screens · buttons jump to the target screen · cross-module buttons open that module</p></div><div class="pvg">
+<section class="pv" id="a01"><div class="t">03.01 Splash</div><div class="scr" aria-label="03.01 Splash">
+<div class="si"></div>
+<div class="ct mid" style="gap:0;background:radial-gradient(70% 45% at 50% 46%,#E2DCFA 0%,rgba(244,243,250,0) 100%)">
+<img class="logo splashlogo" src="evegah_logo.png" alt="Evegah" style="height:46px;align-self:center">
+<p class="c2" style="margin-top:10px;max-width:240px">Smart mobility for a greener tomorrow</p>
+<div class="prodstage" style="height:300px;width:100%;margin:26px 0 18px"><img class="prod" src="img/mink.png" alt="Evegah Mink electric moped"></div>
+<div style="width:210px"><div class="cells bare" role="img" aria-label="Charge 70%"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<p class="cap c3 mono" style="margin-top:10px">Syncing Gotri Zone · 70%</p>
+<button type="button" class="lnk" style="margin-top:14px"  type="button" onclick="go('a02')">Prototype: continue</button>
+</div>
+<p class="cap c3 tc" style="padding:0 24px 12px">Operations app v2.4.0 · Evegah Mobility Pvt. Ltd.</p>
+<div class="gi bg"></div>
+</div>
+</section>
+<section class="pv" id="a02"><div class="t">03.02 Welcome</div><div class="scr" aria-label="03.02 Welcome">
+<div class="si"></div>
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 22px 0;border-radius:0 0 40px 40px">
+<div class="row between" style="padding-top:8px"><img class="logo w" src="evegah_logo.png" alt="Evegah" style="height:24px"><span class="pill"><span class="livedot"></span>Operations</span></div>
+<div class="prodstage" style="height:292px;margin-top:6px"><img class="prod" src="img/pro.png" alt="Evegah Pro electric kick-scooter"></div>
+</div>
+<div class="ct" style="gap:18px;padding-top:22px">
+<div class="col" style="gap:8px" data-rise="1"><span class="ov cp">For Evegah hub teams</span><h1 class="d1">Run your hub<br>from your phone</h1><p class="c2">Riders, rides, batteries, vehicles and payments — without opening the admin dashboard.</p></div>
+<div class="col" style="gap:0" data-rise="1">
+<div class="li"><span class="mono cp" style="width:26px">01</span><span class="grow"><b>Riders & rides</b> · register, KYC, dispatch, return</span></div>
+<div class="li"><span class="mono cp" style="width:26px">02</span><span class="grow"><b>Fleet & batteries</b> · swaps, inspections, service</span></div>
+<div class="li"><span class="mono cp" style="width:26px">03</span><span class="grow"><b>Payments</b> · UPI QR, cash, invoices</span></div>
+</div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('a03')">Get started</button><p class="cap c3 tc">For Evegah employees only</p></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="a03"><div class="t">03.03 Login</div><div class="scr" aria-label="03.03 Login">
+<div class="si"></div>
+<div class="si ind"></div>
+<div class="cluster" style="padding:12px 22px 52px">
+<img class="logo w" src="evegah_logo.png" alt="Evegah" style="height:24px">
+<div class="row" style="align-items:flex-end;margin-top:18px;gap:0"><div class="grow col" style="gap:6px"><h1 class="h1">Employee<br>sign in</h1><span class="cap c2">Gotri Zone · Operations app</span></div><img src="img/mink.png" alt="" style="height:118px;width:auto;margin:-24px -10px -40px 0;filter:drop-shadow(0 16px 18px rgba(0,0,0,.35))"></div>
+</div>
+<div class="ct lift" style="gap:16px">
+<div class="card" style="gap:14px;padding:20px" data-rise="1">
+<div class="fld"><label>Employee ID or mobile number</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21a8 8 0 0 1 16 0"></path></svg><input aria-label="Employee ID or mobile number" value="EVG-EMP-0142"></div><p class="hint">Your registered email also works</p></div>
+<div class="fld"><label>Password</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M8 11V7a4 4 0 0 1 8 0v4"></path></svg><input aria-label="Password" value="••••••••••"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg></div></div>
+<div class="row between"><div class="row g8"><span class="cb on"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Keep me signed in</span></div><button type="button" class="lnk"  type="button" onclick="go('a05')">Forgot password?</button></div>
+</div>
+<button type="button" class="lnk tc"  type="button" onclick="go('a04')">Preview: wrong password</button>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('a11')">Sign in</button><p class="cap c3 tc">Don’t have an account? Contact your hub admin</p></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="a04"><div class="t">03.03b Login — Error</div><div class="scr" aria-label="03.03b Login — Error">
+<div class="si"></div>
+<div class="si ind"></div>
+<div class="cluster" style="padding:12px 22px 52px">
+<img class="logo w" src="evegah_logo.png" alt="Evegah" style="height:24px">
+<div class="row" style="align-items:flex-end;margin-top:18px;gap:0"><div class="grow col" style="gap:6px"><h1 class="h1">Employee<br>sign in</h1><span class="cap c2">Gotri Zone · Operations app</span></div><img src="img/mink.png" alt="" style="height:118px;width:auto;margin:-24px -10px -40px 0;filter:drop-shadow(0 16px 18px rgba(0,0,0,.35))"></div>
+</div>
+<div class="ct lift" style="gap:16px">
+<div class="card" style="gap:14px;padding:20px" data-rise="1">
+<div class="bn er"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg><span>Incorrect employee ID or password. 2 attempts left before sign-in locks for 15 minutes.</span></div>
+<div class="fld err"><label>Employee ID or mobile number</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21a8 8 0 0 1 16 0"></path></svg><input aria-label="Employee ID or mobile number" value="EVG-EMP-0142"></div><p class="hint"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg>Check your employee ID</p></div>
+<div class="fld err"><label>Password</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M8 11V7a4 4 0 0 1 8 0v4"></path></svg><input aria-label="Password" value="•••••"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg></div><p class="hint"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg>Password is incorrect</p></div>
+<div class="row between"><div class="row g8"><span class="cb on"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>Keep me signed in</span></div><button type="button" class="lnk"  type="button" onclick="go('a05')">Forgot password?</button></div>
+</div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('a03')">Sign in</button><p class="cap c3 tc">Trouble signing in? Call hub support +91 265 245 1200</p></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="a05"><div class="t">03.04 Forgot Password</div><div class="scr" aria-label="03.04 Forgot Password">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('a03')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t"></span></div>
+<div class="ct" style="gap:20px">
+<div class="col" style="gap:4px"><h1 class="h1">Reset your password</h1><p class="c2">Enter your employee ID or registered mobile. We’ll send a 6-digit OTP to verify it’s you.</p></div>
+<div class="fld foc"><label>Employee ID or mobile number</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21a8 8 0 0 1 16 0"></path></svg><input aria-label="Employee ID or mobile number" value="EVG-EMP-0142"></div><p class="hint">Registered with your hub admin</p></div>
+<div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01"></path></svg><span>OTP will go to +91 ••••• ••210. Changed your number? Ask your hub admin to update it.</span></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('a06')">Send OTP</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="a06"><div class="t">03.04b Verify OTP</div><div class="scr" aria-label="03.04b Verify OTP">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('a05')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t"></span></div>
+<div class="ct" style="gap:20px">
+<div class="col" style="gap:4px"><h1 class="h1">Enter verification code</h1><p class="c2">Sent to +91 ••••• ••210 · valid for 10 minutes</p></div>
+<div class="otp" role="group" aria-label="One-time code"><span>4</span><span>8</span><span>2</span><span class="a"></span><span></span><span></span></div>
+<p class="cap c3">Resend OTP in 00:18</p>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('a07')">Verify</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="a07"><div class="t">03.05 Reset Password</div><div class="scr" aria-label="03.05 Reset Password">
+<div class="si"></div>
+<div class="ab"><button class="ib" aria-label="Back" type="button" onclick="go('a06')"><svg class="ic s24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="t"></span></div>
+<div class="ct c12">
+<div class="col" style="gap:4px"><h1 class="h1">Create a new password</h1><p class="c2">You’ll use it to sign in on any device.</p></div>
+<div class="fld"><label>New password</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M8 11V7a4 4 0 0 1 8 0v4"></path></svg><input aria-label="New password" value="Evegah@2026"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg></div></div>
+<div class="fld err"><label>Confirm password</label><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M8 11V7a4 4 0 0 1 8 0v4"></path></svg><input aria-label="Confirm password" value="•••••"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg></div><p class="hint"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"></path></svg>Passwords do not match</p></div>
+<div class="card" style="gap:8px"><span class="lab c2">Password must have</span>
+<div class="row g8"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>At least 8 characters</span></div>
+<div class="row g8"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>One uppercase letter</span></div>
+<div class="row g8"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>One number</span></div>
+<div class="row g8"><span class="cok"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span>One special character (@ # $ %)</span></div>
+<div class="row g8"><span class="c3"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span><span class="c2">Not one of your last 3 passwords</span></div>
+</div>
+</div>
+<div class="ft"><button type="button" class="btn p" disabled>Update password</button><button type="button" class="lnk tc"  type="button" onclick="go('a08')">Prototype: passwords match</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="a08"><div class="t">03.05b Password Updated</div><div class="scr" aria-label="03.05b Password Updated">
+<div class="si"></div>
+<div class="ct mid" style="gap:16px">
+<span class="circ ok"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+<h1 class="h1">Password updated</h1>
+<p class="c2" style="max-width:300px">Changed on 09 Dec 2026, 10:14 AM. You’ve been signed out on other devices.</p>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('a03')">Back to sign in</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="a09"><div class="t">03.06a Account Disabled</div><div class="scr" aria-label="03.06a Account Disabled">
+<div class="si"></div>
+<div class="ct mid" style="gap:16px">
+<span class="circ er"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+<h1 class="h1">Account disabled</h1>
+<p class="c2" style="max-width:300px">Your hub admin disabled your account on 05 Dec 2026. You can’t access operations until it’s re-enabled.</p>
+<div class="card" style="gap:0;width:100%;text-align:left"><div class="kv"><span>Employee ID</span><b>EVG-EMP-0142</b></div><div class="kv"><span>Hub admin</span><b>Nikhil Desai</b></div><div class="kv"><span>Support</span><b>+91 265 245 1200</b></div><div class="kv"><span>Reference</span><b>ACC-DIS-7781</b></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button">Call hub support</button><button class="btn t" type="button" onclick="go('a03')">Back to sign in</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="a10"><div class="t">03.06b Session Expired</div><div class="scr" aria-label="03.06b Session Expired">
+<div class="si"></div>
+<div class="ct mid" style="gap:16px">
+<span class="circ wn"><svg class="ic s36" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 2"></path></svg></span>
+<h1 class="h1">Session expired</h1>
+<p class="c2" style="max-width:300px">For security you were signed out after 12 hours. Drafts on this device are kept for 24 hours.</p>
+<div class="card" style="gap:0;width:100%;text-align:left"><div class="kv"><span>Signed out at</span><b>08 Dec, 9:02 PM</b></div><div class="kv"><span>Saved drafts</span><b>1 new ride · Rental details</b></div></div>
+</div>
+<div class="ft"><button class="btn p" type="button" onclick="go('a03')">Sign in again</button></div>
+<div class="gi"></div>
+</div>
+</section>
+<section class="pv" id="a11"><div class="t">03.07 Permissions</div><div class="scr" aria-label="03.07 Permissions">
+<div class="si"></div>
+<div class="ct c12" style="padding-top:24px">
+<div class="col" style="gap:4px"><h1 class="h1">Allow access to work faster</h1><p class="c2">Needed to capture documents, confirm you’re at your hub and alert you about due rides. You can change these later in Settings.</p></div>
+<div class="card" style="flex-direction:row;align-items:flex-start"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z M9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg></span><div class="grow col" style="gap:4px"><div class="row g8"><span class="h3">Camera</span><span class="bdg wn">Required</span></div><span class="cap c2">KYC documents, rider photos and vehicle photos.</span></div><span class="sw on"></span></div>
+<div class="card" style="flex-direction:row;align-items:flex-start"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0 M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg></span><div class="grow col" style="gap:4px"><div class="row g8"><span class="h3">Location</span><span class="bdg wn">Required</span></div><span class="cap c2">Clock-in and handovers at your assigned zone.</span></div><span class="sw on"></span></div>
+<div class="card" style="flex-direction:row;align-items:flex-start"><span class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span><div class="grow col" style="gap:4px"><div class="row g8"><span class="h3">Notifications</span><span class="bdg n">Optional</span></div><span class="cap c2">Due rides, failed payments and new tasks.</span></div><span class="sw"></span></div>
+<div class="bn in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 16v-4M12 8h.01"></path></svg><span>Camera and Location are required to dispatch rides.</span></div>
+<div class="row g8" style="justify-content:center"><button type="button" class="lnk"  type="button" onclick="go('a09')">Preview: account disabled</button><button type="button" class="lnk"  type="button" onclick="go('a10')">Preview: session expired</button></div>
+</div>
+<div class="ft"><a class="btn p" href="Home.html">Continue</a><a class="btn t" href="Home.html">Not now</a></div>
+<div class="gi"></div>
+</div>
+</section>
+</div><script>
+function go(id){var el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});el.classList.add('hit');setTimeout(function(){el.classList.remove('hit')},900);}
+if(location.hash){setTimeout(function(){go(location.hash.slice(1))},300);}
+</script><script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="vendor/DrawSVGPlugin.min.js"></script><script src="vendor/MotionPathPlugin.min.js"></script><script src="vendor/lenis.min.js"></script><script src="motion.js"></script></body></html>

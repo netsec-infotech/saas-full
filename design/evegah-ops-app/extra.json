@@ -1,0 +1,66 @@
+{
+ "launch": {
+  "view": "canvas",
+  "page": "p00"
+ },
+ "boards": {
+  "Overview.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2400,
+   "title": "Evegah Ops — overview",
+   "page": "p00"
+  },
+  "Flows.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3400,
+   "title": "User journeys & interaction patterns",
+   "page": "p14"
+  },
+  "Handoff.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 4800,
+   "title": "Handoff 1 · inventory, tokens, components",
+   "page": "p15"
+  },
+  "Handoff2.dc.html": {
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 2700,
+   "title": "Handoff 2 · validation, states, export, notes",
+   "page": "p15"
+  }
+ },
+ "notes": {
+  "t_p00": {
+   "x": 0,
+   "y": -320,
+   "text": "00 — Overview (start here)",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "p00"
+  },
+  "t_p14": {
+   "x": 0,
+   "y": -320,
+   "text": "14 — Prototype & User Flows",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "p14"
+  },
+  "t_p15": {
+   "x": 0,
+   "y": -320,
+   "text": "15 — Developer Handoff",
+   "kind": "title1",
+   "maxW": 3000,
+   "page": "p15"
+  }
+ }
+}

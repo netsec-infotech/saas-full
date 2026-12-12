@@ -1,0 +1,75 @@
+{"file":"Home","title":"Home — prototype hub","page":"p04","pageName":"04 — Employee Dashboard","flowTitle":"▶ Prototype start · Home & clock-in"}
+@@ h01 | 04.01 Home — Off Duty
+<div class="si ind"></div>
+<div class="cluster">
+<div class="row" style="padding:6px 0 2px"><a class="av" href="S04-05.dc.html" aria-label="Open profile">VJ</a><div class="grow col" style="gap:0"><span class="cap c2">Good morning</span><span class="h3">Vivek Joshi</span></div><a class="ib dotb" href="S04-04.dc.html" aria-label="Notifications, 2 unread">{ic:bell}</a></div>
+<div class="row between" style="margin:8px 0 0"><a class="pill" href="S04-06.dc.html" style="text-decoration:none">{ic:pin:s16}Gotri Zone{ic:chevron-down:s16}</a><span class="pill">Shift <span class="mono">09:00–18:00</span></span></div>
+<div style="margin-top:6px">[[ring:0|9|hours on duty · off duty now|]]</div>
+<button type="button" class="btn lime" style="margin-top:-4px" [[go:h02]]>{ic:clock}Clock-in & evaluation</button>
+</div>
+<div class="ct c12" style="padding-top:16px">
+<div class="grid2" data-rise="1"><div class="stat"><span class="cap c2">Rides dispatched</span><span class="num" data-count="36">36</span><span class="cap c3">1–31 Dec</span></div><div class="stat"><span class="cap c2">Ride due</span><span class="num cer" data-count="4062" data-pre="₹" data-inr="1">₹4,062</span><span class="cap c3">4 rides pending</span></div></div>
+[[st:Quick actions]]
+<div class="grid4" data-rise="1">
+<a class="qa" href="NewRideA.dc.html"><span class="th p">{ic:plus}</span>New ride</a>
+<a class="qa" href="Retain.dc.html"><span class="th">{ic:user-check}</span>Retain</a>
+<a class="qa" href="Extend.dc.html"><span class="th">{ic:clock}</span>Extend</a>
+<a class="qa" href="Return.dc.html"><span class="th">{ic:check}</span>Return</a>
+<a class="qa" href="Exchange.dc.html"><span class="th">{ic:swap}</span>Exchange</a>
+<a class="qa" href="S09-05.dc.html"><span class="th">{ic:zap}</span>Battery</a>
+<a class="qa" href="S11-02.dc.html"><span class="th">{ic:wrench}</span>Service</a>
+<a class="qa" href="S04-02.dc.html"><span class="th">{ic:tasks}</span>Tasks</a>
+</div>
+[[bn:in|Clock in so today’s dispatches, swaps and returns are recorded against your shift.]]
+</div>
+[[nav:Home]]
+@@ h02 | 04.10 Clock-in & Evaluation
+[[bar:Clock-in & evaluation|h01]]
+<div class="ct c12">
+<div class="card" style="padding:0;overflow:hidden;gap:0" data-rise="1"><div style="position:relative">[[map:b|100%|168px|ride]]<span class="pill lime" style="position:absolute;left:12px;bottom:12px">{ic:pin:s16}You’re at Gotri Zone hub · <span class="mono">42 m</span></span></div><div class="row between" style="padding:12px 16px"><span class="bm">Location verified</span>[[bdg:ok|Inside hub radius]]</div></div>
+<div class="card" style="flex-direction:row;align-items:center" data-rise="1"><div class="thimg lg" style="align-items:center">{ic:user:s36}</div><div class="grow col" style="gap:4px"><span class="bm">Attendance selfie</span><span class="cap c2">Captured 08:57 AM · face match <span class="mono">98%</span></span><button type="button" class="lnk" style="align-self:flex-start">Retake</button></div></div>
+[[st:Opening evaluation]]
+<div class="card p0" data-rise="1">
+<div class="li"><span class="cok">{ic:check}</span><div class="grow col" style="gap:2px"><span class="bm">Fleet count</span><span class="cap c2">49 EVs counted · matches system</span></div></div>
+<div class="li"><span class="cok">{ic:check}</span><div class="grow col" style="gap:2px"><span class="bm">Batteries on charge</span><span class="cap c2">Charging bay checked · no overheating</span></div></div>
+<div class="li"><span class="cwn">{ic:alert}</span><div class="grow col" style="gap:2px"><span class="bm">Vehicles needing attention</span><span class="cap c2">EVC6026031 brake issue reported</span></div>[[bdg:wn|1]]</div>
+</div>
+[[f:|Opening cash float (₹)|2,000|Counted at the hub cash box]]
+</div>
+<div class="ft">[[btn:p|Clock in at 08:58 AM|h03]]</div>
+@@ h03 | 04.11 Shift Started
+<div class="ct mid" style="gap:16px">
+<span class="circ ok">{ic:check:s36}</span>
+<h1 class="h1">You’re on duty</h1>
+<p class="c2" style="max-width:300px">Clocked in at 08:58 AM at Gotri Zone hub. Shift ends at 6:00 PM.</p>
+<div class="card" style="gap:0;width:100%;text-align:left">[[kv:Location|Verified · 42 m]][[kv:Selfie|Verified]][[kv:Opening float|₹2,000]][[kv:Issues flagged|1 vehicle]]</div>
+</div>
+<div class="ft">[[btn:p|Go to dashboard|h04]]</div>
+@@ h04 | 04.01b Home — On Duty (prototype hub)
+<div class="si ind"></div>
+<div class="cluster">
+<div class="row" style="padding:6px 0 2px"><a class="av" href="S04-05.dc.html" aria-label="Open profile">VJ</a><div class="grow col" style="gap:0"><span class="cap c2">Good morning</span><span class="h3">Vivek Joshi</span></div><a class="ib dotb" href="S04-04.dc.html" aria-label="Notifications, 2 unread">{ic:bell}</a></div>
+<div class="row between" style="margin:8px 0 0"><a class="pill" href="S04-06.dc.html" style="text-decoration:none">{ic:pin:s16}Gotri Zone{ic:chevron-down:s16}</a><span class="pill"><span class="livedot"></span>On duty · <span class="mono">03:42</span></span></div>
+<div style="margin-top:6px">[[ring:14|49|EVs ready to dispatch · of 49|]]</div>
+<div class="row" style="justify-content:center;gap:6px;margin-top:-6px"><span class="pill"><span class="mono">28</span> on ride</span><span class="pill"><span class="mono">0</span> charging</span><span class="pill"><span class="mono">6</span> in service</span></div>
+</div>
+<div class="ct c12 lift" style="padding-top:0">
+<a class="ctastrip" href="NewRideA.dc.html" data-rise="1"><img src="{IMG:mink}" alt="" style="width:54px;height:54px;object-fit:contain"><div class="col" style="gap:0"><span class="bm">Walk-in rider?</span><span class="cap c2">Register &amp; dispatch · ~6 min</span></div><span class="go">New ride{ic:arrow-right:s16}</span></a>
+<div class="grid4" data-rise="1">
+<a class="qa" href="Retain.dc.html"><span class="th">{ic:user-check}</span>Retain</a>
+<a class="qa" href="Extend.dc.html"><span class="th">{ic:clock}</span>Extend</a>
+<a class="qa" href="Return.dc.html"><span class="th p">{ic:check}</span>Return</a>
+<a class="qa" href="Exchange.dc.html"><span class="th">{ic:swap}</span>Exchange</a>
+<a class="qa" href="S09-05.dc.html"><span class="th">{ic:zap}</span>Battery</a>
+<a class="qa" href="S11-02.dc.html"><span class="th">{ic:wrench}</span>Service</a>
+<a class="qa" href="S04-02.dc.html"><span class="th">{ic:tasks}</span>Tasks</a>
+<button type="button" class="qa" style="font:inherit;cursor:pointer" [[go:h02]]><span class="th">{ic:calendar}</span>Shift</button>
+</div>
+<div class="grid3" data-rise="1"><div class="stat"><span class="cap c2">Ride due</span><span class="h2 cer" data-count="4062" data-pre="₹" data-inr="1">₹4,062</span><span class="cap c3">4 rides</span></div><div class="stat"><span class="cap c2">Swaps</span><span class="h2" data-count="12">12</span><span class="cap c3">this month</span></div><div class="stat"><span class="cap c2">Returns</span><span class="h2" data-count="13">13</span><span class="cap c3">inspected</span></div></div>
+[[st:Due & overdue rides|Manage returns]]
+<a class="ride" href="Return.dc.html" data-rise="1">[[map:a|76px|76px|ride]]<div class="grow col" style="gap:0"><div class="row between"><span class="bm">Meena Parmar</span>[[bdg:er|14D late]]</div><span class="cap c3 mono">EVR-2026-11-19-NR-008</span><div class="rm"><span>Vehicle</span><span>Package</span><span>Due</span><b>EVC6026046</b><b>Offer</b><b class="cer">₹3,615</b></div></div></a>
+<a class="ride" href="Return.dc.html" data-rise="1">[[map:c|76px|76px]]<div class="grow col" style="gap:0"><div class="row between"><span class="bm">Ravi Solanki</span>[[bdg:er|16H late]]</div><span class="cap c3 mono">EVR-2026-12-06-NR-001</span><div class="rm"><span>Vehicle</span><span>Package</span><span>Due</span><b>EVK6026048</b><b>Daily</b><b class="cer">₹177</b></div></div></a>
+[[st:Hub batteries]]
+<div class="card" data-rise="1" style="gap:8px"><div class="row between"><span class="bm">31 of 49 charged above 80%</span><span class="mono cok">63%</span></div>[[cells:63|]]</div>
+</div>
+[[nav:Home]]

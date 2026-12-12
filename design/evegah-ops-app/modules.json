@@ -1,0 +1,695 @@
+[
+ {
+  "file": "Auth.dc.html",
+  "page": "p03",
+  "pageName": "03 — Authentication & Onboarding",
+  "title": "Authentication & Onboarding flow",
+  "flowTitle": "▶ Flow · Splash → login → permissions",
+  "row": 0,
+  "size": 18812,
+  "wraps": [
+   {
+    "file": "S03-01.dc.html",
+    "title": "03.01 Splash"
+   },
+   {
+    "file": "S03-02.dc.html",
+    "title": "03.02 Welcome"
+   },
+   {
+    "file": "S03-03.dc.html",
+    "title": "03.03 Login"
+   },
+   {
+    "file": "S03-03b.dc.html",
+    "title": "03.03b Login — Error"
+   },
+   {
+    "file": "S03-04.dc.html",
+    "title": "03.04 Forgot Password"
+   },
+   {
+    "file": "S03-04b.dc.html",
+    "title": "03.04b Verify OTP"
+   },
+   {
+    "file": "S03-05.dc.html",
+    "title": "03.05 Reset Password"
+   },
+   {
+    "file": "S03-05b.dc.html",
+    "title": "03.05b Password Updated"
+   },
+   {
+    "file": "S03-06a.dc.html",
+    "title": "03.06a Account Disabled"
+   },
+   {
+    "file": "S03-06b.dc.html",
+    "title": "03.06b Session Expired"
+   },
+   {
+    "file": "S03-07.dc.html",
+    "title": "03.07 Permissions"
+   }
+  ]
+ },
+ {
+  "file": "Home.dc.html",
+  "page": "p04",
+  "pageName": "04 — Employee Dashboard",
+  "title": "Home — prototype hub",
+  "flowTitle": "▶ Prototype start · Home & clock-in",
+  "row": 0,
+  "size": 22001,
+  "wraps": [
+   {
+    "file": "S04-01.dc.html",
+    "title": "04.01 Home — Off Duty"
+   },
+   {
+    "file": "S04-10.dc.html",
+    "title": "04.10 Clock-in & Evaluation"
+   },
+   {
+    "file": "S04-11.dc.html",
+    "title": "04.11 Shift Started"
+   },
+   {
+    "file": "S04-01b.dc.html",
+    "title": "04.01b Home — On Duty (prototype hub)"
+   }
+  ]
+ },
+ {
+  "file": "Dashboard.dc.html",
+  "page": "p04",
+  "pageName": "04 — Employee Dashboard",
+  "title": "Employee Dashboard screens",
+  "flowTitle": "▶ Flow · Tasks, activity, notifications, zone, search",
+  "row": 0,
+  "size": 29657,
+  "wraps": [
+   {
+    "file": "S04-02.dc.html",
+    "title": "04.02 Today’s Tasks"
+   },
+   {
+    "file": "S04-03.dc.html",
+    "title": "04.03 Recent Activities"
+   },
+   {
+    "file": "S04-04.dc.html",
+    "title": "04.04 Notifications"
+   },
+   {
+    "file": "S04-05.dc.html",
+    "title": "04.05 Employee Profile (quick sheet)"
+   },
+   {
+    "file": "S04-06.dc.html",
+    "title": "04.06 Zone Selection"
+   },
+   {
+    "file": "S04-07.dc.html",
+    "title": "04.07 Global Search"
+   },
+   {
+    "file": "S04-08.dc.html",
+    "title": "04.08 Search — No Results"
+   },
+   {
+    "file": "S04-09.dc.html",
+    "title": "04.09 Home — Offline / Loading"
+   }
+  ]
+ },
+ {
+  "file": "NewRideA.dc.html",
+  "page": "p05",
+  "pageName": "05 — New Ride",
+  "title": "New Ride — steps 1–4",
+  "flowTitle": "▶ Flow · New Ride steps 1–4 (rider, OTP, KYC, vehicle)",
+  "row": 0,
+  "size": 37212,
+  "wraps": [
+   {
+    "file": "S05-01.dc.html",
+    "title": "05.01 New Ride Landing"
+   },
+   {
+    "file": "S05-02.dc.html",
+    "title": "05.02 Rider Details"
+   },
+   {
+    "file": "S05-02a.dc.html",
+    "title": "05.02a Rider Details — Validation Errors"
+   },
+   {
+    "file": "S05-02b.dc.html",
+    "title": "05.02b Duplicate Rider Found"
+   },
+   {
+    "file": "S05-03.dc.html",
+    "title": "05.03 Mobile Verification"
+   },
+   {
+    "file": "S05-03b.dc.html",
+    "title": "05.03b Mobile Verified"
+   },
+   {
+    "file": "S05-04.dc.html",
+    "title": "05.04 Identity / KYC Verification"
+   },
+   {
+    "file": "S05-05.dc.html",
+    "title": "05.05 DigiLocker Verification"
+   },
+   {
+    "file": "S05-06.dc.html",
+    "title": "05.06 Document Upload"
+   },
+   {
+    "file": "S05-07.dc.html",
+    "title": "05.07 Vehicle Selection"
+   },
+   {
+    "file": "S05-08.dc.html",
+    "title": "05.08 Vehicle Details"
+   },
+   {
+    "file": "S05-21.dc.html",
+    "title": "05.21 Cancel Registration (dialog)"
+   }
+  ]
+ },
+ {
+  "file": "NewRideB.dc.html",
+  "page": "p05",
+  "pageName": "05 — New Ride",
+  "title": "New Ride — steps 5–8",
+  "flowTitle": "▶ Flow · New Ride steps 5–8 (plan, agreement, photos, payment)",
+  "row": 0,
+  "size": 20136,
+  "wraps": [
+   {
+    "file": "S05-09.dc.html",
+    "title": "05.09 Rental Plan Selection"
+   },
+   {
+    "file": "S05-10.dc.html",
+    "title": "05.10 Rental Agreement"
+   },
+   {
+    "file": "S05-11.dc.html",
+    "title": "05.11 Digital Signature"
+   },
+   {
+    "file": "S05-12.dc.html",
+    "title": "05.12 Rider Photo Capture"
+   },
+   {
+    "file": "S05-13.dc.html",
+    "title": "05.13 Vehicle Condition Photos"
+   },
+   {
+    "file": "S05-14.dc.html",
+    "title": "05.14 Payment Details"
+   },
+   {
+    "file": "S05-15.dc.html",
+    "title": "05.15 Payment Processing"
+   },
+   {
+    "file": "S05-16.dc.html",
+    "title": "05.16 Payment Success"
+   },
+   {
+    "file": "S05-17.dc.html",
+    "title": "05.17 Payment Failure"
+   }
+  ]
+ },
+ {
+  "file": "NewRideC.dc.html",
+  "page": "p05",
+  "pageName": "05 — New Ride",
+  "title": "New Ride — review, success, invoice",
+  "flowTitle": "▶ Flow · New Ride review → success → invoice",
+  "row": 0,
+  "size": 11626,
+  "wraps": [
+   {
+    "file": "S05-18.dc.html",
+    "title": "05.18 Registration Review"
+   },
+   {
+    "file": "S05-19.dc.html",
+    "title": "05.19 Registration Success"
+   },
+   {
+    "file": "S05-20.dc.html",
+    "title": "05.20 Invoice Preview"
+   },
+   {
+    "file": "S05-20b.dc.html",
+    "title": "05.20b Invoice Sharing"
+   },
+   {
+    "file": "S05-20c.dc.html",
+    "title": "05.20c Invoice Shared"
+   }
+  ]
+ },
+ {
+  "file": "Retain.dc.html",
+  "page": "p06",
+  "pageName": "06 — Retain Ride",
+  "title": "Retain Ride flow",
+  "flowTitle": "▶ Flow · Retain Ride",
+  "row": 0,
+  "size": 21816,
+  "wraps": [
+   {
+    "file": "S06-01.dc.html",
+    "title": "06.01 Retain Ride Landing"
+   },
+   {
+    "file": "S06-02.dc.html",
+    "title": "06.02 Search Existing Rider"
+   },
+   {
+    "file": "S06-03.dc.html",
+    "title": "06.03 Rider Details"
+   },
+   {
+    "file": "S06-04.dc.html",
+    "title": "06.04 Previous Rental History"
+   },
+   {
+    "file": "S06-05.dc.html",
+    "title": "06.05 Retention Details"
+   },
+   {
+    "file": "S06-06.dc.html",
+    "title": "06.06 Payment Details"
+   },
+   {
+    "file": "S06-06b.dc.html",
+    "title": "06.06b Confirm Payment (dialog)"
+   },
+   {
+    "file": "S06-07.dc.html",
+    "title": "06.07 Retention Confirmation"
+   },
+   {
+    "file": "S06-03b.dc.html",
+    "title": "06.03b Rider Not Eligible"
+   }
+  ]
+ },
+ {
+  "file": "Extend.dc.html",
+  "page": "p07",
+  "pageName": "07 — Extend Ride",
+  "title": "Extend Ride flow",
+  "flowTitle": "▶ Flow · Extend Ride",
+  "row": 0,
+  "size": 16863,
+  "wraps": [
+   {
+    "file": "S07-01.dc.html",
+    "title": "07.01 Extend Ride Landing"
+   },
+   {
+    "file": "S07-02.dc.html",
+    "title": "07.02 Search Active Rental"
+   },
+   {
+    "file": "S07-03.dc.html",
+    "title": "07.03 Rental Details"
+   },
+   {
+    "file": "S07-04.dc.html",
+    "title": "07.04 Select Extension Period"
+   },
+   {
+    "file": "S07-05.dc.html",
+    "title": "07.05 Extension Charges"
+   },
+   {
+    "file": "S07-06.dc.html",
+    "title": "07.06 Payment Screen"
+   },
+   {
+    "file": "S07-06b.dc.html",
+    "title": "07.06b Payment Processing"
+   },
+   {
+    "file": "S07-06c.dc.html",
+    "title": "07.06c Payment Failed"
+   },
+   {
+    "file": "S07-07.dc.html",
+    "title": "07.07 Extension Success"
+   }
+  ]
+ },
+ {
+  "file": "Exchange.dc.html",
+  "page": "p08",
+  "pageName": "08 — Exchange Ride",
+  "title": "Exchange Ride flow",
+  "flowTitle": "▶ Flow · Exchange Ride",
+  "row": 0,
+  "size": 22501,
+  "wraps": [
+   {
+    "file": "S08-01.dc.html",
+    "title": "08.01 Exchange Ride Landing"
+   },
+   {
+    "file": "S08-02.dc.html",
+    "title": "08.02 Search Existing Rental"
+   },
+   {
+    "file": "S08-03.dc.html",
+    "title": "08.03 Existing Vehicle Details"
+   },
+   {
+    "file": "S08-04.dc.html",
+    "title": "08.04 Old Vehicle Inspection"
+   },
+   {
+    "file": "S08-05.dc.html",
+    "title": "08.05 Old Vehicle Photos"
+   },
+   {
+    "file": "S08-06.dc.html",
+    "title": "08.06 Replacement Vehicle Selection"
+   },
+   {
+    "file": "S08-07.dc.html",
+    "title": "08.07 New Vehicle Details"
+   },
+   {
+    "file": "S08-08.dc.html",
+    "title": "08.08 Payment / Additional Charges"
+   },
+   {
+    "file": "S08-09.dc.html",
+    "title": "08.09 Exchange Confirmation"
+   }
+  ]
+ },
+ {
+  "file": "Return.dc.html",
+  "page": "p08r",
+  "pageName": "08b — Return Ride & Settlement",
+  "title": "Return Ride & Settlement flow",
+  "flowTitle": "▶ Flow · Return Ride & Settlement",
+  "row": 0,
+  "size": 23434,
+  "wraps": [
+   {
+    "file": "S08R-01.dc.html",
+    "title": "08R.01 Return Ride Landing"
+   },
+   {
+    "file": "S08R-02.dc.html",
+    "title": "08R.02 Ride Summary"
+   },
+   {
+    "file": "S08R-03.dc.html",
+    "title": "08R.03 Vehicle Checklist"
+   },
+   {
+    "file": "S08R-04.dc.html",
+    "title": "08R.04 Return Photos"
+   },
+   {
+    "file": "S08R-05.dc.html",
+    "title": "08R.05 Admin Settlement"
+   },
+   {
+    "file": "S08R-05b.dc.html",
+    "title": "08R.05b Settlement — Rider Owes"
+   },
+   {
+    "file": "S08R-06.dc.html",
+    "title": "08R.06 Awaiting Admin Approval"
+   },
+   {
+    "file": "S08R-07.dc.html",
+    "title": "08R.07 Return Confirmed"
+   }
+  ]
+ },
+ {
+  "file": "Battery.dc.html",
+  "page": "p09",
+  "pageName": "09 — Battery Management",
+  "title": "Battery Management flow",
+  "flowTitle": "▶ Flow · Battery Management & Swap",
+  "row": 0,
+  "size": 33612,
+  "wraps": [
+   {
+    "file": "S09-01.dc.html",
+    "title": "09.01 Battery Dashboard"
+   },
+   {
+    "file": "S09-02.dc.html",
+    "title": "09.02 Battery Inventory"
+   },
+   {
+    "file": "S09-03.dc.html",
+    "title": "09.03 Search Battery"
+   },
+   {
+    "file": "S09-04.dc.html",
+    "title": "09.04 Battery Details"
+   },
+   {
+    "file": "S09-05.dc.html",
+    "title": "09.05 Battery Swap Landing"
+   },
+   {
+    "file": "S09-06.dc.html",
+    "title": "09.06 Select Vehicle"
+   },
+   {
+    "file": "S09-07.dc.html",
+    "title": "09.07 Current Battery Details"
+   },
+   {
+    "file": "S09-08.dc.html",
+    "title": "09.08 Replacement Battery Selection"
+   },
+   {
+    "file": "S09-09.dc.html",
+    "title": "09.09 Battery Condition Inspection"
+   },
+   {
+    "file": "S09-10.dc.html",
+    "title": "09.10 Swap Confirmation"
+   },
+   {
+    "file": "S09-11.dc.html",
+    "title": "09.11 Swap Success"
+   },
+   {
+    "file": "S09-12.dc.html",
+    "title": "09.12 Battery Swap History"
+   }
+  ]
+ },
+ {
+  "file": "Vehicles.dc.html",
+  "page": "p10",
+  "pageName": "10 — Vehicle Management",
+  "title": "Vehicle Management flow",
+  "flowTitle": "▶ Flow · Vehicle Management",
+  "row": 0,
+  "size": 29941,
+  "wraps": [
+   {
+    "file": "S10-01.dc.html",
+    "title": "10.01 Vehicle Dashboard"
+   },
+   {
+    "file": "S10-02.dc.html",
+    "title": "10.02 Vehicle Inventory"
+   },
+   {
+    "file": "S10-03.dc.html",
+    "title": "10.03 Vehicle Search"
+   },
+   {
+    "file": "S10-04.dc.html",
+    "title": "10.04 Vehicle Details"
+   },
+   {
+    "file": "S10-05.dc.html",
+    "title": "10.05 Vehicle Registration"
+   },
+   {
+    "file": "S10-06.dc.html",
+    "title": "10.06 Vehicle Status"
+   },
+   {
+    "file": "S10-07.dc.html",
+    "title": "10.07 Vehicle Inspection"
+   },
+   {
+    "file": "S10-08.dc.html",
+    "title": "10.08 Vehicle Condition Photos"
+   },
+   {
+    "file": "S10-09.dc.html",
+    "title": "10.09 Vehicle Assignment"
+   },
+   {
+    "file": "S10-10.dc.html",
+    "title": "10.10 Vehicle History"
+   }
+  ]
+ },
+ {
+  "file": "Maintenance.dc.html",
+  "page": "p11",
+  "pageName": "11 — Maintenance",
+  "title": "Vehicle Maintenance flow",
+  "flowTitle": "▶ Flow · Vehicle Maintenance",
+  "row": 0,
+  "size": 27998,
+  "wraps": [
+   {
+    "file": "S11-01.dc.html",
+    "title": "11.01 Maintenance Dashboard"
+   },
+   {
+    "file": "S11-02.dc.html",
+    "title": "11.02 Maintenance Request Landing"
+   },
+   {
+    "file": "S11-03.dc.html",
+    "title": "11.03 Search Vehicle"
+   },
+   {
+    "file": "S11-04.dc.html",
+    "title": "11.04 Vehicle Details"
+   },
+   {
+    "file": "S11-05.dc.html",
+    "title": "11.05 Maintenance Issue Selection"
+   },
+   {
+    "file": "S11-06.dc.html",
+    "title": "11.06 Issue Description"
+   },
+   {
+    "file": "S11-07.dc.html",
+    "title": "11.07 Photo Upload"
+   },
+   {
+    "file": "S11-08.dc.html",
+    "title": "11.08 Maintenance Priority"
+   },
+   {
+    "file": "S11-09.dc.html",
+    "title": "11.09 Submit Maintenance Request"
+   },
+   {
+    "file": "S11-10.dc.html",
+    "title": "11.10 Maintenance Request Details"
+   },
+   {
+    "file": "S11-11.dc.html",
+    "title": "11.11 Maintenance Status"
+   },
+   {
+    "file": "S11-12.dc.html",
+    "title": "11.12 Maintenance History"
+   }
+  ]
+ },
+ {
+  "file": "Transactions.dc.html",
+  "page": "p12",
+  "pageName": "12 — Transactions & Invoices",
+  "title": "Transactions & Invoices flow",
+  "flowTitle": "▶ Flow · Transactions & Invoices",
+  "row": 0,
+  "size": 20193,
+  "wraps": [
+   {
+    "file": "S12-01.dc.html",
+    "title": "12.01 Transaction Dashboard"
+   },
+   {
+    "file": "S12-02.dc.html",
+    "title": "12.02 Transaction History"
+   },
+   {
+    "file": "S12-03.dc.html",
+    "title": "12.03 Transaction Details"
+   },
+   {
+    "file": "S12-04.dc.html",
+    "title": "12.04 Payment Status"
+   },
+   {
+    "file": "S12-05.dc.html",
+    "title": "12.05 Invoice List"
+   },
+   {
+    "file": "S12-06.dc.html",
+    "title": "12.06 Invoice Preview"
+   },
+   {
+    "file": "S12-07.dc.html",
+    "title": "12.07 Invoice Sharing"
+   }
+  ]
+ },
+ {
+  "file": "Profile.dc.html",
+  "page": "p13",
+  "pageName": "13 — Profile & Settings",
+  "title": "Profile & Settings flow",
+  "flowTitle": "▶ Flow · Profile & Settings",
+  "row": 0,
+  "size": 20375,
+  "wraps": [
+   {
+    "file": "S13-01.dc.html",
+    "title": "13.01 Employee Profile"
+   },
+   {
+    "file": "S13-02.dc.html",
+    "title": "13.02 Employee Information"
+   },
+   {
+    "file": "S13-03.dc.html",
+    "title": "13.03 Assigned Zone"
+   },
+   {
+    "file": "S13-04.dc.html",
+    "title": "13.04 Notification Preferences"
+   },
+   {
+    "file": "S13-05.dc.html",
+    "title": "13.05 App Settings"
+   },
+   {
+    "file": "S13-06.dc.html",
+    "title": "13.06 Help and Support"
+   },
+   {
+    "file": "S13-07.dc.html",
+    "title": "13.07 Logout Confirmation"
+   }
+  ]
+ }
+]

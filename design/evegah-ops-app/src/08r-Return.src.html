@@ -1,0 +1,107 @@
+{"file":"Return","title":"Return Ride & Settlement flow","page":"p08r","pageName":"08b — Return Ride & Settlement","flowTitle":"▶ Flow · Return Ride & Settlement"}
+@@ rt01 | 08R.01 Return Ride Landing
+[[bar:Return & operations|@Home]]
+<div class="ct c12">
+<div class="seg2"><button type="button" class="on">Return vehicle</button><a href="Extend.dc.html" style="flex:1;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:500 13px var(--font);color:var(--t2);text-decoration:none">Extend ride</a><a href="Exchange.dc.html" style="flex:1;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:500 13px var(--font);color:var(--t2);text-decoration:none">Exchange</a></div>
+[[step:1/4|Select active ride]]
+<div class="box" style="height:48px;border-radius:999px">{ic:search}<input aria-label="Search active ride" placeholder="Search ride ID, rider, mobile or vehicle">{ic:scan}</div>
+[[chips:0|Active · 18|Due today · 2|Overdue · 4]]
+<button type="button" class="card" style="text-align:left;font:inherit;cursor:pointer" [[go:rt02]]><div class="row"><span class="thimg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">Ravi Solanki</span><span class="cap c2 ell">EVR-2026-12-06-NR-001 · EVK6026048</span></div>[[bdg:er|16H late]]</div><div class="meta"><div><span>Package</span><b>Daily</b></div><div><span>Due</span><b>₹177</b></div><div><span>Deposit</span><b>₹2,000</b></div></div></button>
+<div class="card"><div class="row"><span class="thimg"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">Ankit Jain</span><span class="cap c2 ell">EVR-2026-12-01-NR-002 · EVC6026037</span></div>[[bdg:wn|Due today]]</div><div class="meta"><div><span>Package</span><b>Weekly</b></div><div><span>Due</span><b>₹0</b></div><div><span>Deposit</span><b>₹2,000</b></div></div></div>
+<div class="card"><div class="row"><span class="thimg"><img src="{IMG:pro}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3">Meena Parmar</span><span class="cap c2 ell">EVR-2026-11-19-NR-008 · EVC6026046</span></div>[[bdg:er|14D late]]</div><div class="meta"><div><span>Package</span><b>Offer</b></div><div><span>Due</span><b>₹3,615</b></div><div><span>Deposit</span><b>₹2,000</b></div></div></div>
+</div>
+@@ rt02 | 08R.02 Ride Summary
+<div class="si ind"></div>
+<div class="cluster" style="padding:6px 20px 22px">
+<div class="ab"><button type="button" class="ib" aria-label="Cancel" [[go:rt01]]>{ic:x:s24}</button><span class="t">Return ride</span>[[bdg:er|Overdue]]</div>
+<div style="position:relative">[[map:c|100%|150px|ride]]<span class="pill lime" style="position:absolute;left:10px;top:10px">{ic:pin:s16}Back at Gotri hub</span></div>
+<div class="row between" style="margin-top:12px"><div class="col" style="gap:2px"><span class="h3">Ravi Solanki</span><span class="cap c2 mono">EVR-2026-12-06-NR-001</span></div><div class="col" style="gap:0;text-align:right"><span class="mega mono" style="font-size:30px;line-height:34px">16h 12m</span><span class="cap c2">late</span></div></div>
+</div>
+<div class="ct c12" style="padding-top:16px">
+[[step:1/4|Select active ride]]
+<div class="card" style="flex-direction:row;align-items:center" data-rise="1"><span class="thimg lg"><img src="{IMG:mink}" alt=""></span><div class="grow col" style="gap:2px"><span class="h3 mono">EVK6026048</span><span class="cap c2">Evegah King · Daily · ₹299</span><span class="cap c2">Battery out <span class="mono">BAT-48V-0233</span></span></div></div>
+<div class="card" style="gap:0" data-rise="1">[[kv:Dispatched|06 Dec, 10:56 PM]][[kv:Expected return|07 Dec, 10:56 PM]][[kv:Late fee so far|₹177]][[kv:Pay-later swaps|₹0]][[kv:Deposit held|₹2,000]]</div>
+</div>
+<div class="ft">[[btn:p|Start 26-point checklist|rt03]]</div>
+@@ rt03 | 08R.03 Vehicle Checklist
+[[close:Return ride|rt01]]
+[[step:2/4|Vehicle checklist]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">26-point inspection</h2><p class="c2">EVK6026048 · 24 of 26 checked · 2 issues</p></div>
+<div class="card p0">
+<div class="li"><span class="cok">{ic:check}</span><span class="grow bm">Body & frame</span><span class="cap c2">6 / 6 OK</span><span class="c3">{ic:chevron-down}</span></div>
+<div class="li"><span class="cok">{ic:check}</span><span class="grow bm">Brakes & tyres</span><span class="cap c2">5 / 5 OK</span><span class="c3">{ic:chevron-down}</span></div>
+<div class="li"><span class="cer">{ic:alert}</span><span class="grow bm">Lights & electricals</span><span class="cap cer">1 issue</span><span class="c3">{ic:chevron-down}</span></div>
+</div>
+<div class="card" style="gap:0;border-color:var(--pri)"><div class="row between" style="padding-bottom:6px"><span class="bm">Accessories & documents</span><span class="cap cer">1 issue · 2 pending</span></div>
+<div class="li"><span class="grow">Helmet</span><div class="seg2" style="padding:2px;width:132px"><button type="button">OK</button><button type="button" class="on" style="background:var(--erb);color:var(--ert)">Missing</button></div></div>
+<div class="li" style="padding-top:0;border:0"><span class="grow cap cer">Penalty ₹500 · photo evidence required</span></div>
+<div class="li"><span class="grow">Keys (2)</span><div class="seg2" style="padding:2px;width:132px"><button type="button" class="on">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow cer bm">Mirrors *</span><div class="seg2" style="padding:2px;width:132px;border-color:var(--er)"><button type="button">OK</button><button type="button">Issue</button></div></div>
+<div class="li"><span class="grow cer bm">Phone holder *</span><div class="seg2" style="padding:2px;width:132px;border-color:var(--er)"><button type="button">OK</button><button type="button">Issue</button></div></div>
+</div>
+<div class="grid2">[[f:|Odometer (km)|4,318|Out: 4,207]][[f:ok|Battery SOC|22%|BAT-0233 scanned]]</div>
+<p class="hint cer row g4">{ic:alert:s16}Mark Mirrors and Phone holder to continue</p>
+</div>
+<div class="ft">[[btn:off|Continue to photos]]<button type="button" class="lnk tc" [[go:rt04]]>Prototype: continue with checklist complete</button></div>
+@@ rt04 | 08R.04 Return Photos
+[[close:Return ride|rt01]]
+[[step:2/4|Vehicle checklist]]
+<div class="ct c12">
+<div class="col"><h2 class="h2">Return photos</h2><p class="c2">Capture all 6 angles clearly, plus evidence for each issue. 7 of 8 done.</p></div>
+<div class="grid2">
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Front</p></div>
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Back</p></div>
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Left</p></div>
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Right</p></div>
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Odometer</p></div>
+<div><div class="slot done">{ic:image:s28}</div><p class="cap2"><span class="cok">{ic:check:s16}</span>Battery & SOC</p></div>
+<div><div class="slot done" style="border:2px solid var(--er)">{ic:image:s28}</div><p class="cap2 cer"><span>{ic:alert:s16}</span>Evidence · headlight</p></div>
+<div><div class="slot">{ic:camera:s28}Add evidence</div><p class="cap2">Evidence · helmet missing</p></div>
+</div>
+</div>
+<div class="ft">[[btn:p|Continue to settlement|rt05]]</div>
+@@ rt05 | 08R.05 Admin Settlement
+[[close:Return ride|rt01]]
+[[step:3/4|Admin settlement]]
+<div class="ct c12">
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Settlement</h3>[[kv:Deposit held|₹2,000]]<div class="kv"><span>Late fee · 16 h</span><b class="cer">− ₹177</b></div><div class="kv"><span>Headlight cracked</span><b class="cer">− ₹350</b></div><div class="kv"><span>Helmet missing</span><b class="cer">− ₹500</b></div>[[kv:Pay-later battery swaps|₹0]][[tot:Refund to rider|₹973]]</div>
+[[st:Refund to]]
+<div class="card p0">[[opt:r|1|UPI · ravi.s@okaxis|Verified on dispatch]][[opt:r|0|Cash at hub|Paid after approval]]</div>
+<div class="card p0"><div class="li"><div class="grow col" style="gap:2px"><span class="bm">Urgent priority</span><span class="cap c2">Rider is waiting at the hub</span></div><span class="sw on"></span></div></div>
+[[bn:wn|Deposit refunds go to the Super Admin for OTP / master-password sign-off. The rider is notified when it’s approved.]]
+<button type="button" class="lnk" style="align-self:flex-start" [[go:rt08]]>Preview: dues exceed deposit</button>
+</div>
+<div class="ft">[[btn:p|Submit for admin approval|rt06]]</div>
+@@ rt08 | 08R.05b Settlement — Rider Owes
+[[close:Return ride|rt01]]
+[[step:3/4|Admin settlement]]
+<div class="ct c12">
+<div class="card" style="gap:0"><h3 class="h3" style="margin-bottom:6px">Settlement · EVR-2026-11-19-NR-008</h3>[[kv:Deposit held|₹2,000]]<div class="kv"><span>Late fee · 14 days 10 h</span><b class="cer">− ₹3,615</b></div><div class="kv"><span>Rear panel scratch</span><b class="cer">− ₹450</b></div>[[tot:Rider owes|₹2,065]]</div>
+[[bn:er|Dues exceed the deposit. Collect ₹2,065 before the return can be closed.]]
+[[st:Collect via]]
+<div class="card p0">[[opt:r|1|ICICI UPI QR]][[opt:r|0|PayU QR]][[opt:r|0|Cash]]</div>
+</div>
+<div class="ft">[[btn:p|Collect ₹2,065|rt06]][[btn:o|Back to refund example|rt05]]</div>
+@@ rt06 | 08R.06 Awaiting Admin Approval
+[[bar:Settlement|rt05]]
+<div class="ct c12">
+<span class="tag">Prototype state · Super Admin approval</span>
+<div class="col" style="align-items:center;gap:8px;padding:8px 0"><span class="circ wn">{ic:clock:s36}</span><h2 class="h2">Waiting for approval</h2><p class="c2 tc" style="max-width:300px">Refund ₹973 to Ravi Solanki · urgent · submitted 11:42 AM</p></div>
+<div class="card"><div class="tl">
+<div class="it"><span class="dot ok">{ic:check:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Inspection & photos submitted</span><span class="cap c2">11:41 AM · 8 photos</span></div></div>
+<div class="it"><span class="dot cur">{ic:shield:s16}</span><div class="grow col" style="gap:2px"><span class="bm">Super Admin review</span><span class="cap cwn">Urgent · usually under 10 min</span></div></div>
+<div class="it"><span class="dot">{ic:rupee:s16}</span><div class="grow col" style="gap:2px"><span class="bm c2">Refund released</span></div></div>
+</div></div>
+[[bn:in|The vehicle is already marked “Returned” and moved to charging. You can leave this screen; you’ll get a notification.]]
+</div>
+<div class="ft h2b">[[btn:o|Simulate rejection|rt05]][[btn:p|Simulate approval|rt07]]</div>
+@@ rt07 | 08R.07 Return Confirmed
+<div class="ct mid" style="gap:12px">
+<span class="circ ok">{ic:check:s36}</span>
+<h1 class="d1">Return confirmed</h1>
+<p class="c2" style="max-width:290px"><span class="mono">EVK6026048</span> is back at Gotri hub and charging.</p>
+<div class="card" style="width:100%;gap:6px;align-items:center" data-rise="1"><span class="cap c2">Refunded to Ravi Solanki</span><span class="mega" data-count="973" data-pre="₹" data-inr="1">₹973</span><span class="cap c3">UPI · approved 11:49 AM</span></div>
+<div class="card" style="gap:0;width:100%;text-align:left" data-rise="1">[[kv:Deposit held|₹2,000]][[kv:Deductions|₹1,027]][[kv:Vehicle|Charging → Available]]</div>
+</div>
+<div class="ft">[[btn:p|Share settlement receipt|@Transactions]][[btn:o|Back to home|@Home]]</div>
