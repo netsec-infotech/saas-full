@@ -23,8 +23,8 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
   const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
-    // Exclude login page from guard
-    if (pathname === '/login') {
+    // Exclude login page and the staff app (it has its own sign-in) from guard
+    if (pathname === '/login' || pathname === '/staff' || pathname.startsWith('/staff/')) {
       setAuthorized(true);
       return;
     }
@@ -82,7 +82,7 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
   }, [pathname, router]);
 
   // Prevent flashing of unauthorized content
-  if (!authorized && pathname !== '/login') {
+  if (!authorized && pathname !== '/login' && !pathname.startsWith('/staff')) {
     return <div style={{ height: '100vh', width: '100vw', background: '#F8F9FF' }} />;
   }
 
