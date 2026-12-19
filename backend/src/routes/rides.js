@@ -980,7 +980,7 @@ router.get('/active', async (req, res) => {
       WHERE LOWER(TRIM(COALESCE(r.status, ''))) IN ('active ride', 'retain ride', 'extended', 'extend', 'active')
       ${zoneClause}
       ${searchClause}
-      ORDER BY COALESCE(r.rental_start_date, r.created_at) DESC
+      ORDER BY COALESCE(r.rental_start_date, r.created_at) DESC, r.created_at DESC
       LIMIT 150
     `;
     const dbRes = await db.query(query, params);
@@ -1056,14 +1056,14 @@ router.get('/active/:identifier', async (req, res) => {
       FROM renters r
       LEFT JOIN vehicles v ON (v.code = r.vehicle_id OR v.registration_number = r.vehicle_id)
       LEFT JOIN batteries b ON (b.battery_id = r.battery_id OR b.id::text = r.battery_id)
-      WHERE r.status = 'Active Ride'
+      WHERE LOWER(TRIM(COALESCE(r.status, ''))) IN ('active ride', 'retain ride', 'extended', 'extend', 'active')
         AND (
           (r.mobile LIKE $1 AND $1 != '')
           OR r.vehicle_id = $2
           OR v.registration_number = $2
           OR r.id::text = $2
         )
-      ORDER BY r.rental_start_date DESC
+      ORDER BY r.rental_start_date DESC, r.created_at DESC
       LIMIT 1
     `;
 

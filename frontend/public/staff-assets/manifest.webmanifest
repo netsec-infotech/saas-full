@@ -1,0 +1,16 @@
+{
+  "name": "Evegah Staff",
+  "short_name": "Evegah Staff",
+  "description": "Evegah employee operations: rides, batteries, fleet and shifts.",
+  "id": "/staff",
+  "start_url": "/staff",
+  "scope": "/staff",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F3F9",
+  "theme_color": "#1E124A",
+  "icons": [
+    { "src": "/staff-assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/staff-assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
