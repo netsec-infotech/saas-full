@@ -4,7 +4,7 @@ import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import Sidebar from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
-import { api } from "@/lib/api";
+import { api, getBaseUrl } from "@/lib/api";
 import { Doughnut } from "react-chartjs-2";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 
@@ -425,9 +425,27 @@ export default function BatterySwapPage() {
                   ✓ Swap {successSwap.swap_id} completed ({successSwap.old_battery_id || "Old"} → {successSwap.new_battery_id})
                   {paymentMode === "Pay Later" ? ` • ₹${swapCharge} added to Return Settlement` : ""}
                 </span>
-                <Link href="/battery/swap-history" style={{ color: "#047857", textDecoration: "underline" }}>
-                  Open Swap History
-                </Link>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                  <a
+                    href={`${getBaseUrl()}/receipts/${encodeURIComponent(successSwap.swap_id)}?type=batteryswap`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      padding: "6px 12px",
+                      borderRadius: 8,
+                      background: "#065F46",
+                      color: "#FFFFFF",
+                      textDecoration: "none",
+                      fontSize: 12,
+                      fontWeight: 700,
+                    }}
+                  >
+                    📄 Download Swap Receipt
+                  </a>
+                  <Link href="/battery/swap-history" style={{ color: "#047857", textDecoration: "underline" }}>
+                    Open Swap History
+                  </Link>
+                </div>
               </div>
             )}
 

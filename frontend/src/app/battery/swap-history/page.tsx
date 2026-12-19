@@ -3,7 +3,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import Sidebar from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
-import { api } from "@/lib/api";
+import { api, getBaseUrl } from "@/lib/api";
 
 const SWAP_HISTORY_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -308,18 +308,19 @@ export default function BatterySwapHistoryPage() {
                       <th>Payment Mode</th>
                       <th>Status</th>
                       <th>Date &amp; Time</th>
+                      <th>Receipt</th>
                     </tr>
                   </thead>
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan={10} style={{ textAlign: "center", padding: 36, color: "#64748B", fontWeight: 600 }}>
+                        <td colSpan={11} style={{ textAlign: "center", padding: 36, color: "#64748B", fontWeight: 600 }}>
                           Loading battery swap records...
                         </td>
                       </tr>
                     ) : paged.length === 0 ? (
                       <tr>
-                        <td colSpan={10} style={{ textAlign: "center", padding: 36, color: "#94A3B8", fontWeight: 600 }}>
+                        <td colSpan={11} style={{ textAlign: "center", padding: 36, color: "#94A3B8", fontWeight: 600 }}>
                           No battery swap records found in {activeZone}.
                         </td>
                       </tr>
@@ -380,6 +381,27 @@ export default function BatterySwapHistoryPage() {
                                     minute: "2-digit",
                                   })
                                 : "—"}
+                            </td>
+                            <td>
+                              <a
+                                href={`${getBaseUrl()}/receipts/${encodeURIComponent(s.swap_id || s.id)}?type=batteryswap`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{
+                                  display: "inline-block",
+                                  padding: "4px 10px",
+                                  borderRadius: 6,
+                                  background: "#ECFDF5",
+                                  border: "1px solid #A7F3D0",
+                                  color: "#065F46",
+                                  fontSize: 11.5,
+                                  fontWeight: 700,
+                                  textDecoration: "none",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                Receipt
+                              </a>
                             </td>
                           </tr>
                         );

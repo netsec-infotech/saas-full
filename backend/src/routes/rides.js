@@ -1232,25 +1232,37 @@ router.post('/extend', async (req, res) => {
       }
     }
 
-    // 3. Compute New Return Date
-    const currentReturn = renter?.return_date ? new Date(renter.return_date) : new Date();
+    // 3. Compute Extension Start (= original ride return_date) and New Return Date (preserving exact time-of-day)
+    const extStartDate = renter?.return_date ? new Date(renter.return_date) : new Date();
     const addDays = parseInt(extension_days || 0, 10);
     const addHours = parseInt(extension_hours || 0, 10);
 
-    let newReturnDate = new Date(currentReturn.getTime());
+    const extEndDate = new Date(extStartDate.getTime());
     if (addDays > 0) {
-      newReturnDate.setDate(newReturnDate.getDate() + addDays);
+      extEndDate.setDate(extEndDate.getDate() + addDays);
     } else if (addHours > 0) {
-      newReturnDate.setTime(newReturnDate.getTime() + addHours * 60 * 60 * 1000);
+      extEndDate.setTime(extEndDate.getTime() + addHours * 60 * 60 * 1000);
     } else {
-      newReturnDate.setDate(newReturnDate.getDate() + 1);
+      extEndDate.setDate(extEndDate.getDate() + 1);
     }
 
-    const durationText = addDays > 0 ? `${addDays} Day(s)` : `${addHours || 2} Hour(s)`;
-    const carriedDepAmt = deposit_carry_forward ? parseFloat(carried_deposit || renter?.deposit || 0) : 0;
+    const durationText = addDays > 0
+      ? `${addDays} ${addDays === 1 ? 'Day' : 'Days'}`
+      : `${addHours || 1} ${(addHours || 1) === 1 ? 'Hour' : 'Hours'}`;
+    const carriedDepAmt = deposit_carry_forward !== false ? parseFloat(carried_deposit || renter?.deposit || 0) : 0;
+    const newDepositAmt = deposit_carry_forward !== false ? 0 : parseFloat(req.body.new_deposit || req.body.deposit || 0);
+    const totalPayableExt = addAmt + newDepositAmt;
+    const originalRideRef = renter?.ride_id || (renter?.id ? String(renter.id) : '');
+    const extNotes = [
+      originalRideRef ? `Original Ride Ref: ${originalRideRef}` : '',
+      `Extension: ${durationText}`,
+      carriedDepAmt > 0 ? `Deposit Carried Forward: ₹${carriedDepAmt.toFixed(2)}` : '',
+      reason ? `Reason: ${reason}` : '',
+      notes || ''
+    ].filter(Boolean).join(' | ');
     const extPurpose = carriedDepAmt > 0
-      ? `Extend Ride (+${durationText}) | Deposit Carried Forward: ₹${carriedDepAmt.toFixed(2)}`
-      : `Extend Ride (+${durationText})`;
+      ? `Extend Ride (${durationText}) | Deposit Carried Forward: ₹${carriedDepAmt.toFixed(2)}`
+      : `Extend Ride (${durationText})`;
 
     const isCash = String(payment_method || '').toLowerCase().includes('cash');
     let cashVoucher = req.body.cash_voucher_number || req.body.cash_voucher_no || null;
@@ -1259,17 +1271,46 @@ router.post('/extend', async (req, res) => {
       cashVoucher = `CSH-VCHR-${todayStr}-${Math.floor(1000 + Math.random() * 9000)}`;
     }
     const finalTxnId = transaction_id || cashVoucher || company_qr_utr || `EXT-${Date.now().toString().slice(-6)}`;
+    let extRideId = finalTxnId;
+    let extInsertedId = null;
 
-    // 4. Update Database Records
+    // 4. Create a NEW Extend Ride segment row (keeps original ride dates & charges intact!)
     try {
-      await db.query(`
-        UPDATE renters 
-        SET total = total + $1,
-            rent = rent + $1,
-            return_date = $2,
-            status = 'Extended'
-        WHERE (mobile LIKE $3 AND mobile != '') OR vehicle_id = $4
-      `, [addAmt, newReturnDate, `%${cleanMob}%`, resolvedVeh]);
+      const riderCode = renter?.rider_id || await resolveOrCreateRiderId(mobile || cleanMob);
+      extRideId = await generateNextRideId('ER');
+      const extPackageName = req.body.package_name || renter?.package_name || `Extend Ride (${durationText})`;
+      const resolvedZone = renter?.zone || req.body.zone || '';
+      const resolvedPm = isCash ? 'Cash' : (String(payment_method || '').toLowerCase().includes('qr') ? 'Company QR' : (payment_method || 'PayU'));
+
+      const insExt = await db.query(`
+        INSERT INTO renters (
+          rider_id, ride_id, rider_name, mobile, email, date_of_birth, gender, address, present_address,
+          aadhaar_number, emergency_contact_name, emergency_contact_phone,
+          vehicle_id, battery_id, package_name,
+          rental_start_date, return_date, status, rent, deposit, total,
+          zone, avatar_url, additional_notes, payment_mode, kyc_status, booking_source, created_at
+        )
+        VALUES (
+          $1, $2, $3, $4, $5, $6, $7, $8, $9,
+          $10, $11, $12,
+          $13, $14, $15,
+          $16, $17, 'Extended', $18, $19, $20,
+          $21, $22, $23, $24, COALESCE($25, 'Verified'), 'Extend Ride', NOW()
+        )
+        RETURNING id, ride_id
+      `, [
+        riderCode, extRideId, resolvedName, mobile || cleanMob,
+        renter?.email || null, renter?.date_of_birth || null, renter?.gender || null,
+        renter?.address || null, renter?.present_address || renter?.address || null,
+        renter?.aadhaar_number || null, renter?.emergency_contact_name || null, renter?.emergency_contact_phone || null,
+        resolvedVeh, renter?.battery_id || null, extPackageName,
+        extStartDate, extEndDate, addAmt, newDepositAmt, totalPayableExt,
+        resolvedZone, renter?.avatar_url || null, extNotes, resolvedPm, renter?.kyc_status || 'Verified'
+      ]);
+      if (insExt.rows[0]) {
+        extInsertedId = insExt.rows[0].id;
+        extRideId = insExt.rows[0].ride_id || extRideId;
+      }
 
       if (resolvedVeh) {
         await db.query(`
@@ -1279,16 +1320,7 @@ router.post('/extend', async (req, res) => {
         `, [resolvedName, resolvedVeh]);
       }
 
-      await db.query(`
-        UPDATE reservations
-        SET fare = fare + $1,
-            total_payable = total_payable + $1,
-            transaction_id = COALESCE($2, transaction_id),
-            payment_mode = $3,
-            payment_status = 'Paid',
-            status = 'Extended'
-        WHERE (mobile LIKE $4 AND mobile != '') OR vehicle_number = $5
-      `, [addAmt, finalTxnId, isCash ? 'Cash' : (payment_method || 'PayU'), `%${cleanMob}%`, resolvedVeh]).catch(() => {});
+      const newReturnDate = extEndDate;
 
       // Increment coupon usage if applied
       if (coupon_code) {
@@ -1362,6 +1394,7 @@ router.post('/extend', async (req, res) => {
       await delByPattern('reservations:*');
       await delByPattern('vehicles:*');
       await delByPattern('renters:*');
+      await delByPattern('rides:*');
       await delByPattern('stats:*');
     } catch (dbErr) {
       console.warn('DB extend ride error:', dbErr.message);
@@ -1371,29 +1404,35 @@ router.post('/extend', async (req, res) => {
     sendWhatsAppReceipt({
       mobile: mobile || cleanMob,
       name: resolvedName,
-      invoice_no: finalTxnId,
+      invoice_no: extRideId || finalTxnId,
       invoice_date: fmtDDMMYYYY(),
-      plan: `Ride Extended (+${durationText})`,
-      amount: addAmt.toFixed(2),
-      receipt_url: `/api/receipts/${encodeURIComponent(finalTxnId)}`
+      plan: `Ride Extended (${durationText})`,
+      amount: totalPayableExt.toFixed(2),
+      receipt_url: `/api/receipts/${encodeURIComponent(extRideId || finalTxnId)}?type=extend`
     }).catch(() => {});
 
     res.json({
       status: 'success',
-      message: `Ride extended successfully by ${durationText}! New return date: ${fmtDDMMYYYY(newReturnDate)}`,
+      message: `Ride extended successfully by ${durationText}! New segment: ${fmtDDMMYYYY(extStartDate)} → ${fmtDDMMYYYY(extEndDate)}`,
       data: {
+        id: extInsertedId,
+        ride_id: extRideId,
+        original_ride_id: originalRideRef || null,
         rider_name: resolvedName,
         mobile: cleanMob,
         vehicle_id: resolvedVeh,
+        extension_start_date: extStartDate.toISOString(),
+        new_return_date: extEndDate.toISOString(),
         additional_fare: addAmt,
+        new_deposit: newDepositAmt,
         carried_deposit: carriedDepAmt,
+        total_payable: totalPayableExt,
         coupon_code: coupon_code || null,
         coupon_discount: parseFloat(coupon_discount || 0),
         payment_method: payment_method || 'PayU',
         transaction_id: finalTxnId,
-        receipt_id: finalTxnId,
-        receipt_url: `/api/receipts/${encodeURIComponent(finalTxnId)}`,
-        new_return_date: newReturnDate.toISOString(),
+        receipt_id: extRideId || finalTxnId,
+        receipt_url: `/api/receipts/${encodeURIComponent(extRideId || finalTxnId)}?type=extend`,
         status: 'Extended'
       }
     });

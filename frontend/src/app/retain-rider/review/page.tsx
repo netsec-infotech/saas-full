@@ -556,7 +556,7 @@ export default function RetainRiderReviewPage() {
             </p>
             <div className="modal-actions">
               <a
-                href={`${getBaseUrl()}/receipts/${encodeURIComponent(confirmedRideId)}`}
+                href={`${getBaseUrl()}/receipts/${encodeURIComponent(confirmedRideId)}?type=retain`}
                 target="_blank"
                 rel="noreferrer"
                 className="modal-wa-btn"
