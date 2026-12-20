@@ -308,6 +308,7 @@ export default function RetainRiderDocumentsPage() {
   const initials = riderName.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase() || 'RR';
 
   const [kycDocsList, setKycDocsList] = useState<{ name: string; note: string; url: string; kind: string; status: string }[]>([]);
+  const [loadingDocs, setLoadingDocs] = useState(false);
   const [previewDoc, setPreviewDoc] = useState<{ name: string; url: string } | null>(null);
   const [otherDocData, setOtherDocData] = useState<string>(() => {
     if (typeof window !== 'undefined') return localStorage.getItem('evegah_retain_doc_other') || '';
@@ -319,29 +320,53 @@ export default function RetainRiderDocumentsPage() {
   });
 
   useEffect(() => {
-    if (!riderPhone) return;
-    api.get(`/renters/profile?mobile=${encodeURIComponent(riderPhone)}`)
+    if (!riderPhone && (!riderId || riderId === '—') && !riderName) return;
+    const qs = new URLSearchParams();
+    if (riderPhone) qs.set('mobile', riderPhone);
+    if (riderId && riderId !== '—') qs.set('id', riderId);
+    if (riderName && riderName !== 'Returning Rider') qs.set('name', riderName);
+    qs.set('forceRefresh', 'true');
+
+    setLoadingDocs(true);
+    api.get(`/renters/documents?${qs.toString()}`)
       .then((res: any) => {
-        const docs = res?.data?.documents || res?.documents || [];
-        if (Array.isArray(docs) && docs.length > 0) {
-          const mapped = docs.map((d: any) => {
-            const rawUrl = String(d.url || d.file_url || '');
-            const fullUrl = rawUrl.startsWith('http') || rawUrl.startsWith('data:')
-              ? rawUrl
-              : (rawUrl ? `${getBaseUrl().replace(/\/api$/, '')}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}` : '');
-            return {
-              name: d.file_name || d.title || d.kind || 'KYC Document',
-              note: d.kind || 'Verified Document',
-              url: fullUrl,
-              kind: d.kind || '',
-              status: d.status || 'Verified',
-            };
+        const data = res?.data || res || {};
+        const flat: any[] = [];
+        if (Array.isArray(data.folders)) {
+          data.folders.forEach((f: any) => {
+            if (Array.isArray(f.documents)) {
+              f.documents.forEach((d: any) => flat.push({ ...d, folder_name: f.folder_name }));
+            }
           });
-          setKycDocsList(mapped);
         }
+        if (Array.isArray(data.documents)) {
+          flat.push(...data.documents);
+        }
+        const uniqueMap = new Map<string, any>();
+        flat.forEach((d: any) => {
+          const rawUrl = String(d.file_path || d.url || d.file_url || '');
+          if (!rawUrl) return;
+          const fullUrl = rawUrl.startsWith('http') || rawUrl.startsWith('data:')
+            ? rawUrl
+            : `${getBaseUrl().replace(/\/api$/, '')}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
+          const key = `${d.doc_name || d.file_name || d.kind || 'doc'}|${fullUrl.slice(-60)}`;
+          if (!uniqueMap.has(key)) {
+            uniqueMap.set(key, {
+              name: d.doc_name || d.file_name || d.title || d.kind || 'KYC Document',
+              note: d.ocr_number ? `${d.type || d.folder_name || 'Verified'} • ${d.ocr_number}` : (d.type || d.folder_name || d.kind || 'Verified Document'),
+              url: fullUrl,
+              kind: d.type || d.kind || '',
+              status: d.status || 'Verified',
+            });
+          }
+        });
+        setKycDocsList(Array.from(uniqueMap.values()));
       })
-      .catch(() => {});
-  }, [riderPhone]);
+      .catch(() => {
+        setKycDocsList([]);
+      })
+      .finally(() => setLoadingDocs(false));
+  }, [riderPhone, riderId, riderName]);
 
   const handleOtherDocUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -414,38 +439,106 @@ export default function RetainRiderDocumentsPage() {
                   <div className="nr-card-body">
                     <h2 style={{ fontSize: 18, fontWeight: 700, color: '#111827', margin: '0 0 4px' }}>Documents</h2>
                     <p style={{ fontSize: 13, color: '#6B7280', margin: '0 0 18px' }}>KYC documents are already on file. Add new vehicle photos if needed.</p>
-                    <div className="rr-kyc-section">
-                      <div className="rr-kyc-ic-wrap"><IShield /></div>
+                    <div className="rr-kyc-section" style={kycDocsList.length === 0 && !loadingDocs ? { background: '#FFFBEB', borderColor: '#FDE68A' } : undefined}>
+                      <div className="rr-kyc-ic-wrap" style={kycDocsList.length === 0 && !loadingDocs ? { background: '#D97706' } : undefined}><IShield /></div>
                       <div>
-                        <div className="rr-kyc-title">KYC Verified — Documents on File</div>
-                        <div className="rr-kyc-sub">All KYC documents for {riderName} are verified. No re-upload required.</div>
+                        <div className="rr-kyc-title" style={kycDocsList.length === 0 && !loadingDocs ? { color: '#92400E' } : undefined}>
+                          {loadingDocs
+                            ? 'Loading Documents on File...'
+                            : kycDocsList.length > 0
+                            ? 'KYC Documents Verified — On File'
+                            : 'No Previously Uploaded KYC Documents Found'}
+                        </div>
+                        <div className="rr-kyc-sub" style={kycDocsList.length === 0 && !loadingDocs ? { color: '#B45309' } : undefined}>
+                          {loadingDocs
+                            ? `Checking stored documents for ${riderName}...`
+                            : kycDocsList.length > 0
+                            ? `Showing only available uploaded documents for ${riderName}.`
+                            : `No stored documents were returned for ${riderName}. You can still capture vehicle photos or attach optional documents below.`}
+                        </div>
                         <div className="rr-kyc-meta-row">
-                          <div className="rr-kyc-meta"><ICal /> Verified on File</div>
-                          <span className="rr-kyc-detail-badge"><ICheck s={11} /> 5 Documents Verified</span>
+                          <div className="rr-kyc-meta"><ICal /> Live Backend Records</div>
+                          <span className="rr-kyc-detail-badge" style={kycDocsList.length === 0 && !loadingDocs ? { background: '#FEF3C7', color: '#B45309' } : undefined}>
+                            <ICheck s={11} /> {kycDocsList.length} Document{kycDocsList.length === 1 ? '' : 's'} on File
+                          </span>
                         </div>
                       </div>
                     </div>
-                    <div className="rr-sec-hdr"><IFile /> KYC Documents</div>
-                    <div className="rr-sec-sub">Existing documents from previous registration</div>
+                    <div className="rr-sec-hdr"><IFile /> Available KYC Documents</div>
+                    <div className="rr-sec-sub">Only previously uploaded documents from the rider&apos;s registration are shown</div>
                     <div style={{ marginBottom: 24 }}>
-                      {(kycDocsList.length > 0 ? kycDocsList : KYC_DOCS.map(d => ({ ...d, url: '', kind: d.name, status: 'Verified' }))).map((d, idx) => (
-                        <div key={`${d.name}-${idx}`} className="rr-doc-row">
-                          <div className="rr-doc-left">
-                            <div className="rr-doc-ic"><IFile /></div>
-                            <div><div className="rr-doc-name">{d.name}</div><div className="rr-doc-note">{d.note}</div></div>
-                          </div>
-                          <div className="rr-doc-right">
-                            <span className="rr-status-badge rr-status-ok"><ICheck s={11} /> {d.status || 'Verified'}</span>
-                            <button
-                              type="button"
-                              className="rr-view-btn"
-                              onClick={() => setPreviewDoc({ name: d.name, url: d.url })}
-                            >
-                              <IEye /> View
-                            </button>
-                          </div>
+                      {loadingDocs ? (
+                        <div style={{ padding: '18px 16px', borderRadius: 10, border: '1px solid #E2E8F0', background: '#F8FAFC', fontSize: 13, color: '#64748B', textAlign: 'center' }}>
+                          Loading uploaded documents...
                         </div>
-                      ))}
+                      ) : kycDocsList.length === 0 ? (
+                        <div style={{ padding: '20px 16px', borderRadius: 10, border: '1.5px dashed #CBD5E1', background: '#F8FAFC', fontSize: 13, color: '#64748B', textAlign: 'center' }}>
+                          No previously uploaded KYC documents found for this rider.
+                        </div>
+                      ) : (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
+                          {kycDocsList.map((d, idx) => {
+                            const isPdf = d.url.toLowerCase().includes('.pdf') || d.url.startsWith('data:application/pdf');
+                            return (
+                              <div
+                                key={`${d.name}-${idx}`}
+                                style={{
+                                  border: '1.5px solid #E2E8F0',
+                                  borderRadius: 12,
+                                  overflow: 'hidden',
+                                  background: '#FFFFFF',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                }}
+                              >
+                                <div
+                                  onClick={() => setPreviewDoc({ name: d.name, url: d.url })}
+                                  style={{
+                                    height: 128,
+                                    background: '#F8FAFC',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    cursor: 'pointer',
+                                    overflow: 'hidden',
+                                    borderBottom: '1px solid #F1F5F9',
+                                  }}
+                                >
+                                  {isPdf ? (
+                                    <div style={{ textAlign: 'center', color: '#2A195C' }}>
+                                      <IFile />
+                                      <div style={{ fontSize: 11, fontWeight: 700, marginTop: 4 }}>PDF Document</div>
+                                    </div>
+                                  ) : (
+                                    <img
+                                      src={d.url}
+                                      alt={d.name}
+                                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                    />
+                                  )}
+                                </div>
+                                <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
+                                  <div style={{ fontSize: 12.5, fontWeight: 700, color: '#111827', lineHeight: 1.3 }}>{d.name}</div>
+                                  <div style={{ fontSize: 11, color: '#64748B', flex: 1 }}>{d.note}</div>
+                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
+                                    <span className="rr-status-badge rr-status-ok" style={{ padding: '2px 8px', fontSize: 10.5 }}>
+                                      <ICheck s={10} /> {d.status || 'Verified'}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      className="rr-view-btn"
+                                      style={{ padding: '4px 10px', fontSize: 11.5 }}
+                                      onClick={() => setPreviewDoc({ name: d.name, url: d.url })}
+                                    >
+                                      <IEye /> View
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                     <div className="rr-sec-hdr"><ICar /> Vehicle Photos</div>
                     <div className="rr-sec-sub">Upload current vehicle images for this ride ({uploadedCount} of 6 uploaded)</div>
@@ -591,21 +684,28 @@ export default function RetainRiderDocumentsPage() {
                         <div style={{ fontSize: 12, color: '#6B7280' }}>{riderId}</div>
                       </div>
                     </div>
-                    {[{ l: 'KYC Status', v: <span style={{ background: '#DCFCE7', color: '#16A34A', borderRadius: 5, fontSize: 11, fontWeight: 700, padding: '2px 8px' }}>Verified</span> }, { l: 'Last Ride', v: '18 May 2024' }].map(r => (
+                    {[
+                      { l: 'Mobile', v: riderPhone ? `+91 ${riderPhone}` : '—' },
+                      { l: 'Documents Found', v: <span style={{ background: kycDocsList.length > 0 ? '#DCFCE7' : '#FEF3C7', color: kycDocsList.length > 0 ? '#16A34A' : '#B45309', borderRadius: 5, fontSize: 11, fontWeight: 700, padding: '2px 8px' }}>{kycDocsList.length} on file</span> },
+                    ].map(r => (
                       <div key={r.l} className="nr-rp-row"><span className="nr-rp-label">{r.l}</span><span className="nr-rp-val">{r.v}</span></div>
                     ))}
                   </div>
                 </div>
                 <div className="nr-rp-card">
-                  <div className="nr-rp-hdr"><div style={{ color: '#2A195C', display: 'flex' }}><IFile /></div><div className="nr-rp-title">Document Checklist</div></div>
+                  <div className="nr-rp-hdr"><div style={{ color: '#2A195C', display: 'flex' }}><IFile /></div><div className="nr-rp-title">Available Documents</div></div>
                   <div style={{ padding: '8px 0' }}>
-                    {CHECKLIST.map((item) => (
-                      <div key={item} className="nr-checklist-row">
+                    {kycDocsList.map((doc, idx) => (
+                      <div key={`${doc.name}-${idx}`} className="nr-checklist-row">
                         <div className="nr-cl-check"><ICheck s={11} /></div>
-                        <span style={{ flex: 1 }}>{item}</span>
-                        {item === 'Vehicle Images' && <span style={{ fontSize: 11, color: '#2A195C', fontWeight: 700 }}>{uploadedCount}/6</span>}
+                        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc.name}</span>
                       </div>
                     ))}
+                    <div className="nr-checklist-row">
+                      <div className="nr-cl-check" style={uploadedCount === 0 ? { background: '#F1F5F9', color: '#94A3B8' } : undefined}><ICheck s={11} /></div>
+                      <span style={{ flex: 1 }}>Vehicle Images</span>
+                      <span style={{ fontSize: 11, color: uploadedCount > 0 ? '#16A34A' : '#94A3B8', fontWeight: 700 }}>{uploadedCount}/6</span>
+                    </div>
                   </div>
                 </div>
                 <div className="nr-rp-card">

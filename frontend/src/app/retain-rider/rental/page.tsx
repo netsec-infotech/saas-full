@@ -379,7 +379,7 @@ export default function RetainRiderRentalPage() {
     d.setDate(d.getDate() + 1);
     return formatLocalDate(d);
   });
-  const [returnTime, setReturnTime] = useState('08:00 PM');
+  const [returnTime, setReturnTime] = useState(getCurrentTimeFormatted());
   const [totalDays, setTotalDays] = useState(1);
 
   const computePlannedDrop = (startDateStr: string, startTimeStr: string, pkg: any) => {
@@ -436,7 +436,7 @@ export default function RetainRiderRentalPage() {
     } else {
       dropDateObj.setDate(dropDateObj.getDate() + daysToAdd);
       calculatedDate = formatLocalDate(dropDateObj);
-      calculatedTime = '08:00 PM';
+      calculatedTime = startTimeStr || getCurrentTimeFormatted();
     }
 
     return { calculatedDate, calculatedTime };
@@ -1025,14 +1025,30 @@ export default function RetainRiderRentalPage() {
                             />
                             <span className="nr-inp-wrap-ic"><ICal s={14} /></span>
                           </div>
-                          <div className="nr-inp-wrap" style={{ width: 130 }}>
+                          <div className="nr-inp-wrap" style={{ width: 138 }}>
                             <input
-                              type="text"
+                              type="time"
                               className="nr-inp"
-                              value={startTime}
-                              onChange={e => setStartTime(e.target.value)}
+                              value={(() => {
+                                const m = String(startTime || '').match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+                                if (!m) return '09:00';
+                                let h = parseInt(m[1], 10);
+                                const min = m[2];
+                                const ap = (m[3] || '').toUpperCase();
+                                if (ap === 'PM' && h !== 12) h += 12;
+                                if (ap === 'AM' && h === 12) h = 0;
+                                return `${String(h).padStart(2, '0')}:${min}`;
+                              })()}
+                              onChange={e => {
+                                const val = e.target.value;
+                                if (!val) return;
+                                const [hhStr, mmStr] = val.split(':');
+                                let h = parseInt(hhStr, 10);
+                                const ap = h >= 12 ? 'PM' : 'AM';
+                                h = h % 12 || 12;
+                                setStartTime(`${String(h).padStart(2, '0')}:${mmStr} ${ap}`);
+                              }}
                             />
-                            <span className="nr-inp-wrap-ic"><IClock s={13} /></span>
                           </div>
                         </div>
                       </div>

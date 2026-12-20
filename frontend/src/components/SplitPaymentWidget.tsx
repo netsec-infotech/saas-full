@@ -312,11 +312,13 @@ export default function SplitPaymentWidget({
           gap: 14,
           flexWrap: 'wrap',
         }}>
-          <img
-            src="/company-qr.jpg"
-            alt="Evegah Company QR"
-            style={{ width: 120, height: 120, objectFit: 'contain', borderRadius: 8, border: '1px solid #CBD5E1', background: '#FFF' }}
-          />
+          <div style={{ padding: 8, borderRadius: 10, border: '1.5px solid #BFDBFE', background: '#FFFFFF', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <QRCodeSVG
+              value={`upi://pay?pa=evegah@icici&pn=Evegah%20Mobility&am=${encodeURIComponent(qr.toFixed(2))}&cu=INR&tn=${encodeURIComponent('Evegah Rental Payment')}`}
+              size={112}
+            />
+            <span style={{ fontSize: 10.5, fontWeight: 700, color: '#059669', marginTop: 4 }}>Scan to pay ₹{qr.toFixed(2)} (UPI QR)</span>
+          </div>
           <div style={{ flex: 1, minWidth: 180 }}>
             <div style={{ fontSize: 12.5, fontWeight: 800, color: '#1D4ED8' }}>
               Company QR Portion: ₹{qr.toFixed(2)}

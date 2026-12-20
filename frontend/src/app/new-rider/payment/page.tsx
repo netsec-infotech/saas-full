@@ -750,12 +750,16 @@ function MethodDetail({
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#EFF6FF', color: '#1D4ED8', padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 700, marginBottom: 12 }}>
         EVEGAH ICICI COMPANY QR
       </div>
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
-        <img
-          src="/evegah-icici-qr.jpg"
-          alt="Evegah ICICI Bank QR Code"
-          style={{ width: 220, height: 'auto', borderRadius: 12, border: '1px solid #CBD5E1', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
-        />
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+        <div style={{ padding: 12, borderRadius: 12, border: '1.5px solid #CBD5E1', background: '#FFFFFF', boxShadow: '0 4px 12px rgba(0,0,0,0.06)' }}>
+          <QRCodeSVG
+            value={`upi://pay?pa=evegah@icici&pn=Evegah%20Mobility&am=${encodeURIComponent(totalPayable.toFixed(2))}&cu=INR&tn=${encodeURIComponent('New Ride Payment')}`}
+            size={180}
+          />
+        </div>
+        <div style={{ fontSize: 12.5, fontWeight: 700, color: '#059669', marginTop: 8 }}>
+          Scan to pay ₹{totalPayable.toFixed(2)} (UPI QR)
+        </div>
       </div>
       <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>
         Amount to Pay: ₹{totalPayable.toFixed(2)} <span style={{ fontSize: 11, fontWeight: 600, color: '#16A34A' }}>(Inclusive of GST)</span>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import { api } from '@/lib/api';
+import { QRCodeSVG } from 'qrcode.react';
 import { formatDateTimeDDMMYYYY } from '@/utils/dateFormat';
 import SplitPaymentWidget, {
   SplitPaymentValues,
@@ -246,23 +247,24 @@ export default function ExtendRidePage() {
       .finally(() => setLoadingPackages(false));
   }, [selectedRide]);
 
-  // Live KPIs computed from backend transactions
+  // Live KPIs unified with /rentals and /vehicles/active (GET /api/rides/active)
   const kpis = useMemo(() => {
     const now = Date.now();
     const todayStr = new Date().toISOString().slice(0, 10);
-    const active = allTx.filter(t => ['Active', 'Extended', 'Retained'].includes(t.rental_status)).length;
+    const ACTIVE_STATUSES = ['active', 'overdue', 'extended', 'retained'];
+    const active = activeRides.length;
     const todayExt = allTx.filter(t =>
-      (t.rental_status === 'Extended' || String(t.ride_id || '').includes('-EX-')) &&
-      String(t.start_date || t.created_at || '').slice(0, 10) === todayStr
+      (t.is_extension || t.rental_status === 'Extended' || String(t.ride_id || '').includes('-ER-') || String(t.ride_id || '').includes('-EX-')) &&
+      String(t.booking_date || t.start_date || t.created_at || '').slice(0, 10) === todayStr
     ).length;
     const upcoming24h = allTx.filter(t => {
-      if (!['Active', 'Extended', 'Retained'].includes(t.rental_status) || !t.scheduled_return_date) return false;
+      if (!ACTIVE_STATUSES.includes(String(t.rental_status || '').toLowerCase()) || !t.scheduled_return_date) return false;
       const diff = new Date(t.scheduled_return_date).getTime() - now;
       return diff > 0 && diff <= 24 * 3600 * 1000;
     }).length;
-    const overdue = allTx.filter(t => t.rental_status === 'Overdue').length;
+    const overdue = allTx.filter(t => String(t.rental_status || '').toLowerCase() === 'overdue').length;
     return { active, todayExt, upcoming24h, overdue };
-  }, [allTx]);
+  }, [activeRides, allTx]);
 
   const filteredRides = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -759,13 +761,16 @@ export default function ExtendRidePage() {
 
                     {paymentMode === 'CompanyQR' && (
                       <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap', padding: 16, borderRadius: 12, border: '1.5px solid #BFDBFE', background: '#EFF6FF' }}>
-                        <img
-                          src="/company-qr.jpg"
-                          alt="Evegah Company QR"
-                          style={{ width: 170, height: 170, objectFit: 'contain', borderRadius: 10, border: '2px solid #FFFFFF', background: '#FFFFFF', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
-                        />
+                        <div style={{ padding: 10, borderRadius: 12, border: '2px solid #FFFFFF', background: '#FFFFFF', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                          <QRCodeSVG
+                            value={`upi://pay?pa=evegah@icici&pn=Evegah%20Mobility&am=${encodeURIComponent(totalPayable.toFixed(2))}&cu=INR&tn=${encodeURIComponent(`Extend Ride ${selectedRide?.ride_id || selectedRide?.vehicle_id || ''}`)}`}
+                            size={150}
+                          />
+                          <span style={{ fontSize: 11.5, fontWeight: 800, color: '#059669', marginTop: 6 }}>Scan to pay ₹{totalPayable.toFixed(2)} (UPI QR)</span>
+                        </div>
                         <div style={{ flex: 1, minWidth: 220, display: 'grid', gap: 10 }}>
-                          <div style={{ fontWeight: 800, color: '#2A195C', fontSize: 15 }}>Scan Company QR to Pay ₹{totalPayable.toFixed(2)}</div>
+                          <div style={{ fontWeight: 800, color: '#2A195C', fontSize: 15 }}>Scan ICICI UPI QR to Pay ₹{totalPayable.toFixed(2)}</div>
+                          <div style={{ fontSize: 12, color: '#475569' }}>UPI ID: <strong>evegah@icici</strong> • Merchant: Evegah Mobility</div>
                           <input className="fr-input" placeholder="Enter UPI / UTR Reference Number *" value={qrUtr} onChange={e => setQrUtr(e.target.value)} />
                           <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
                             <input type="checkbox" checked={qrConfirmed} onChange={e => setQrConfirmed(e.target.checked)} style={{ width: 16, height: 16, accentColor: '#2A195C' }} />

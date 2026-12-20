@@ -163,7 +163,7 @@ router.get('/super-admin', async (req, res) => {
       `, resvParams).catch(() => ({ rows: [] })),
       db.query(`
         SELECT 
-          COUNT(CASE WHEN status IN ('Active Ride', 'Confirmed', 'Active') THEN 1 END) as active,
+          COUNT(CASE WHEN LOWER(TRIM(COALESCE(status, ''))) IN ('active', 'in ride', 'active ride', 'ongoing', 'confirmed', 'retain ride', 'retained', 'extend', 'extended', 'extend ride', 'exchange', 'exchanged', 'vehicle exchange') THEN 1 END) as active,
           COUNT(CASE WHEN status IN ('Payment Due', 'Overdue') THEN 1 END) as past_due,
           COUNT(CASE WHEN status = 'Cancelled' THEN 1 END) as canceled,
           COUNT(CASE WHEN status = 'Completed' THEN 1 END) as completed
@@ -822,8 +822,8 @@ router.get('/zone-admin', async (req, res) => {
       db.query(`SELECT COUNT(*) as total FROM vehicles ${zoneVehClause ? zoneVehClause + " AND vehicle_status IN ('In Ride', 'Active')" : "WHERE vehicle_status IN ('In Ride', 'Active')"}`, zoneParams),
       // Active reservations in ride (strictly active, NOT Upcoming/Confirmed)
       db.query(`SELECT COUNT(*) as total FROM reservations WHERE status IN ('Active', 'In Ride', 'Active Ride', 'Ongoing') ${zoneResvClause}`, zoneParams),
-      // Active renters in ride (canonical Active Ride count matching Renters page)
-      db.query(`SELECT COUNT(*) as total FROM renters WHERE status IN ('Active', 'In Ride', 'Active Ride', 'Ongoing') ${zoneRenterClause}`, zoneParams),
+      // Active renters in ride (New + Retain + Extend + Exchange — canonical on-road count)
+      db.query(`SELECT COUNT(*) as total FROM renters WHERE LOWER(TRIM(COALESCE(status, ''))) IN ('active', 'in ride', 'active ride', 'ongoing', 'retain ride', 'retained', 'extend', 'extended', 'extend ride', 'exchange', 'exchanged', 'vehicle exchange') ${zoneRenterClause}`, zoneParams),
       // Total Fleet EVs
       db.query(`SELECT COUNT(*) as total FROM vehicles ${zoneVehClause}`, zoneParams),
       // Available Batteries
@@ -946,7 +946,7 @@ router.get('/zone-admin', async (req, res) => {
       `, zoneParams),
 
       // Interactive Dropdown KPI Tables:
-      // 1. Active Rides List (canonical Active Ride matching Renters page)
+      // 1. Active Rides List (New + Retain + Extend + Exchange — canonical on-road list)
       db.query(`
         SELECT 
           r.id::text,
@@ -962,13 +962,18 @@ router.get('/zone-admin', async (req, res) => {
           COALESCE(r.deposit, 0) as deposit,
           COALESCE(NULLIF(r.total, 0), r.rent, 0) as amount,
           r.created_at,
-          'Active Ride' as status,
-          'Subscription' as ride_type
+          COALESCE(NULLIF(TRIM(r.status), ''), 'Active Ride') as status,
+          CASE
+            WHEN LOWER(COALESCE(r.status, '')) LIKE '%retain%' OR UPPER(COALESCE(r.ride_id, '')) LIKE '%-RR-%' THEN 'Retain Ride'
+            WHEN LOWER(COALESCE(r.status, '')) LIKE '%extend%' OR UPPER(COALESCE(r.ride_id, '')) LIKE '%-ER-%' THEN 'Extend Ride'
+            WHEN LOWER(COALESCE(r.status, '')) LIKE '%exchange%' OR UPPER(COALESCE(r.ride_id, '')) LIKE '%-EX-%' THEN 'Exchange Ride'
+            ELSE 'New Ride'
+          END as ride_type
         FROM renters r
-        WHERE r.status IN ('Active', 'In Ride', 'Active Ride', 'Ongoing')
+        WHERE LOWER(TRIM(COALESCE(r.status, ''))) IN ('active', 'in ride', 'active ride', 'ongoing', 'retain ride', 'retained', 'extend', 'extended', 'extend ride', 'exchange', 'exchanged', 'vehicle exchange')
           ${zoneRenterClause}
         ORDER BY COALESCE(r.rental_start_date, r.created_at) DESC
-        LIMIT 100
+        LIMIT 150
       `, zoneParams),
 
       // 2. Total Riders List
@@ -1717,8 +1722,9 @@ router.get('/reports', async (req, res) => {
         r.kyc_status || 'Approved'
       ]);
 
+      const activeRenterCount = renters.filter(r => ['active', 'in ride', 'active ride', 'ongoing', 'retain ride', 'retained', 'extend', 'extended', 'extend ride', 'exchange', 'exchanged', 'vehicle exchange'].includes(String(r.status || '').trim().toLowerCase())).length;
       const donutSlices = [
-        { name: 'Active Ride', val: `${renters.filter(r => r.status === 'Active Ride').length}`, pct: '50%', color: '#2A195C', dashArray: '50 50', dashOffset: '0' },
+        { name: 'Active Ride', val: `${activeRenterCount}`, pct: '50%', color: '#2A195C', dashArray: '50 50', dashOffset: '0' },
         { name: 'Draft', val: `${renters.filter(r => r.status === 'Draft').length}`, pct: '25%', color: '#EAB308', dashArray: '25 75', dashOffset: '-50' },
         { name: 'Payment Due', val: `${renters.filter(r => r.status === 'Payment Due').length}`, pct: '25%', color: '#EF4444', dashArray: '25 75', dashOffset: '-75' }
       ];
@@ -1727,7 +1733,7 @@ router.get('/reports', async (req, res) => {
         subtitle: `Active riders, registrations, and status breakdown for ${zone || 'all operational zones'}.`,
         kpis: [
           { label: 'Total Registered Riders', value: `${renters.length}`, delta: '+12.6%', trend: 'up', theme: 'blue' },
-          { label: 'Active Riders', value: `${renters.filter(r => r.status === 'Active Ride').length}`, delta: '+15.4%', trend: 'up', theme: 'green' },
+          { label: 'Active Riders', value: `${activeRenterCount}`, delta: '+15.4%', trend: 'up', theme: 'green' },
           { label: 'Draft Applications', value: `${renters.filter(r => r.status === 'Draft').length}`, delta: 'In Review', trend: 'up', theme: 'purple' },
           { label: 'Payment Overdues', value: `${overdueCount}`, delta: overdueCount > 0 ? 'Attention' : 'None', trend: overdueCount > 0 ? 'down' : 'up', theme: 'orange' },
           { label: 'Completed Rides', value: `${renters.filter(r => r.status === 'Completed').length}`, delta: '+18.2%', trend: 'up', theme: 'green' }

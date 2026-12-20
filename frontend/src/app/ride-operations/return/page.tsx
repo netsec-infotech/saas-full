@@ -3406,8 +3406,16 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                               <div style={{ display: 'inline-block', background: '#EFF6FF', color: '#1D4ED8', padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 700, marginBottom: 10 }}>
                                 EVEGAH COMPANY QR
                               </div>
-                              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
-                                <img src="/evegah-icici-qr.jpg" alt="Evegah Company QR" style={{ width: 200, borderRadius: 10, border: '1px solid #CBD5E1' }} />
+                              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginBottom: 10 }}>
+                                <div style={{ padding: 10, borderRadius: 12, border: '1.5px solid #CBD5E1', background: '#FFFFFF' }}>
+                                  <QRCodeSVG
+                                    value={`upi://pay?pa=evegah@icici&pn=Evegah%20Mobility&am=${encodeURIComponent(extendPayable.toFixed(2))}&cu=INR&tn=${encodeURIComponent('Extend Ride Payment')}`}
+                                    size={170}
+                                  />
+                                </div>
+                                <div style={{ fontSize: 12, fontWeight: 700, color: '#059669', marginTop: 6 }}>
+                                  Scan to pay ₹{extendPayable.toFixed(2)} (UPI QR)
+                                </div>
                               </div>
                               <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>
                                 Payable via Company QR: ₹{extendPayable.toFixed(2)}

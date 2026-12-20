@@ -270,8 +270,9 @@ export default function RentalsPage() {
   }, [rentals]);
 
   const kpiStats = useMemo(() => {
+    const ACTIVE_STATUSES = ['active', 'overdue', 'extended', 'retained'];
     const total = rentals.length;
-    const active = rentals.filter(r => ['active', 'overdue'].includes(String(r.rental_status).toLowerCase())).length;
+    const active = rentals.filter(r => ACTIVE_STATUSES.includes(String(r.rental_status).toLowerCase())).length;
     const returned = rentals.filter(r => ['returned', 'completed'].includes(String(r.rental_status).toLowerCase())).length;
     const extended = rentals.filter(r => r.is_extension || r.rental_type === 'Extend Ride' || String(r.rental_status).toLowerCase() === 'extended').length;
     const overdue = rentals.filter(r => String(r.rental_status).toLowerCase() === 'overdue').length;
@@ -282,7 +283,7 @@ export default function RentalsPage() {
     const list = rentals.filter((r) => {
       const st = String(r.rental_status || '').toLowerCase();
       const ps = String(r.payment_status || '').toLowerCase();
-      if (activeTab === 'Active Rides' && st !== 'active' && st !== 'overdue') return false;
+      if (activeTab === 'Active Rides' && !['active', 'overdue', 'extended', 'retained'].includes(st)) return false;
       if (activeTab === 'Upcoming Rides' && st !== 'upcoming') return false;
       if (activeTab === 'Returned Rides' && st !== 'returned' && st !== 'return initiated') return false;
       if (activeTab === 'Extended Rides' && !(r.is_extension || r.rental_type === 'Extend Ride' || st === 'extended')) return false;

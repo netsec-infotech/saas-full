@@ -1484,10 +1484,12 @@ export default function RentersPage() {
   };
 
   const totalRidesCount = summary?.total ?? pagination.total ?? renters.length;
-  const activeRidesCount = summary?.activeRides ?? renters.filter(r => r.status === 'Active Ride').length;
-  const retainRidesCount = summary?.retainRides ?? renters.filter(r => r.status === 'Retain Ride').length;
-  const returnedRidesCount = summary?.returnedRides ?? renters.filter(r => r.status === 'Return').length;
-  const extendedRidesCount = summary?.extendedRides ?? renters.filter(r => r.status === 'Extend').length;
+  const retainRidesCount = summary?.retainRides ?? renters.filter(r => String(r.status || '').toLowerCase().includes('retain')).length;
+  const returnedRidesCount = summary?.returnedRides ?? renters.filter(r => String(r.status || '').toLowerCase().includes('return')).length;
+  const extendedRidesCount = summary?.extendedRides ?? renters.filter(r => String(r.status || '').toLowerCase().includes('extend')).length;
+  const activeRidesCount = summary
+    ? (Number(summary.activeRides || 0) + Number(summary.retainRides || 0) + Number(summary.extendedRides || 0))
+    : renters.filter(r => ['active', 'in ride', 'active ride', 'ongoing', 'retain ride', 'retained', 'extend', 'extended', 'extend ride', 'exchange', 'exchanged', 'vehicle exchange'].includes(String(r.status || '').trim().toLowerCase())).length;
 
   const formatCurrency = (val: string | number) => {
     const num = typeof val === 'string' ? parseFloat(val) : val;

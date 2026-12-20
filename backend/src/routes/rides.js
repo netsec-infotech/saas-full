@@ -1012,7 +1012,7 @@ router.get('/active', async (req, res) => {
       FROM renters r
       LEFT JOIN vehicles v ON (v.code = r.vehicle_id OR v.registration_number = r.vehicle_id)
       LEFT JOIN batteries b ON (b.battery_id = r.battery_id OR b.id::text = r.battery_id)
-      WHERE LOWER(TRIM(COALESCE(r.status, ''))) IN ('active ride', 'retain ride', 'extended', 'extend', 'active')
+      WHERE LOWER(TRIM(COALESCE(r.status, ''))) IN ('active ride', 'active', 'in ride', 'ongoing', 'retain ride', 'retained', 'extended', 'extend', 'extend ride', 'exchange', 'exchanged', 'vehicle exchange')
       ${zoneClause}
       ${searchClause}
       ORDER BY COALESCE(r.rental_start_date, r.created_at) DESC, r.created_at DESC
@@ -1092,7 +1092,7 @@ router.get('/active/:identifier', async (req, res) => {
       FROM renters r
       LEFT JOIN vehicles v ON (v.code = r.vehicle_id OR v.registration_number = r.vehicle_id)
       LEFT JOIN batteries b ON (b.battery_id = r.battery_id OR b.id::text = r.battery_id)
-      WHERE LOWER(TRIM(COALESCE(r.status, ''))) IN ('active ride', 'retain ride', 'extended', 'extend', 'active')
+      WHERE LOWER(TRIM(COALESCE(r.status, ''))) IN ('active ride', 'active', 'in ride', 'ongoing', 'retain ride', 'retained', 'extended', 'extend', 'extend ride', 'exchange', 'exchanged', 'vehicle exchange')
         AND (
           (r.mobile LIKE $1 AND $1 != '')
           OR r.vehicle_id = $2
