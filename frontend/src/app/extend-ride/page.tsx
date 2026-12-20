@@ -69,73 +69,79 @@ function computeExtendedReturn(baseDateStr: string | undefined, pkg: PackageOpti
   return end;
 }
 
-function parseZonePricingPackages(pricingRaw: any, pkgListRaw: any[], vehicleModel?: string): PackageOption[] {
+function parseZonePricingPackages(pricingRaw: any, vehicleModel?: string): PackageOption[] {
   const out: PackageOption[] = [];
-  const p = pricingRaw || {};
+  const p = pricingRaw?.pricing || pricingRaw || {};
   const knownModels = ['mink', 'city', 'fly', 'pro', 'king', 'nemo'];
   const curModelLow = String(vehicleModel || '').toLowerCase();
   const curModelKey = knownModels.find(m => curModelLow.includes(m)) || '';
 
   const matchesModel = (name: string, explicitModel?: string) => {
     if (!curModelKey) return true;
-    const text = `${explicitModel || ''} ${name || ''}`.toLowerCase();
+    const expLow = String(explicitModel || '').trim().toLowerCase();
+    if (expLow && expLow !== 'all' && expLow !== 'all models') {
+      return expLow.includes(curModelKey) || curModelLow.includes(expLow);
+    }
+    const text = String(name || '').toLowerCase();
     const mentioned = knownModels.filter(m => text.includes(m));
-    if (mentioned.length === 0) return true; // generic zone package applies to all models
+    if (mentioned.length === 0) return false;
     return mentioned.includes(curModelKey);
   };
 
-  const pushFromArr = (arr: any[], durationType: PackageOption['durationType'], defaultDeposit: number) => {
-    if (!Array.isArray(arr)) return;
-    arr.forEach((item: any, idx: number) => {
-      const price = Number(item.price ?? item.rate ?? item.amount ?? item.rent ?? 0);
-      if (price <= 0) return;
-      const val = Number(item.hours ?? item.days ?? item.duration ?? item.value ?? 1) || 1;
-      const lbl = item.name || item.label || item.package_name || `${durationType.charAt(0).toUpperCase() + durationType.slice(1)} (${val} ${durationType === 'hourly' ? 'hr' : durationType === 'daily' ? 'day' : durationType === 'weekly' ? 'wk' : 'mo'})`;
-      if (!matchesModel(lbl, item.model || item.vehicle_model)) return;
-      out.push({
-        id: `${durationType}-${idx}-${lbl}`,
-        label: `${lbl} — ₹${price.toLocaleString('en-IN')}`,
-        durationType,
-        durationValue: val,
-        price,
-        deposit: Number(item.deposit ?? item.securityDeposit ?? defaultDeposit ?? 0),
-      });
+  const addPkg = (item: any, fallbackType: PackageOption['durationType'] = 'daily') => {
+    const price = Number(item.price ?? item.rate ?? item.amount ?? item.rent ?? 0);
+    if (price <= 0) return;
+    const name = String(item.name || item.label || item.package_name || 'Package').trim();
+    if (!matchesModel(name, item.model || item.vehicle_model)) return;
+
+    const dHours = Number(item.duration_hours ?? item.hours ?? 0);
+    const dDays = Number(item.duration_days ?? item.days ?? item.duration ?? 0);
+
+    let durationType: PackageOption['durationType'] = fallbackType;
+    let durationValue = 1;
+    if (dDays >= 28) {
+      durationType = 'monthly';
+      durationValue = Math.max(1, Math.round(dDays / 30));
+    } else if (dDays >= 7 && dDays % 7 === 0) {
+      durationType = 'weekly';
+      durationValue = Math.max(1, Math.round(dDays / 7));
+    } else if (dDays >= 1) {
+      durationType = 'daily';
+      durationValue = dDays;
+    } else if (dHours >= 1) {
+      durationType = 'hourly';
+      durationValue = dHours;
+    } else {
+      const low = name.toLowerCase();
+      const numMatch = low.match(/(\d+)/);
+      const num = numMatch ? Math.max(1, parseInt(numMatch[1], 10)) : 1;
+      if (low.includes('hour') || low.includes('hr')) { durationType = 'hourly'; durationValue = num; }
+      else if (low.includes('week') || low.includes('offer')) { durationType = 'weekly'; durationValue = 1; }
+      else if (low.includes('month')) { durationType = 'monthly'; durationValue = num; }
+      else { durationType = 'daily'; durationValue = num; }
+    }
+
+    const modelTag = item.model ? ` [${item.model}]` : '';
+    const durTag = dDays > 0 ? `${dDays}d` : dHours > 0 ? `${dHours}h` : `${durationValue}${durationType[0]}`;
+    const key = `${name.toLowerCase()}|${price}|${durTag}`;
+    if (out.some(o => o.id === key)) return;
+
+    out.push({
+      id: key,
+      label: `${name}${modelTag} (${durTag}) — ₹${price.toLocaleString('en-IN')}`,
+      durationType,
+      durationValue,
+      price,
+      deposit: Number(item.deposit ?? item.securityDeposit ?? item.security_deposit ?? p.deposit ?? p.securityDeposit ?? 0),
     });
   };
 
-  const baseDeposit = Number(p.deposit ?? p.securityDeposit ?? 0);
-  pushFromArr(p.hourlyPricing, 'hourly', baseDeposit);
-  pushFromArr(p.dailyPricing, 'daily', baseDeposit);
-  pushFromArr(p.weeklyPricing, 'weekly', baseDeposit);
-  pushFromArr(p.monthlyPricing, 'monthly', baseDeposit);
-
-  // Also include packages returned by /api/packages?zone=...
-  if (Array.isArray(pkgListRaw)) {
-    pkgListRaw.forEach((item: any, idx: number) => {
-      const price = Number(item.price ?? item.rent ?? item.amount ?? 0);
-      if (price <= 0) return;
-      const name = String(item.name || item.package_name || item.label || 'Package');
-      if (!matchesModel(name, item.model || item.vehicle_model)) return;
-      const low = name.toLowerCase();
-      let durationType: PackageOption['durationType'] = 'daily';
-      if (low.includes('hour') || low.includes('hr')) durationType = 'hourly';
-      else if (low.includes('week')) durationType = 'weekly';
-      else if (low.includes('month')) durationType = 'monthly';
-      const numMatch = low.match(/(\d+)/);
-      const durationValue = numMatch ? Math.max(1, parseInt(numMatch[1], 10)) : 1;
-      const exists = out.some(o => o.label.toLowerCase().startsWith(name.toLowerCase()));
-      if (!exists) {
-        out.push({
-          id: `pkg-${item.id ?? idx}`,
-          label: `${name} — ₹${price.toLocaleString('en-IN')}`,
-          durationType,
-          durationValue,
-          price,
-          deposit: Number(item.deposit ?? item.security_deposit ?? baseDeposit ?? 0),
-        });
-      }
-    });
-  }
+  // Strict single source of truth: ONLY live zone pricing packages for the rider's zone & vehicle model
+  if (Array.isArray(p.packages)) p.packages.forEach((it: any) => addPkg(it, 'daily'));
+  if (Array.isArray(p.hourlyPricing)) p.hourlyPricing.forEach((it: any) => addPkg(it, 'hourly'));
+  if (Array.isArray(p.dailyPricing)) p.dailyPricing.forEach((it: any) => addPkg(it, 'daily'));
+  if (Array.isArray(p.weeklyPricing)) p.weeklyPricing.forEach((it: any) => addPkg(it, 'weekly'));
+  if (Array.isArray(p.monthlyPricing)) p.monthlyPricing.forEach((it: any) => addPkg(it, 'monthly'));
 
   return out;
 }
@@ -227,12 +233,9 @@ export default function ExtendRidePage() {
     const zone = selectedRide.zone || 'Gotri Zone';
     setLoadingPackages(true);
     setErrorMsg('');
-    Promise.all([
-      api.get(`/zones/pricing?zone=${encodeURIComponent(zone)}&channel=registration`).catch(() => ({ data: null })),
-      api.get(`/packages?zone=${encodeURIComponent(zone)}`).catch(() => ({ data: [] })),
-    ])
-      .then(([pricingRes, pkgRes]) => {
-        const parsed = parseZonePricingPackages(pricingRes?.data || pricingRes, pkgRes?.data || pkgRes || [], selectedRide.vehicle_model);
+    api.get(`/zones/pricing?zone=${encodeURIComponent(zone)}&channel=registration`)
+      .then((pricingRes) => {
+        const parsed = parseZonePricingPackages(pricingRes?.data || pricingRes, selectedRide.vehicle_model);
         setPackages(parsed);
         setSelectedPkgId(parsed[0]?.id || '');
       })

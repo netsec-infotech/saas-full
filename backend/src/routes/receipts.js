@@ -789,6 +789,38 @@ router.get('/:id', async (req, res) => {
       .swap-arrow { transform: rotate(90deg); text-align: center; }
       .rcpt-meta { text-align: left; width: 100%; }
     }
+    body.pdf-mode {
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: #FFFFFF !important;
+    }
+    .receipt.pdf-exporting {
+      width: 794px !important;
+      max-width: 794px !important;
+      min-height: 0 !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      overflow: visible !important;
+    }
+    .receipt.pdf-exporting .accent-bar { padding: 14px 24px !important; }
+    .receipt.pdf-exporting .body-pad { padding: 18px 24px 18px !important; }
+    .receipt.pdf-exporting .hdr { padding-bottom: 12px !important; margin-bottom: 14px !important; }
+    .receipt.pdf-exporting .grid-2 { gap: 12px !important; margin-bottom: 12px !important; }
+    .receipt.pdf-exporting .info-box { padding: 11px 14px !important; }
+    .receipt.pdf-exporting .kv { font-size: 11px !important; padding: 2.5px 0 !important; }
+    .receipt.pdf-exporting .deposit-banner { padding: 10px 14px !important; margin-bottom: 12px !important; }
+    .receipt.pdf-exporting table { margin-bottom: 12px !important; font-size: 11.5px !important; }
+    .receipt.pdf-exporting th, .receipt.pdf-exporting td { padding: 8px 12px !important; }
+    .receipt.pdf-exporting .totals-wrap { padding: 10px 14px !important; margin-bottom: 12px !important; }
+    .receipt.pdf-exporting .note-box { padding: 9px 12px !important; margin-bottom: 12px !important; font-size: 10.5px !important; }
+    .receipt.pdf-exporting .sig-row { margin-top: 12px !important; padding-top: 10px !important; gap: 12px !important; }
+    .receipt.pdf-exporting .sig-box { min-height: 64px !important; padding: 8px 12px !important; }
+    .receipt.pdf-exporting .terms-footer { margin-top: 10px !important; padding-top: 8px !important; font-size: 9.8px !important; }
     @media print {
       @page { size: A4; margin: 0mm; }
       html, body {
@@ -1003,26 +1035,74 @@ router.get('/:id', async (req, res) => {
       var actions = document.getElementById('receipt-actions');
       var el = document.querySelector('.receipt');
       if (!el) return;
+      var prevScrollY = window.scrollY || 0;
+      window.scrollTo(0, 0);
       if (btn) { btn.disabled = true; btn.innerText = 'Generating PDF...'; }
       if (actions) actions.style.display = 'none';
-      var opt = {
-        margin: 0,
-        filename: 'Evegah_${escapeHtml(category)}_${escapeHtml(String(data.invoice_no || 'receipt').replace(/[^a-zA-Z0-9_-]/g, '_'))}.pdf',
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-      if (window.html2pdf) {
-        window.html2pdf().set(opt).from(el).save().then(function() {
-          if (actions) actions.style.display = 'flex';
-          if (btn) { btn.disabled = false; btn.innerText = '⬇ Download PDF'; }
-        }).catch(function() {
-          if (actions) actions.style.display = 'flex';
-          if (btn) { btn.disabled = false; btn.innerText = '⬇ Download PDF'; }
-        });
-      } else {
+      document.body.classList.add('pdf-mode');
+      el.classList.add('pdf-exporting');
+
+      var cleanup = function() {
+        el.classList.remove('pdf-exporting');
+        document.body.classList.remove('pdf-mode');
         if (actions) actions.style.display = 'flex';
         if (btn) { btn.disabled = false; btn.innerText = '⬇ Download PDF'; }
+        window.scrollTo(0, prevScrollY);
+      };
+
+      var filename = 'Evegah_${escapeHtml(category)}_${escapeHtml(String(data.invoice_no || 'receipt').replace(/[^a-zA-Z0-9_-]/g, '_'))}.pdf';
+      var opt = {
+        margin: 0,
+        filename: filename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          logging: false,
+          scrollX: 0,
+          scrollY: 0,
+          x: 0,
+          y: 0,
+          width: 794,
+          windowWidth: 794,
+          backgroundColor: '#FFFFFF'
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      if (window.html2pdf) {
+        // Capture strictly as a single canvas and place at (0, 0) on EXACTLY 1 A4 page (210 x 297 mm)
+        var worker = window.html2pdf().set(opt).from(el);
+        worker.toCanvas().get('canvas').then(function(canvas) {
+          var imgData = canvas.toDataURL('image/jpeg', 0.98);
+          return worker.toPdf().get('pdf').then(function(pdf) {
+            // Remove any extra pages created by html2pdf
+            while (pdf.internal.getNumberOfPages() > 1) {
+              pdf.deletePage(pdf.internal.getNumberOfPages());
+            }
+            pdf.setPage(1);
+            var pageW = 210;
+            var pageH = 297;
+            // Clear page 1 with pure white and draw crisp full-width receipt starting strictly at top (0, 0)
+            pdf.setFillColor(255, 255, 255);
+            pdf.rect(0, 0, pageW, pageH, 'F');
+            var imgH = (canvas.height * pageW) / canvas.width;
+            var drawW = pageW;
+            var drawH = imgH;
+            if (drawH > pageH) {
+              drawH = pageH;
+              drawW = (canvas.width * pageH) / canvas.height;
+            }
+            var offsetX = (pageW - drawW) / 2;
+            pdf.addImage(imgData, 'JPEG', offsetX, 0, drawW, drawH, undefined, 'FAST');
+            pdf.save(filename);
+          });
+        }).then(cleanup).catch(function(err) {
+          console.error('PDF generation failed:', err);
+          cleanup();
+        });
+      } else {
+        cleanup();
         alert('PDF generator is still loading. Please try again in a moment.');
       }
     }
