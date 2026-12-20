@@ -6,6 +6,15 @@ html,body{min-height:100%;font-family:'Plus Jakarta Sans',-apple-system,BlinkMac
   body {
     zoom: 0.8;
   }
+  /* Compensate for CSS zoom scaling fixed 100vh elements down to 80% viewport height */
+  .ev-sb {
+    height: 125vh !important;
+    max-height: 125vh !important;
+    bottom: 0 !important;
+  }
+  .ev-main, .ex-main, .fr-main, .ph-main, .za-main {
+    min-height: 125vh !important;
+  }
 }
 a{text-decoration:none;color:inherit;cursor:pointer}
 button{font-family:inherit;cursor:pointer;border:none;background:none}

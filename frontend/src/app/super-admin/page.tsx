@@ -1070,73 +1070,73 @@ export default function SuperAdminDashboard() {
                 </div>
               </div>
 
-              {/* Subscription Status Donut Chart */}
+              {/* Subscription Status Donut Chart (Live Data) */}
               <div className="sa-card">
                 <div className="sa-card-hdr">
                   <span className="sa-card-title">Subscription Status</span>
                 </div>
                 <div className="sa-card-body" style={{ alignItems: 'center', justifyContent: 'center' }}>
-                  <div className="sa-donut-wrap">
-                    <Doughnut
-                      data={{
-                        labels: ['Active', 'Trial', 'Past Due', 'Canceled'],
-                        datasets: [
-                          {
-                            data: liveStats?.subscriptionStatus ? [
-                              liveStats.subscriptionStatus.active, 
-                              liveStats.subscriptionStatus.trial, 
-                              liveStats.subscriptionStatus.pastDue, 
-                              liveStats.subscriptionStatus.canceled
-                            ] : [6, 1, 2, 1],
-                            backgroundColor: ['#1E3A8A', '#84CC16', '#F97316', '#EF4444'],
-                            borderWidth: 2,
-                            borderColor: '#fff',
-                            hoverOffset: 4,
-                          }
-                        ]
-                      }}
-                      options={{
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        cutout: '70%',
-                        plugins: {
-                          legend: { display: false }
-                        }
-                      }}
-                    />
-                    <div className="sa-donut-center">
-                      <span className="sa-donut-num">{liveStats?.subscriptionStatus?.total ?? 0}</span>
-                      <span className="sa-donut-lbl">Total</span>
-                    </div>
-                  </div>
-
-                  <div className="sa-donut-legends">
-                    {(() => {
-                      const sub = liveStats?.subscriptionStatus || {};
-                      const active = Number(sub.active || 0);
-                      const trial = Number(sub.trial || 0);
-                      const pastDue = Number(sub.pastDue || 0);
-                      const canceled = Number(sub.canceled || 0);
-                      const sum = Math.max(1, active + trial + pastDue + canceled);
-                      const pctOf = (n: number) => `${((n / sum) * 100).toFixed(1)}%`;
-                      return [
-                        { color: '#1E3A8A', label: 'Active', count: String(active), pct: pctOf(active) },
-                        { color: '#84CC16', label: 'Trial', count: String(trial), pct: pctOf(trial) },
-                        { color: '#F97316', label: 'Past Due', count: String(pastDue), pct: pctOf(pastDue) },
-                        { color: '#EF4444', label: 'Canceled', count: String(canceled), pct: pctOf(canceled) },
-                      ];
-                    })().map(l => (
-                      <div className="sa-donut-leg-row" key={l.label}>
-                        <div className="sa-donut-leg-left">
-                          <span className="sa-donut-leg-dot" style={{ background: l.color }} />
-                          <span>{l.label}</span>
+                  {(() => {
+                    const sub = liveStats?.subscriptionStatus || {};
+                    const active = Number(sub.active || 0);
+                    const trial = Number(sub.trial || 0);
+                    const pastDue = Number(sub.pastDue || 0);
+                    const canceled = Number(sub.canceled || 0);
+                    const hasSubBreakdown = active + trial + pastDue + canceled > 0;
+                    const chartValues = hasSubBreakdown ? [active, trial, pastDue, canceled] : [0, 0, 0, 0];
+                    const total = hasSubBreakdown ? (active + trial + pastDue + canceled) : Number(sub.total || 0);
+                    const denom = Math.max(1, active + trial + pastDue + canceled);
+                    const pctOf = (n: number) => `${((n / denom) * 100).toFixed(1)}%`;
+                    return (
+                      <>
+                        <div className="sa-donut-wrap">
+                          <Doughnut
+                            data={{
+                              labels: ['Active', 'Trial', 'Past Due', 'Canceled'],
+                              datasets: [
+                                {
+                                  data: hasSubBreakdown ? chartValues : [1],
+                                  backgroundColor: hasSubBreakdown ? ['#2A195C', '#10B981', '#F59E0B', '#EF4444'] : ['#E2E8F0'],
+                                  borderWidth: 2,
+                                  borderColor: '#fff',
+                                  hoverOffset: hasSubBreakdown ? 4 : 0,
+                                }
+                              ]
+                            }}
+                            options={{
+                              responsive: true,
+                              maintainAspectRatio: false,
+                              cutout: '70%',
+                              plugins: { legend: { display: false } }
+                            }}
+                          />
+                          <div className="sa-donut-center">
+                            <span className="sa-donut-num">{total}</span>
+                            <span className="sa-donut-lbl">Total</span>
+                          </div>
                         </div>
-                        <span className="sa-donut-leg-val">
-                          {l.count} <span style={{ color: '#94A3B8', fontWeight: '500' }}>({l.pct})</span>
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+
+                        <div className="sa-donut-legends">
+                          {[
+                            { color: '#2A195C', label: 'Active', count: String(active), pct: pctOf(active) },
+                            { color: '#10B981', label: 'Trial', count: String(trial), pct: pctOf(trial) },
+                            { color: '#F59E0B', label: 'Past Due', count: String(pastDue), pct: pctOf(pastDue) },
+                            { color: '#EF4444', label: 'Canceled', count: String(canceled), pct: pctOf(canceled) },
+                          ].map(l => (
+                            <div className="sa-donut-leg-row" key={l.label}>
+                              <div className="sa-donut-leg-left">
+                                <span className="sa-donut-leg-dot" style={{ background: l.color }} />
+                                <span>{l.label}</span>
+                              </div>
+                              <span className="sa-donut-leg-val">
+                                {l.count} <span style={{ color: '#94A3B8', fontWeight: '500' }}>({l.pct})</span>
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    );
+                  })()}
 
                   <div style={{ marginTop: 'auto', alignSelf: 'flex-end', paddingTop: '8px' }}>
                     <a href="/super-admin/subscriptions" className="sa-link-all" style={{ fontSize: '10px' }}>View Details</a>
