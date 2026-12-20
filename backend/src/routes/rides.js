@@ -1749,11 +1749,16 @@ router.get('/transactions', async (req, res) => {
     const rowsRes = await db.query(sql, params);
     const nowMs = Date.now();
 
+    const { computePackageReturnDate, isBuggyMidnightOrOneThirtyIst } = require('../utils/rideDateUtils');
+
     const transactions = rowsRes.rows.map((r) => {
       const rawStatus = String(r.status || 'Active Ride').trim();
       const sLow = rawStatus.toLowerCase();
-      const startDt = r.rental_start_date ? new Date(r.rental_start_date) : (r.created_at ? new Date(r.created_at) : null);
-      const schedRetDt = r.return_date ? new Date(r.return_date) : null;
+      // If rental_start_date has the buggy 20:00:00Z (01:30 am IST) offset or is missing, fall back to created_at
+      const rawStartValid = r.rental_start_date && !isBuggyMidnightOrOneThirtyIst(r.rental_start_date);
+      const startDt = rawStartValid ? new Date(r.rental_start_date) : (r.created_at ? new Date(r.created_at) : (r.rental_start_date ? new Date(r.rental_start_date) : null));
+      // Always compute/sanitize scheduled return date preserving exact start time-of-day
+      const schedRetDt = startDt ? computePackageReturnDate(startDt, r.package_name, r.return_date, 1) : (r.return_date ? new Date(r.return_date) : null);
       const actualRetDt = r.actual_return_date ? new Date(r.actual_return_date) : null;
 
       let rentalStatus = 'Active';
@@ -1808,8 +1813,8 @@ router.get('/transactions', async (req, res) => {
         zone: r.zone || 'Assigned Zone',
         rental_type: String(r.booking_source || '').toLowerCase().includes('retain') || String(r.ride_id || '').includes('-RR-') ? 'Retain Ride' : 'New Ride',
         package_name: r.package_name || 'Rental Plan',
-        start_date: r.rental_start_date || r.created_at,
-        scheduled_return_date: r.return_date,
+        start_date: startDt ? startDt.toISOString() : (r.rental_start_date || r.created_at),
+        scheduled_return_date: schedRetDt ? schedRetDt.toISOString() : r.return_date,
         actual_return_date: r.actual_return_date || null,
         duration_label: durationLabel,
         rental_status: rentalStatus,
