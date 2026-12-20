@@ -397,34 +397,35 @@ export function ReservedRidesPageContent({ activePath = "/settings/reserved-ride
       { battery_id: `BAT-${pickupZone.toUpperCase().replace(/\s+/g, '')}-01`, soc: 90, zone: pickupZone }
     ];
 
-    setAvailableVehicles(defaultV);
-    setAvailableBatteries(defaultB);
+    setAvailableVehicles([]);
+    setAvailableBatteries([]);
 
-    // Fetch available vehicles and batteries FILTERED BY PICKUP ZONE from backend API!
+    // Fetch available vehicles and batteries STRICTLY FILTERED BY PICKUP ZONE from backend API
     try {
       const apiUrl = getBaseUrl();
       const [vRes, bRes] = await Promise.all([
         fetch(`${apiUrl}/reservations/available-vehicles?zone=${encodeURIComponent(pickupZone)}`),
-        fetch(`${apiUrl}/batteries?status=idle`)
+        fetch(`${apiUrl}/batteries?zone=${encodeURIComponent(pickupZone)}`)
       ]);
 
       if (vRes.ok) {
         const vBody = await vRes.json();
         const rawVehicles = vBody.data || [];
-        if (rawVehicles.length > 0) {
-          setAvailableVehicles(rawVehicles);
-        }
+        setAvailableVehicles(rawVehicles);
       }
 
       if (bRes.ok) {
         const bBody = await bRes.json();
         const rawBatteries = Array.isArray(bBody) ? bBody : (bBody.data || []);
-        const filteredB = rawBatteries.filter((b: any) =>
-          !b.zone || b.zone === 'Unassigned' || b.zone.toLowerCase().includes(pickupZone.toLowerCase())
-        );
-        if (filteredB.length > 0) {
-          setAvailableBatteries(filteredB);
-        }
+        const targetZone = pickupZone.trim().toLowerCase();
+        const filteredB = rawBatteries.filter((b: any) => {
+          const bZone = String(b.zone || '').trim().toLowerCase();
+          const bStatus = String(b.status || '').trim().toLowerCase();
+          const zoneMatch = bZone && bZone !== 'unassigned' && (bZone.includes(targetZone) || targetZone.includes(bZone));
+          const isAvailable = !bStatus || ['available', 'idle', 'ready', 'charged', 'in stock'].some(s => bStatus.includes(s));
+          return zoneMatch && isAvailable;
+        });
+        setAvailableBatteries(filteredB);
       }
     } catch (err) {
       console.warn('Using zone-filtered fallback inventory:', err);

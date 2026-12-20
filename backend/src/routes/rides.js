@@ -1762,7 +1762,8 @@ router.get('/transactions', async (req, res) => {
       const actualRetDt = r.actual_return_date ? new Date(r.actual_return_date) : null;
 
       let rentalStatus = 'Active';
-      if (sLow.includes('cancel')) rentalStatus = 'Cancelled';
+      if (sLow.includes('refund')) rentalStatus = 'Refunded';
+      else if (sLow.includes('cancel')) rentalStatus = 'Cancelled';
       else if (sLow.includes('draft')) rentalStatus = 'Draft';
       else if (sLow.includes('complete')) rentalStatus = 'Completed';
       else if (sLow === 'return' || sLow === 'returned') rentalStatus = 'Returned';

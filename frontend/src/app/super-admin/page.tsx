@@ -1105,18 +1105,27 @@ export default function SuperAdminDashboard() {
                       }}
                     />
                     <div className="sa-donut-center">
-                      <span className="sa-donut-num">{liveStats?.subscriptionStatus?.total || 9}</span>
+                      <span className="sa-donut-num">{liveStats?.subscriptionStatus?.total ?? 0}</span>
                       <span className="sa-donut-lbl">Total</span>
                     </div>
                   </div>
 
                   <div className="sa-donut-legends">
-                    {[
-                      { color: '#1E3A8A', label: 'Active', count: (liveStats?.subscriptionStatus?.active || 6).toString(), pct: '66.7%' },
-                      { color: '#84CC16', label: 'Trial', count: (liveStats?.subscriptionStatus?.trial || 1).toString(), pct: '11.1%' },
-                      { color: '#F97316', label: 'Past Due', count: (liveStats?.subscriptionStatus?.pastDue || 2).toString(), pct: '22.2%' },
-                      { color: '#EF4444', label: 'Canceled', count: (liveStats?.subscriptionStatus?.canceled || 1).toString(), pct: '11.1%' }
-                    ].map(l => (
+                    {(() => {
+                      const sub = liveStats?.subscriptionStatus || {};
+                      const active = Number(sub.active || 0);
+                      const trial = Number(sub.trial || 0);
+                      const pastDue = Number(sub.pastDue || 0);
+                      const canceled = Number(sub.canceled || 0);
+                      const sum = Math.max(1, active + trial + pastDue + canceled);
+                      const pctOf = (n: number) => `${((n / sum) * 100).toFixed(1)}%`;
+                      return [
+                        { color: '#1E3A8A', label: 'Active', count: String(active), pct: pctOf(active) },
+                        { color: '#84CC16', label: 'Trial', count: String(trial), pct: pctOf(trial) },
+                        { color: '#F97316', label: 'Past Due', count: String(pastDue), pct: pctOf(pastDue) },
+                        { color: '#EF4444', label: 'Canceled', count: String(canceled), pct: pctOf(canceled) },
+                      ];
+                    })().map(l => (
                       <div className="sa-donut-leg-row" key={l.label}>
                         <div className="sa-donut-leg-left">
                           <span className="sa-donut-leg-dot" style={{ background: l.color }} />
@@ -1325,20 +1334,29 @@ export default function SuperAdminDashboard() {
                 </div>
               </div>
 
-              {/* Platform Usage progress cards */}
+              {/* Fleet & Platform Utilization (Live PostgreSQL Data) */}
               <div className="sa-card">
                 <div className="sa-card-hdr">
-                  <span className="sa-card-title">Platform Usage</span>
-                  <a href="/super-admin/system-monitoring" className="sa-link-all">View All</a>
+                  <span className="sa-card-title">Fleet &amp; Platform Usage</span>
+                  <a href="/vehicles/all" className="sa-link-all">View All</a>
                 </div>
                 <div className="sa-card-body" style={{ justifyContent: 'center' }}>
-                  {[
-                    { label: 'API Calls', cur: '78.6M', max: '100M', pct: 78.6 },
-                    { label: 'Storage Used', cur: '428 GB', max: '1 TB', pct: 42.8 },
-                    { label: 'Bandwidth', cur: '2.4 TB', max: '5 TB', pct: 48.0 },
-                    { label: 'Emails Sent', cur: '1.2M', max: '2M', pct: 60.0 },
-                    { label: 'Active Integrations', cur: '64', max: '100', pct: 64.0 }
-                  ].map(p => (
+                  {(() => {
+                    const totalVeh = Number(liveStats?.kpis?.totalVehicles || liveStats?.totalVehicles || 0);
+                    const activeRides = Number(liveStats?.kpis?.activeRides || liveStats?.activeRides || 0);
+                    const totalBat = Number(liveStats?.kpis?.totalBatteries || liveStats?.totalBatteries || 0);
+                    const totalIot = Number(liveStats?.kpis?.totalIotDevices || liveStats?.totalIotDevices || 0);
+                    const activeFr = Number(liveStats?.kpis?.activeFranchises || liveStats?.activeFranchises || 0);
+                    const totalSwaps = Number(liveStats?.kpis?.totalSwaps || liveStats?.totalSwaps || 0);
+                    const pct = (cur: number, max: number) => max > 0 ? Math.min(100, (cur / max) * 100) : 0;
+                    return [
+                      { label: 'Active Rentals / Fleet', cur: String(activeRides), max: `${totalVeh || 0} EVs`, pct: pct(activeRides, totalVeh) },
+                      { label: 'Batteries Deployed', cur: String(totalBat), max: `${Math.max(totalVeh * 2, totalBat)} cap`, pct: pct(totalBat, Math.max(totalVeh * 2, totalBat)) },
+                      { label: 'IoT Devices Connected', cur: String(totalIot), max: `${Math.max(totalVeh, totalIot)} EVs`, pct: pct(totalIot, Math.max(totalVeh, totalIot)) },
+                      { label: 'Active Franchises', cur: String(activeFr), max: `${Math.max(10, activeFr)} target`, pct: pct(activeFr, Math.max(10, activeFr)) },
+                      { label: 'Battery Swaps Completed', cur: String(totalSwaps), max: 'Live', pct: totalSwaps > 0 ? Math.min(100, Math.max(12, totalSwaps)) : 0 },
+                    ];
+                  })().map(p => (
                     <div className="sa-prog-row" key={p.label}>
                       <div className="sa-prog-top">
                         <span>{p.label}</span>

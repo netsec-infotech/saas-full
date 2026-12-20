@@ -47,10 +47,21 @@ function computePackageReturnDate(startVal, packageName, explicitReturnVal = nul
   const safeStart = isNaN(start.getTime()) ? new Date() : start;
   const durationMs = parseDurationMs(packageName, fallbackDays);
 
+  const pkgLow = String(packageName || '').toLowerCase();
+  const isMultiHourOrDayPkg =
+    pkgLow.includes('day') ||
+    pkgLow.includes('daily') ||
+    pkgLow.includes('week') ||
+    pkgLow.includes('month');
+
   if (explicitReturnVal && !isBuggyMidnightOrOneThirtyIst(explicitReturnVal)) {
     const exp = new Date(explicitReturnVal);
     if (!isNaN(exp.getTime()) && exp.getTime() > safeStart.getTime()) {
-      return exp;
+      const diffMs = exp.getTime() - safeStart.getTime();
+      // Guard against early refund/return overwriting scheduled return_date on Day/Week/Month packages
+      if (!isMultiHourOrDayPkg || diffMs >= 6 * 60 * 60 * 1000) {
+        return exp;
+      }
     }
   }
   return new Date(safeStart.getTime() + durationMs);
