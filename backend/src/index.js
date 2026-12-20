@@ -256,7 +256,6 @@ app.use('/api', (req, res, next) => {
 
 // Routes
 app.use('/api/search', require('./routes/search'));
-app.use('/api/stats/super-admin', require('./routes/statsSuperAdmin'));
 app.use('/api/stats', require('./routes/stats'));
 app.use('/api/requests', require('./routes/requests'));
 app.use('/api/today-summary', require('./routes/todaySummary'));

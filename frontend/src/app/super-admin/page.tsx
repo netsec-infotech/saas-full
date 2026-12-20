@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import { api } from '@/lib/api';
-import SuperAdminAnalyticsPanel from '@/components/dashboard/SuperAdminAnalyticsPanel';
 import { Line, Doughnut, Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -1071,73 +1070,64 @@ export default function SuperAdminDashboard() {
                 </div>
               </div>
 
-              {/* Subscription Status Donut Chart (Live Data) */}
+              {/* Subscription Status Donut Chart */}
               <div className="sa-card">
                 <div className="sa-card-hdr">
                   <span className="sa-card-title">Subscription Status</span>
                 </div>
                 <div className="sa-card-body" style={{ alignItems: 'center', justifyContent: 'center' }}>
-                  {(() => {
-                    const sub = liveStats?.subscriptionStatus || {};
-                    const active = Number(sub.active || 0);
-                    const trial = Number(sub.trial || 0);
-                    const pastDue = Number(sub.pastDue || 0);
-                    const canceled = Number(sub.canceled || 0);
-                    const hasSubBreakdown = active + trial + pastDue + canceled > 0;
-                    const chartValues = hasSubBreakdown ? [active, trial, pastDue, canceled] : [0, 0, 0, 0];
-                    const total = hasSubBreakdown ? (active + trial + pastDue + canceled) : Number(sub.total || 0);
-                    const denom = Math.max(1, active + trial + pastDue + canceled);
-                    const pctOf = (n: number) => `${((n / denom) * 100).toFixed(1)}%`;
-                    return (
-                      <>
-                        <div className="sa-donut-wrap">
-                          <Doughnut
-                            data={{
-                              labels: ['Active', 'Trial', 'Past Due', 'Canceled'],
-                              datasets: [
-                                {
-                                  data: hasSubBreakdown ? chartValues : [1],
-                                  backgroundColor: hasSubBreakdown ? ['#2A195C', '#10B981', '#F59E0B', '#EF4444'] : ['#E2E8F0'],
-                                  borderWidth: 2,
-                                  borderColor: '#fff',
-                                  hoverOffset: hasSubBreakdown ? 4 : 0,
-                                }
-                              ]
-                            }}
-                            options={{
-                              responsive: true,
-                              maintainAspectRatio: false,
-                              cutout: '70%',
-                              plugins: { legend: { display: false } }
-                            }}
-                          />
-                          <div className="sa-donut-center">
-                            <span className="sa-donut-num">{total}</span>
-                            <span className="sa-donut-lbl">Total</span>
-                          </div>
-                        </div>
+                  <div className="sa-donut-wrap">
+                    <Doughnut
+                      data={{
+                        labels: ['Active', 'Trial', 'Past Due', 'Canceled'],
+                        datasets: [
+                          {
+                            data: liveStats?.subscriptionStatus ? [
+                              liveStats.subscriptionStatus.active, 
+                              liveStats.subscriptionStatus.trial, 
+                              liveStats.subscriptionStatus.pastDue, 
+                              liveStats.subscriptionStatus.canceled
+                            ] : [6, 1, 2, 1],
+                            backgroundColor: ['#1E3A8A', '#84CC16', '#F97316', '#EF4444'],
+                            borderWidth: 2,
+                            borderColor: '#fff',
+                            hoverOffset: 4,
+                          }
+                        ]
+                      }}
+                      options={{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                          legend: { display: false }
+                        }
+                      }}
+                    />
+                    <div className="sa-donut-center">
+                      <span className="sa-donut-num">{liveStats?.subscriptionStatus?.total || 9}</span>
+                      <span className="sa-donut-lbl">Total</span>
+                    </div>
+                  </div>
 
-                        <div className="sa-donut-legends">
-                          {[
-                            { color: '#2A195C', label: 'Active', count: String(active), pct: pctOf(active) },
-                            { color: '#10B981', label: 'Trial', count: String(trial), pct: pctOf(trial) },
-                            { color: '#F59E0B', label: 'Past Due', count: String(pastDue), pct: pctOf(pastDue) },
-                            { color: '#EF4444', label: 'Canceled', count: String(canceled), pct: pctOf(canceled) },
-                          ].map(l => (
-                            <div className="sa-donut-leg-row" key={l.label}>
-                              <div className="sa-donut-leg-left">
-                                <span className="sa-donut-leg-dot" style={{ background: l.color }} />
-                                <span>{l.label}</span>
-                              </div>
-                              <span className="sa-donut-leg-val">
-                                {l.count} <span style={{ color: '#94A3B8', fontWeight: '500' }}>({l.pct})</span>
-                              </span>
-                            </div>
-                          ))}
+                  <div className="sa-donut-legends">
+                    {[
+                      { color: '#1E3A8A', label: 'Active', count: (liveStats?.subscriptionStatus?.active || 6).toString(), pct: '66.7%' },
+                      { color: '#84CC16', label: 'Trial', count: (liveStats?.subscriptionStatus?.trial || 1).toString(), pct: '11.1%' },
+                      { color: '#F97316', label: 'Past Due', count: (liveStats?.subscriptionStatus?.pastDue || 2).toString(), pct: '22.2%' },
+                      { color: '#EF4444', label: 'Canceled', count: (liveStats?.subscriptionStatus?.canceled || 1).toString(), pct: '11.1%' }
+                    ].map(l => (
+                      <div className="sa-donut-leg-row" key={l.label}>
+                        <div className="sa-donut-leg-left">
+                          <span className="sa-donut-leg-dot" style={{ background: l.color }} />
+                          <span>{l.label}</span>
                         </div>
-                      </>
-                    );
-                  })()}
+                        <span className="sa-donut-leg-val">
+                          {l.count} <span style={{ color: '#94A3B8', fontWeight: '500' }}>({l.pct})</span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
 
                   <div style={{ marginTop: 'auto', alignSelf: 'flex-end', paddingTop: '8px' }}>
                     <a href="/super-admin/subscriptions" className="sa-link-all" style={{ fontSize: '10px' }}>View Details</a>
@@ -1335,29 +1325,20 @@ export default function SuperAdminDashboard() {
                 </div>
               </div>
 
-              {/* Fleet & Platform Utilization (Live PostgreSQL Data) */}
+              {/* Platform Usage progress cards */}
               <div className="sa-card">
                 <div className="sa-card-hdr">
-                  <span className="sa-card-title">Fleet &amp; Platform Usage</span>
-                  <a href="/vehicles/all" className="sa-link-all">View All</a>
+                  <span className="sa-card-title">Platform Usage</span>
+                  <a href="/super-admin/system-monitoring" className="sa-link-all">View All</a>
                 </div>
                 <div className="sa-card-body" style={{ justifyContent: 'center' }}>
-                  {(() => {
-                    const totalVeh = Number(liveStats?.kpis?.totalVehicles || liveStats?.totalVehicles || 0);
-                    const activeRides = Number(liveStats?.kpis?.activeRides || liveStats?.activeRides || 0);
-                    const totalBat = Number(liveStats?.kpis?.totalBatteries || liveStats?.totalBatteries || 0);
-                    const totalIot = Number(liveStats?.kpis?.totalIotDevices || liveStats?.totalIotDevices || 0);
-                    const activeFr = Number(liveStats?.kpis?.activeFranchises || liveStats?.activeFranchises || 0);
-                    const totalSwaps = Number(liveStats?.kpis?.totalSwaps || liveStats?.totalSwaps || 0);
-                    const pct = (cur: number, max: number) => max > 0 ? Math.min(100, (cur / max) * 100) : 0;
-                    return [
-                      { label: 'Active Rentals / Fleet', cur: String(activeRides), max: `${totalVeh || 0} EVs`, pct: pct(activeRides, totalVeh) },
-                      { label: 'Batteries Deployed', cur: String(totalBat), max: `${Math.max(totalVeh * 2, totalBat)} cap`, pct: pct(totalBat, Math.max(totalVeh * 2, totalBat)) },
-                      { label: 'IoT Devices Connected', cur: String(totalIot), max: `${Math.max(totalVeh, totalIot)} EVs`, pct: pct(totalIot, Math.max(totalVeh, totalIot)) },
-                      { label: 'Active Franchises', cur: String(activeFr), max: `${Math.max(10, activeFr)} target`, pct: pct(activeFr, Math.max(10, activeFr)) },
-                      { label: 'Battery Swaps Completed', cur: String(totalSwaps), max: 'Live', pct: totalSwaps > 0 ? Math.min(100, Math.max(12, totalSwaps)) : 0 },
-                    ];
-                  })().map(p => (
+                  {[
+                    { label: 'API Calls', cur: '78.6M', max: '100M', pct: 78.6 },
+                    { label: 'Storage Used', cur: '428 GB', max: '1 TB', pct: 42.8 },
+                    { label: 'Bandwidth', cur: '2.4 TB', max: '5 TB', pct: 48.0 },
+                    { label: 'Emails Sent', cur: '1.2M', max: '2M', pct: 60.0 },
+                    { label: 'Active Integrations', cur: '64', max: '100', pct: 64.0 }
+                  ].map(p => (
                     <div className="sa-prog-row" key={p.label}>
                       <div className="sa-prog-top">
                         <span>{p.label}</span>
@@ -1474,13 +1455,6 @@ export default function SuperAdminDashboard() {
               </div>
 
             </div>
-
-            {/* 8 New Live Backend Analytics Graphs & 5 Tabbed Operational Tables */}
-            <SuperAdminAnalyticsPanel
-              zone={selectedZone}
-              startDate={startDate}
-              endDate={endDate}
-            />
 
           </div>
         </div>
