@@ -1020,14 +1020,13 @@ router.get('/active', async (req, res) => {
     `;
     const dbRes = await db.query(query, params);
 
+    const { computePackageReturnDate, isBuggyMidnightOrOneThirtyIst } = require('../utils/rideDateUtils');
     const now = new Date();
     const activeRides = dbRes.rows.map(row => {
-      const startDate = row.rental_start_date ? new Date(row.rental_start_date) : new Date(row.created_at);
-      let returnDate = row.return_date ? new Date(row.return_date) : null;
-      if (!returnDate) {
-        // Default return date based on package or +7 days
-        returnDate = new Date(startDate.getTime() + 7 * 24 * 60 * 60 * 1000);
-      }
+      const startDate = (!row.rental_start_date || isBuggyMidnightOrOneThirtyIst(row.rental_start_date))
+        ? new Date(row.created_at || now)
+        : new Date(row.rental_start_date);
+      const returnDate = computePackageReturnDate(startDate, row.package_name, row.return_date, 1);
 
       const diffMs = returnDate.getTime() - now.getTime();
       const remainingHours = Math.round(diffMs / (1000 * 60 * 60));
@@ -1036,12 +1035,14 @@ router.get('/active', async (req, res) => {
 
       return {
         ...row,
+        rental_start_date: startDate.toISOString(),
+        return_date: returnDate.toISOString(),
         expected_return_date: returnDate.toISOString(),
         remaining_hours: remainingHours,
         remaining_days: remainingDays,
         is_overdue: isOverdue,
         battery_soc: row.battery_soc || row.battery_percentage || 85,
-        zone: row.vehicle_zone || 'Gotri Zone'
+        zone: row.renter_zone || row.vehicle_zone || 'Gotri Zone'
       };
     });
 
