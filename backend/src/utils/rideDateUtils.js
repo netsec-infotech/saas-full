@@ -15,8 +15,8 @@ function parseDurationMs(packageName, fallbackDays = 1) {
     const months = pkg.includes('30') && !pkg.includes('month') ? 1 : (num > 0 && num <= 12 ? num : 1);
     return months * 30 * 24 * 60 * 60 * 1000;
   }
-  if (pkg.includes('week') || pkg.includes('7 day')) {
-    const weeks = pkg.includes('7 day') ? 1 : (num > 0 && num <= 52 ? num : 1);
+  if (pkg.includes('week') || pkg.includes('7 day') || pkg.includes('offer')) {
+    const weeks = pkg.includes('7 day') || pkg.includes('offer') ? 1 : (num > 0 && num <= 52 ? num : 1);
     return weeks * 7 * 24 * 60 * 60 * 1000;
   }
   if (pkg.includes('day') || pkg.includes('daily')) {

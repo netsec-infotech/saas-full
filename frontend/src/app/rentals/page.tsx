@@ -273,7 +273,7 @@ export default function RentalsPage() {
     const total = rentals.length;
     const active = rentals.filter(r => ['active', 'overdue'].includes(String(r.rental_status).toLowerCase())).length;
     const returned = rentals.filter(r => ['returned', 'completed'].includes(String(r.rental_status).toLowerCase())).length;
-    const extended = rentals.filter(r => String(r.rental_status).toLowerCase() === 'extended').length;
+    const extended = rentals.filter(r => r.is_extension || r.rental_type === 'Extend Ride' || String(r.rental_status).toLowerCase() === 'extended').length;
     const overdue = rentals.filter(r => String(r.rental_status).toLowerCase() === 'overdue').length;
     return { total, active, returned, extended, overdue };
   }, [rentals]);
@@ -285,7 +285,7 @@ export default function RentalsPage() {
       if (activeTab === 'Active Rides' && st !== 'active' && st !== 'overdue') return false;
       if (activeTab === 'Upcoming Rides' && st !== 'upcoming') return false;
       if (activeTab === 'Returned Rides' && st !== 'returned' && st !== 'return initiated') return false;
-      if (activeTab === 'Extended Rides' && st !== 'extended') return false;
+      if (activeTab === 'Extended Rides' && !(r.is_extension || r.rental_type === 'Extend Ride' || st === 'extended')) return false;
       if (activeTab === 'Exchange Rides' && !st.includes('exchange')) return false;
       if (activeTab === 'Pending Payment' && ps !== 'pending' && ps !== 'partial' && st !== 'payment pending') return false;
       if (activeTab === 'Completed Transactions' && st !== 'completed' && st !== 'returned') return false;
@@ -635,6 +635,7 @@ export default function RentalsPage() {
                       {renderSortTh('Battery', 'battery_id')}
                       {renderSortTh('Zone', 'zone')}
                       <th>Type</th>
+                      {renderSortTh('Booking Date & Time', 'booking_date')}
                       {renderSortTh('Start Date & Time', 'start_date')}
                       {renderSortTh('Scheduled Return', 'scheduled_return_date')}
                       <th>Actual Return</th>
@@ -651,9 +652,9 @@ export default function RentalsPage() {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <tr><td colSpan={20} style={{ textAlign: 'center', padding: 48, color: '#64748B', fontWeight: 600 }}>Loading rental transactions...</td></tr>
+                      <tr><td colSpan={21} style={{ textAlign: 'center', padding: 48, color: '#64748B', fontWeight: 600 }}>Loading rental transactions...</td></tr>
                     ) : pagedRentals.length === 0 ? (
-                      <tr><td colSpan={20} style={{ textAlign: 'center', padding: 48, color: '#94A3B8', fontWeight: 600 }}>No rental transactions found matching your filters.</td></tr>
+                      <tr><td colSpan={21} style={{ textAlign: 'center', padding: 48, color: '#94A3B8', fontWeight: 600 }}>No rental transactions found matching your filters.</td></tr>
                     ) : (
                       pagedRentals.map((r) => {
                         const st = String(r.rental_status || 'Active');
@@ -673,10 +674,14 @@ export default function RentalsPage() {
                             <td><span className="re-badge-capsule" style={{ background: '#ECFDF5', color: '#059669', borderColor: '#A7F3D0' }}>{r.battery_id || '—'}</span></td>
                             <td>{r.zone}</td>
                             <td>{r.rental_type}</td>
+                            <td>{fmtDt(r.booking_date || r.created_at || r.start_date)}</td>
                             <td>{fmtDt(r.start_date)}</td>
                             <td>{fmtDt(r.scheduled_return_date)}</td>
                             <td>{fmtDt(r.actual_return_date)}</td>
-                            <td>{r.duration_label}</td>
+                            <td>
+                              <div style={{ fontWeight: 700, color: '#0F172A' }}>{r.duration_label}</div>
+                              {r.package_name && <div style={{ fontSize: 11, color: '#64748B', fontWeight: 600 }}>{r.package_name}</div>}
+                            </td>
                             <td>
                               <span style={{ ...getStatusBadgeStyle(st), padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700 }}>{st}</span>
                             </td>

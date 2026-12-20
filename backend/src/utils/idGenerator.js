@@ -30,11 +30,14 @@ function formatDateYMD(dateInput) {
 }
 
 /**
- * Atomically generates the next sequential Ride ID: EVR-YYYY-MM-DD-NR-001 or EVR-YYYY-MM-DD-RR-001
+ * Atomically generates the next sequential Ride ID:
+ * EVR-YYYY-MM-DD-NR-001 (New Ride), RR (Retain), ER (Extend), RT (Return), EX (Exchange)
  */
 async function generateNextRideId(rideType = 'NR', dateInput = null) {
   await ensureIdSchema();
-  const typeCode = String(rideType).toUpperCase() === 'RR' ? 'RR' : 'NR';
+  const allowedTypes = ['NR', 'RR', 'ER', 'RT', 'EX'];
+  const rawType = String(rideType || 'NR').toUpperCase();
+  const typeCode = allowedTypes.includes(rawType) ? rawType : 'NR';
   const ymd = formatDateYMD(dateInput);
   const seqKey = `EVR-${ymd}-${typeCode}`;
 
@@ -42,10 +45,10 @@ async function generateNextRideId(rideType = 'NR', dateInput = null) {
   const existingMaxRes = await db.query(
     `SELECT COALESCE(MAX(seq_num), 0) AS max_seq FROM (
        SELECT NULLIF(regexp_replace(ride_id, '^.*-', ''), '')::int AS seq_num
-       FROM renters WHERE ride_id LIKE $1 AND ride_id ~ '^EVR-\\d{4}-\\d{2}-\\d{2}-(NR|RR)-\\d+$'
+       FROM renters WHERE ride_id LIKE $1 AND ride_id ~ '^EVR-\\d{4}-\\d{2}-\\d{2}-(NR|RR|ER|RT|EX)-\\d+$'
        UNION ALL
        SELECT NULLIF(regexp_replace(reservation_id, '^.*-', ''), '')::int AS seq_num
-       FROM reservations WHERE reservation_id LIKE $1 AND reservation_id ~ '^EVR-\\d{4}-\\d{2}-\\d{2}-(NR|RR)-\\d+$'
+       FROM reservations WHERE reservation_id LIKE $1 AND reservation_id ~ '^EVR-\\d{4}-\\d{2}-\\d{2}-(NR|RR|ER|RT|EX)-\\d+$'
      ) t`,
     [`${seqKey}-%`]
   ).catch(() => ({ rows: [{ max_seq: 0 }] }));

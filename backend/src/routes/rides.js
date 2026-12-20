@@ -744,11 +744,43 @@ router.post('/return', async (req, res) => {
     );
 
     try {
+      // Mark ONLY currently active ride row(s) as Returned without overwriting their scheduled return_date
       await db.query(`
         UPDATE renters 
-        SET status = 'Return', return_date = NOW() 
-        WHERE (mobile LIKE $1 AND mobile != '') OR vehicle_id = $2
+        SET status = 'Return'
+        WHERE ((mobile LIKE $1 AND mobile != '') OR vehicle_id = $2)
+          AND LOWER(COALESCE(status, '')) NOT IN ('return', 'returned', 'refunded', 'cancelled')
       `, [`%${cleanMob}%`, vehicle_id]);
+
+      // Generate dedicated Return Ride transaction entry (EVR-YYYY-MM-DD-RT-XXX) preserving full audit trail
+      const rtRideId = await generateNextRideId('RT');
+      const rtRiderId = await resolveOrCreateRiderId(mobile || cleanMob);
+      const srcRes = await db.query(
+        `SELECT rider_name, battery_id, package_name, zone, rental_start_date FROM renters
+         WHERE ((mobile LIKE $1 AND mobile != '') OR vehicle_id = $2)
+         ORDER BY created_at DESC LIMIT 1`,
+        [`%${cleanMob}%`, vehicle_id]
+      ).catch(() => ({ rows: [] }));
+      const src = srcRes.rows[0] || {};
+      await db.query(
+        `INSERT INTO renters (
+           rider_id, ride_id, rider_name, mobile, vehicle_id, battery_id, package_name,
+           rental_start_date, return_date, status, rent, deposit, total, zone, kyc_status, booking_source, created_at
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), 'Return', 0, 0, $9, $10, 'Verified', 'Return Ride', NOW())`,
+        [
+          rtRiderId,
+          rtRideId,
+          rider_name || src.rider_name || 'Rider',
+          mobile || cleanMob,
+          vehicle_id || null,
+          src.battery_id || null,
+          src.package_name || 'Return',
+          src.rental_start_date || new Date(),
+          Number(calculatedPenalty || 0),
+          src.zone || 'Gotri Zone',
+        ]
+      ).catch(e => console.warn('Could not insert Return Ride RT transaction:', e.message));
 
       // Route vehicle status in PostgreSQL according to final assessment
       if (vehicle_id) {
@@ -1812,8 +1844,17 @@ router.get('/transactions', async (req, res) => {
         vehicle_number: r.vehicle_id || '—',
         battery_id: r.battery_id || '—',
         zone: r.zone || 'Assigned Zone',
-        rental_type: String(r.booking_source || '').toLowerCase().includes('retain') || String(r.ride_id || '').includes('-RR-') ? 'Retain Ride' : 'New Ride',
+        rental_type:
+          String(r.booking_source || '').toLowerCase().includes('return') || String(r.ride_id || '').includes('-RT-')
+            ? 'Return Ride'
+            : String(r.booking_source || '').toLowerCase().includes('extend') || String(r.ride_id || '').includes('-ER-')
+            ? 'Extend Ride'
+            : String(r.booking_source || '').toLowerCase().includes('retain') || String(r.ride_id || '').includes('-RR-')
+            ? 'Retain Ride'
+            : 'New Ride',
+        is_extension: String(r.booking_source || '').toLowerCase().includes('extend') || String(r.ride_id || '').includes('-ER-'),
         package_name: r.package_name || 'Rental Plan',
+        booking_date: r.created_at,
         start_date: startDt ? startDt.toISOString() : (r.rental_start_date || r.created_at),
         scheduled_return_date: schedRetDt ? schedRetDt.toISOString() : r.return_date,
         actual_return_date: r.actual_return_date || null,

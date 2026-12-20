@@ -173,25 +173,24 @@ export default function SplitPaymentWidget({
       )}
 
       {/* Amount Inputs */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
         {values.useCash && (
-          <div style={{ background: '#FFF', padding: 12, borderRadius: 10, border: '1px solid #E2E8F0' }}>
-            <label style={{ display: 'block', fontSize: 11.5, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
+          <div style={{ background: '#FFF', padding: 14, borderRadius: 12, border: '1.5px solid #E2E8F0', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155' }}>
               Cash Amount (₹) *
             </label>
             <input
               type="number"
               min={0}
               step="0.01"
-              className="nr-inp"
+              style={{ width: '100%', boxSizing: 'border-box', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #CBD5E1', fontSize: 13.5, fontWeight: 700, color: '#0F172A', background: '#F8FAFC', outline: 'none' }}
               value={values.cashAmount || ''}
               onChange={(e) => onChange({ ...values, cashAmount: Math.max(0, Number(e.target.value)) })}
               placeholder="0.00"
             />
             <input
               type="text"
-              className="nr-inp"
-              style={{ marginTop: 8, fontSize: 11.5 }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', borderRadius: 8, border: '1.5px solid #E2E8F0', fontSize: 12, color: '#334155', background: '#FFFFFF', outline: 'none' }}
               value={values.cashVoucher}
               onChange={(e) => onChange({ ...values, cashVoucher: e.target.value })}
               placeholder="Cash Voucher # (Optional)"
@@ -200,43 +199,42 @@ export default function SplitPaymentWidget({
         )}
 
         {values.usePayu && (
-          <div style={{ background: '#FFF', padding: 12, borderRadius: 10, border: '1px solid #E2E8F0' }}>
-            <label style={{ display: 'block', fontSize: 11.5, fontWeight: 700, color: '#047857', marginBottom: 6 }}>
+          <div style={{ background: '#FFF', padding: 14, borderRadius: 12, border: '1.5px solid #BBF7D0', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#047857' }}>
               PayU Amount (₹) *
             </label>
             <input
               type="number"
               min={0}
               step="0.01"
-              className="nr-inp"
+              style={{ width: '100%', boxSizing: 'border-box', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #86EFAC', fontSize: 13.5, fontWeight: 700, color: '#0F172A', background: '#F0FDF4', outline: 'none' }}
               value={values.payuAmount || ''}
               onChange={(e) => onChange({ ...values, payuAmount: Math.max(0, Number(e.target.value)) })}
               placeholder="0.00"
             />
-            <div style={{ fontSize: 11, color: payuVerified ? '#059669' : '#64748B', fontWeight: 600, marginTop: 6 }}>
+            <div style={{ fontSize: 11.5, color: payuVerified ? '#059669' : '#64748B', fontWeight: 600 }}>
               {payuVerified ? '✓ PayU Verified' : (isCheckingPayU ? 'Checking PayU...' : 'Awaiting PayU payment')}
             </div>
           </div>
         )}
 
         {values.useQr && (
-          <div style={{ background: '#FFF', padding: 12, borderRadius: 10, border: '1px solid #E2E8F0' }}>
-            <label style={{ display: 'block', fontSize: 11.5, fontWeight: 700, color: '#1D4ED8', marginBottom: 6 }}>
+          <div style={{ background: '#FFF', padding: 14, borderRadius: 12, border: '1.5px solid #BFDBFE', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#1D4ED8' }}>
               Company QR Amount (₹) *
             </label>
             <input
               type="number"
               min={0}
               step="0.01"
-              className="nr-inp"
+              style={{ width: '100%', boxSizing: 'border-box', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #93C5FD', fontSize: 13.5, fontWeight: 700, color: '#0F172A', background: '#EFF6FF', outline: 'none' }}
               value={values.qrAmount || ''}
               onChange={(e) => onChange({ ...values, qrAmount: Math.max(0, Number(e.target.value)) })}
               placeholder="0.00"
             />
             <input
               type="text"
-              className="nr-inp"
-              style={{ marginTop: 8, fontSize: 11.5 }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 11px', borderRadius: 8, border: '1.5px solid #E2E8F0', fontSize: 12, color: '#334155', background: '#FFFFFF', outline: 'none' }}
               value={values.qrUtr}
               onChange={(e) => onChange({ ...values, qrUtr: e.target.value })}
               placeholder="UTR / UPI Reference #"
@@ -315,9 +313,9 @@ export default function SplitPaymentWidget({
           flexWrap: 'wrap',
         }}>
           <img
-            src="/evegah-icici-qr.jpg"
+            src="/company-qr.jpg"
             alt="Evegah Company QR"
-            style={{ width: 110, height: 'auto', borderRadius: 8, border: '1px solid #CBD5E1' }}
+            style={{ width: 120, height: 120, objectFit: 'contain', borderRadius: 8, border: '1px solid #CBD5E1', background: '#FFF' }}
           />
           <div style={{ flex: 1, minWidth: 180 }}>
             <div style={{ fontSize: 12.5, fontWeight: 800, color: '#1D4ED8' }}>
