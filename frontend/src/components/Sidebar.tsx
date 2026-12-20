@@ -105,14 +105,12 @@ const NAV: NavGroup[] = [
   },
   {
     key: 'franchise', icon: 'franchise', label: 'Franchise', children: [
+      { label: 'Franchise Dashboard', href: '/franchise' },
       { label: 'Franchise List', href: '/franchise/list' },
-      { label: 'Franchise Detail', href: '/franchise/detail' },
       { label: 'Franchise Onboarding', href: '/super-admin/franchise-onboarding' },
       { label: 'Subscriptions', href: '/super-admin/subscriptions' },
-      { label: 'White Label Settings', href: '/super-admin/white-label' },
       { label: 'Subscription Packages', href: '/franchise/packages' },
       { label: 'Expenses', href: '/franchise/expenses' },
-      { label: 'White Label Config', href: '/franchise/white-label' },
     ]
   },
   {
@@ -216,14 +214,12 @@ const SUPER_ADMIN_NAV: NavGroup[] = [
   },
   {
     key: 'franchise', icon: 'franchise', label: 'Franchise', children: [
+      { label: 'Franchise Dashboard', href: '/franchise' },
       { label: 'Franchise List', href: '/franchise/list' },
-      { label: 'Franchise Detail', href: '/franchise/detail' },
       { label: 'Franchise Onboarding', href: '/super-admin/franchise-onboarding' },
       { label: 'Subscriptions', href: '/super-admin/subscriptions' },
-      { label: 'White Label Settings', href: '/super-admin/white-label' },
       { label: 'Subscription Packages', href: '/franchise/packages' },
       { label: 'Expenses', href: '/franchise/expenses' },
-      { label: 'White Label Config', href: '/franchise/white-label' },
     ]
   },
   {

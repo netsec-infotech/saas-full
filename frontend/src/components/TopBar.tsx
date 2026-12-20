@@ -133,6 +133,31 @@ export default function TopBar({
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
 
+  // Global Search (P2.3)
+  const [globalQuery, setGlobalQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<any>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const q = globalQuery.trim();
+    if (q.length < 2) {
+      setSearchResults(null);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+        const res = await fetch(`${apiUrl}/search?q=${encodeURIComponent(q)}&limit=4`);
+        const json = await res.json();
+        if (json.status === 'success') {
+          setSearchResults(json.results);
+          setSearchOpen(true);
+        }
+      } catch (_) {}
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [globalQuery]);
+
   const zoneMenuRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const notifMenuRef = useRef<HTMLDivElement>(null);
@@ -412,16 +437,63 @@ export default function TopBar({
 
         {/* Optional Search Bar */}
         {showSearch && (
-          <div className="ev-tb-search-wrap">
+          <div className="ev-tb-search-wrap" style={{ position: 'relative' }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            <input type="text" className="ev-tb-search-inp" placeholder={searchPlaceholder} />
+            <input
+              type="text"
+              className="ev-tb-search-inp"
+              placeholder={searchPlaceholder}
+              value={globalQuery}
+              onChange={(e) => setGlobalQuery(e.target.value)}
+              onFocus={() => { if (searchResults) setSearchOpen(true); }}
+              onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
+            />
             <div className="ev-tb-search-kb">
               <span>⌘</span>
               <span>K</span>
             </div>
+            {searchOpen && searchResults && (
+              <div style={{
+                position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 6, background: '#FFF',
+                border: '1px solid #E2E8F0', borderRadius: 12, boxShadow: '0 12px 32px rgba(15,23,42,0.14)',
+                zIndex: 999, maxHeight: 360, overflowY: 'auto', padding: 8, minWidth: 320
+              }}>
+                {[
+                  { key: 'riders', label: 'Riders', href: '/renters', text: (x: any) => `${x.full_name} (${x.mobile || x.rider_id})` },
+                  { key: 'vehicles', label: 'Vehicles', href: '/vehicles/all', text: (x: any) => `${x.code} • ${x.model || ''} (${x.vehicle_status || ''})` },
+                  { key: 'rides', label: 'Rides', href: '/rentals', text: (x: any) => `${x.reservation_id} • ${x.customer_name} (${x.status})` },
+                  { key: 'transactions', label: 'Transactions', href: '/payment/history', text: (x: any) => `${x.tx_id} • ₹${x.amount} (${x.rider_name || ''})` },
+                  { key: 'batteries', label: 'Batteries', href: '/battery/inventory', text: (x: any) => `${x.battery_id} • ${x.status || ''} (${x.soc ?? '--'}%)` },
+                ].map(cat => {
+                  const items = searchResults[cat.key] || [];
+                  if (!items.length) return null;
+                  return (
+                    <div key={cat.key} style={{ marginBottom: 6 }}>
+                      <div style={{ fontSize: 10, fontWeight: 800, color: '#64748B', textTransform: 'uppercase', padding: '4px 8px' }}>{cat.label}</div>
+                      {items.map((item: any, i: number) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onMouseDown={() => router.push(cat.href)}
+                          style={{
+                            width: '100%', textAlign: 'left', padding: '6px 8px', borderRadius: 6,
+                            border: 'none', background: 'transparent', fontSize: 12, cursor: 'pointer', color: '#111827'
+                          }}
+                        >
+                          {cat.text(item)}
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })}
+                {['riders', 'vehicles', 'rides', 'transactions', 'batteries'].every(k => !(searchResults[k] || []).length) && (
+                  <div style={{ padding: 12, fontSize: 12, color: '#64748B', textAlign: 'center' }}>No matching records found.</div>
+                )}
+              </div>
+            )}
           </div>
         )}
 

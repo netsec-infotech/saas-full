@@ -1583,42 +1583,91 @@ router.post('/:id/refund-deposit', async (req, res) => {
 });
 
 // ──────────────────────────────────────────────────────────────
-// POST /api/reservations/:id/start
+// POST /api/reservations/:id/start (Atomic one-click dispatch conversion, P1.4)
 // ──────────────────────────────────────────────────────────────
 router.post('/:id/start', async (req, res) => {
   const { id } = req.params;
   const { vehicle_number } = req.body || {};
-  await delByPattern('reservations:*');
-  await delByPattern('renters:*');
-  await delByPattern('vehicles:*');
+  const client = await db.getClient();
 
   try {
-    let query = `
-      UPDATE reservations
-      SET status = 'Ongoing'
-    `;
-    const params = [id, id];
-    if (vehicle_number) {
-      query += `, vehicle_number = COALESCE(vehicle_number, $3)`;
-      params.push(vehicle_number);
-    }
-    query += ` WHERE id::text = $1 OR reservation_id = $2 RETURNING *`;
+    await client.query('BEGIN');
 
-    const updateRes = await db.query(query, params);
-    if (updateRes.rows.length === 0) {
+    const lockRes = await client.query(
+      `SELECT * FROM reservations WHERE id::text = $1 OR reservation_id = $2 FOR UPDATE`,
+      [id, id]
+    );
+    if (lockRes.rows.length === 0) {
+      await client.query('ROLLBACK');
       return res.status(404).json({ status: 'error', message: 'Reservation not found.' });
     }
 
+    const existing = lockRes.rows[0];
+    const curStatus = String(existing.status || '').toLowerCase();
+    if (['ongoing', 'active', 'picked up', 'completed', 'returned'].includes(curStatus)) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({
+        status: 'error',
+        code: 'ALREADY_DISPATCHED',
+        message: `Reservation ${existing.reservation_id || id} is already ${existing.status}.`,
+      });
+    }
+    if (curStatus === 'cancelled') {
+      await client.query('ROLLBACK');
+      return res.status(409).json({
+        status: 'error',
+        message: 'Cannot dispatch a cancelled reservation.',
+      });
+    }
+
+    const targetVehicle = vehicle_number || existing.vehicle_number;
+    if (!targetVehicle) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ status: 'error', message: 'A vehicle must be allocated before dispatching this reservation.' });
+    }
+
+    // Verify vehicle is not already in an active ride or maintenance
+    const vehCheck = await client.query(
+      `SELECT id, code, vehicle_status FROM vehicles WHERE code = $1 OR registration_number = $1 FOR UPDATE`,
+      [targetVehicle]
+    );
+    if (vehCheck.rows.length > 0) {
+      const vStatus = String(vehCheck.rows[0].vehicle_status || '').toLowerCase();
+      if (vStatus.includes('ride') || vStatus.includes('rent') || vStatus.includes('maint')) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({
+          status: 'error',
+          message: `Vehicle ${targetVehicle} is currently ${vehCheck.rows[0].vehicle_status} and cannot be dispatched.`,
+        });
+      }
+    }
+
+    const updateRes = await client.query(
+      `UPDATE reservations
+       SET status = 'Ongoing',
+           vehicle_number = COALESCE(NULLIF($3, ''), vehicle_number),
+           updated_at = NOW()
+       WHERE id = $1
+       RETURNING *`,
+      [existing.id, targetVehicle, targetVehicle]
+    );
     const reservation = updateRes.rows[0];
 
-    const targetVehicle = vehicle_number || reservation?.vehicle_number;
-    if (targetVehicle) {
-      await db.query(`
-        UPDATE vehicles 
-        SET vehicle_status = 'In Ride', renter_name = $1 
-        WHERE code = $2 OR registration_number = $2
-      `, [reservation?.customer_name || 'Active Rider', targetVehicle]).catch(() => {});
+    await client.query(
+      `UPDATE vehicles
+       SET vehicle_status = 'In Ride', renter_name = $1, updated_at = NOW()
+       WHERE code = $2 OR registration_number = $2`,
+      [reservation.customer_name || 'Active Rider', targetVehicle]
+    );
+
+    if (reservation.reservation_id) {
+      await client.query(
+        `UPDATE renters SET ride_status = 'Active', vehicle_id = $2 WHERE ride_id = $1`,
+        [reservation.reservation_id, targetVehicle]
+      ).catch(() => {});
     }
+
+    await client.query('COMMIT');
 
     await delByPattern('reservations:*');
     await delByPattern('vehicles:*');
@@ -1627,12 +1676,15 @@ router.post('/:id/start', async (req, res) => {
 
     res.json({
       status: 'success',
-      message: `Ride ${id} started successfully! Ongoing ride active. 🛵`,
+      message: `Ride ${reservation.reservation_id || id} dispatched successfully!`,
       data: reservation
     });
   } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
     console.error('Failed to start ride:', err);
     res.status(500).json({ status: 'error', message: err.message });
+  } finally {
+    client.release();
   }
 });
 

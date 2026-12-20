@@ -253,7 +253,7 @@ export default function ZoneMapPage() {
     document.body.appendChild(script);
   }, []);
 
-  // Initialize Map
+  // Initialize Map with live zones from PostgreSQL
   useEffect(() => {
     if (!leafletLoaded) return;
     const L = (window as any).L;
@@ -262,86 +262,70 @@ export default function ZoneMapPage() {
     const container = document.getElementById('mockup-zone-map');
     if (!container || mapRef.current) return;
 
-    // Center coordinates for Vadodara Gotri - Manjalpur - KPGU zones
-    const cpCenter = [22.3072, 73.1812];
-
+    const defaultCenter: [number, number] = [22.3072, 73.1812];
     const map = L.map('mockup-zone-map', {
-      center: cpCenter,
-      zoom: 13,
+      center: defaultCenter,
+      zoom: 12,
       zoomControl: false,
       attributionControl: false
     });
     mapRef.current = map;
 
-    // Use light CartoDB Positron basemap matching mockup's light theme
     L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
       maxZoom: 20
     }).addTo(map);
 
-    // Manjalpur Zone Marker (Green, circular, "MJ")
-    const kbIcon = L.divIcon({
-      html: `
-        <div class="zm-marker-circle" style="background: #10B981;">MJ</div>
-        <div class="zm-marker-label">Manjalpur Zone</div>
-      `,
-      className: 'zm-custom-marker',
-      iconSize: [34, 34],
-      iconAnchor: [17, 17]
-    });
-    L.marker([22.2700, 73.1950], { icon: kbIcon }).addTo(map);
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+    fetch(`${apiUrl}/zones`)
+      .then(r => r.json())
+      .then(res => {
+        const zones: any[] = res?.data || [];
+        const bounds: [number, number][] = [];
+        zones.forEach((z, idx) => {
+          let pts: { lat: number; lng: number }[] = [];
+          try {
+            pts = Array.isArray(z.points) ? z.points : JSON.parse(z.points || '[]');
+          } catch (_) {}
 
-    // KPGU Zone Marker (Red, circular, "KP")
-    const pmIcon = L.divIcon({
-      html: `
-        <div class="zm-marker-circle" style="background: #EF4444;">KP</div>
-        <div class="zm-marker-label">KPGU Zone</div>
-      `,
-      className: 'zm-custom-marker',
-      iconSize: [34, 34],
-      iconAnchor: [17, 17]
-    });
-    L.marker([22.3400, 73.2200], { icon: pmIcon }).addTo(map);
+          let lat = parseFloat(z.latitude || z.lat || 0);
+          let lng = parseFloat(z.longitude || z.lng || 0);
+          if ((!lat || !lng) && pts.length > 0) {
+            lat = pts.reduce((s, p) => s + Number(p.lat || 0), 0) / pts.length;
+            lng = pts.reduce((s, p) => s + Number(p.lng || 0), 0) / pts.length;
+          }
+          if (!lat || !lng) return;
 
-    // Gotri Zone Marker (Purple, circular, Bus symbol, dashed radius, EVM1024011 popup label)
-    const cpIcon = L.divIcon({
-      html: `
-        <div class="zm-marker-circle" style="background: #2A195C;">🛵</div>
-        <div class="zm-marker-label" style="color: #2A195C; font-weight: 800;">Gotri Zone</div>
-        <div class="zm-popup-card">
-          <div class="zm-popup-title">EVM1024011</div>
-          <div class="zm-popup-sub">● 25 km/h</div>
-        </div>
-      `,
-      className: 'zm-custom-marker',
-      iconSize: [34, 34],
-      iconAnchor: [17, 17]
-    });
-    L.marker([22.3160, 73.1550], { icon: cpIcon }).addTo(map);
+          bounds.push([lat, lng]);
+          const initials = (z.code || z.name || 'ZN').slice(0, 2).toUpperCase();
+          const isService = (z.type || '').toLowerCase().includes('service');
+          const bg = isService ? '#F59E0B' : idx === 0 ? '#2A195C' : '#10B981';
 
-    // Dashed radius circle surrounding Gotri Zone
-    L.circle([22.3160, 73.1550], {
-      color: '#3B82F6',
-      fillColor: '#3B82F6',
-      fillOpacity: 0.05,
-      radius: 800,
-      weight: 1.5,
-      dashArray: '5, 5'
-    }).addTo(map);
+          const icon = L.divIcon({
+            html: `
+              <div class="zm-marker-circle" style="background: ${bg};">${initials}</div>
+              <div class="zm-marker-label">${z.name || 'Zone'}</div>
+            `,
+            className: 'zm-custom-marker',
+            iconSize: [34, 34],
+            iconAnchor: [17, 17]
+          });
+          L.marker([lat, lng], { icon }).addTo(map);
 
-    // Polyline connector (Purple path Manjalpur -> Gotri -> KPGU)
-    const routeCoords = [
-      [22.2700, 73.1950], // Manjalpur
-      [22.2900, 73.1700], // Midpoint curve
-      [22.3160, 73.1550], // Gotri
-      [22.3400, 73.2200]  // KPGU
-    ];
-    L.polyline(routeCoords, {
-      color: '#2A195C',
-      weight: 4.5,
-      opacity: 0.85,
-      lineCap: 'round',
-      lineJoin: 'round'
-    }).addTo(map);
+          if (pts.length >= 3) {
+            L.polygon(pts.map(p => [p.lat, p.lng]), {
+              color: bg,
+              fillColor: bg,
+              fillOpacity: 0.12,
+              weight: 2
+            }).addTo(map);
+          }
+        });
+
+        if (bounds.length > 0) {
+          map.fitBounds(bounds, { padding: [50, 50], maxZoom: 13 });
+        }
+      })
+      .catch(err => console.error('Failed to load live zones on map:', err));
 
   }, [leafletLoaded]);
 
@@ -354,7 +338,7 @@ export default function ZoneMapPage() {
   };
 
   const handleRecenter = () => {
-    mapRef.current?.setView([28.6304, 77.2177], 14);
+    mapRef.current?.setView([22.3072, 73.1812], 12);
   };
 
   return (

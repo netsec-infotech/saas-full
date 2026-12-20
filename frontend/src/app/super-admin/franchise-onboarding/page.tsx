@@ -1,433 +1,311 @@
-"use client";
-import { useState } from 'react';
+'use client';
+
+import React, { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
+import { api } from '@/lib/api';
+import { formatDateDDMMYYYY } from '@/utils/dateFormat';
+import { FRANCHISE_UI_CSS } from '@/components/franchise/franchiseTheme';
 
-const CSS = `
-.ev-shell { display: flex; min-height: 100vh; background: #F3F4F9; font-family: 'Inter', sans-serif; }
-.ev-main { margin-left: var(--ev-sidebar-width, 240px); display: flex; flex-direction: column; min-height: 100vh; width: calc(100% - var(--ev-sidebar-width, 240px)); }
-.ev-body { padding: 20px 22px 50px; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+const STEPS = ['Business Info', 'Franchise Owner', 'Zone Allocation', 'Subscription Plan', 'Documents', 'Review & Submit'];
 
-/* Custom Super Admin Top Bar */
-.sa-tb { height: 68px; background: #fff; border-bottom: 1px solid #E5E7EB; display: flex; align-items: center; padding: 0 22px; justify-content: space-between; position: sticky; top: 0; z-index: 90; }
-.sa-tb-left { display: flex; flex-direction: column; }
-.sa-tb-hello { font-size: 17px; font-weight: 800; color: #111827; display: flex; align-items: center; gap: 6px; }
-.sa-tb-sub { font-size: 11.5px; color: #64748B; margin-top: 2px; }
-.sa-tb-right { display: flex; align-items: center; gap: 14px; }
-.sa-tb-prof { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-.sa-tb-prof-av { width: 34px; height: 34px; border-radius: 50%; background: #6366F1; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-.sa-tb-prof-info { display: flex; flex-direction: column; }
-.sa-tb-prof-name { font-size: 12.5px; font-weight: 700; color: #1E293B; line-height: 1.2; }
-.sa-tb-prof-role { font-size: 10px; color: #64748B; }
+export default function FranchiseOnboardingPage() {
+  const [step, setStep] = useState(0);
+  const [apps, setApps] = useState<any[]>([]);
+  const [zones, setZones] = useState<any[]>([]);
+  const [plans, setPlans] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState<{ ok: boolean; msg: string } | null>(null);
 
-/* Stepper Wizard Styles */
-.wiz-container { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); max-width: 900px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; overflow: hidden; }
-.wiz-header { display: flex; border-bottom: 1px solid #E2E8F0; background: #F8FAFC; padding: 20px 24px; }
-.step-item { display: flex; align-items: center; gap: 8px; flex: 1; position: relative; }
-.step-item:not(:last-child)::after { content: ''; position: absolute; right: 12px; left: 130px; height: 2px; background: #E2E8F0; top: 50%; transform: translateY(-50%); z-index: 1; }
-.step-item.active:not(:last-child)::after { background: #6366F1; }
-.step-num { width: 28px; height: 28px; border-radius: 50%; background: #E2E8F0; color: #64748B; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; z-index: 2; border: 2px solid #fff; transition: all 0.15s; }
-.step-item.active .step-num { background: #6366F1; color: #fff; }
-.step-item.done .step-num { background: #10B981; color: #fff; }
-.step-label { font-size: 12.5px; font-weight: 700; color: #64748B; z-index: 2; transition: all 0.15s; }
-.step-item.active .step-label { color: #0F172A; }
-.step-item.done .step-label { color: #10B981; }
+  const showToast = (ok: boolean, msg: string) => {
+    setToast({ ok, msg });
+    setTimeout(() => setToast(null), 3500);
+  };
 
-.wiz-body { padding: 30px 40px; flex: 1; }
-.wiz-title { font-size: 18px; font-weight: 800; color: #0F172A; margin-bottom: 8px; }
-.wiz-sub { font-size: 13px; color: #64748B; margin-bottom: 24px; }
-
-/* Form styles */
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
-.form-group { display: flex; flex-direction: column; gap: 6px; }
-.form-group.full { grid-column: span 2; }
-.form-lbl { font-size: 12px; font-weight: 700; color: #334155; }
-.form-inp { padding: 10px 14px; border: 1.5px solid #E2E8F0; border-radius: 10px; font-size: 13.5px; outline: none; background: #fff; color: #1E293B; transition: border-color 0.15s; }
-.form-inp:focus { border-color: #6366F1; }
-.form-inp::placeholder { color: #94A3B8; }
-.form-select { cursor: pointer; }
-
-/* Plan Selection Cards */
-.plan-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 10px; }
-.plan-card { border: 2px solid #E2E8F0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; cursor: pointer; transition: all 0.15s; position: relative; }
-.plan-card:hover { border-color: #A5B4FC; }
-.plan-card.selected { border-color: #6366F1; background: #EEF2FF; }
-.plan-name { font-size: 14.5px; font-weight: 800; color: #0F172A; margin-bottom: 4px; }
-.plan-price { font-size: 18px; font-weight: 800; color: #6366F1; margin-bottom: 12px; }
-.plan-feat { font-size: 11px; color: #64748B; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
-.plan-feat svg { color: #10B981; width: 12px; height: 12px; }
-
-/* Custom Switch Toggle */
-.switch-wrap { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
-.switch-inp { display: none; }
-.switch-slider { width: 34px; height: 20px; background: #CBD5E1; border-radius: 20px; position: relative; cursor: pointer; transition: background 0.15s; }
-.switch-slider::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; top: 2px; left: 2px; transition: transform 0.15s; }
-.switch-inp:checked + .switch-slider { background: #6366F1; }
-.switch-inp:checked + .switch-slider::after { transform: translateX(14px); }
-
-/* Review section specs */
-.review-spec { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
-.review-row { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px dashed #E2E8F0; padding-bottom: 8px; }
-.review-row:last-child { border-bottom: none; padding-bottom: 0; }
-.review-lbl { color: #64748B; font-weight: 500; }
-.review-val { color: #0F172A; font-weight: 700; }
-
-.wiz-footer { border-top: 1px solid #E2E8F0; padding: 16px 40px; background: #F8FAFC; display: flex; justify-content: space-between; }
-`;
-
-export default function FranchiseOnboarding() {
-  const [step, setStep] = useState(1);
-  const [formData, setFormData] = useState({
-    name: '',
-    owner: '',
-    phone: '',
-    email: '',
-    regNo: '',
-    zone: 'Gotri Zone',
-    address: '',
-    launchDate: '',
-    plan: 'Standard',
-    billingCycle: 'Monthly',
-    subdomain: '',
-    customDomain: '',
-    brandColor: '#2a195c',
-    whiteLabelEnabled: true
+  const [form, setForm] = useState<any>({
+    franchise_name: '', legal_name: '', business_type: 'Pvt Ltd', registration_number: '',
+    gst_number: '', pan_number: '', business_email: '', contact_number: '', alternate_mobile: '',
+    website: '', hub_address: '', city: 'Vadodara', state: 'Gujarat', country: 'India', pincode: '',
+    owner_name: '', owner_email: '', owner_mobile: '', owner_alternate_mobile: '', owner_address: '',
+    owner_kyc_status: 'Verified', selected_zones: [] as any[], subscription_plan_id: '', billing_cycle: 'monthly',
+    documents: [] as { type: string; fileName: string; sizeKb: number }[],
   });
 
-  const handleNext = () => {
-    if (step < 5) setStep(step + 1);
+  const loadAll = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [aRes, zRes, pRes] = await Promise.all([
+        api.get('/franchise-onboarding'),
+        api.get('/zones').catch(() => ({ data: [] })),
+        api.get('/franchises/plans').catch(() => ({ data: [] })),
+      ]);
+      setApps(aRes.data || []);
+      setZones(zRes.data || []);
+      setPlans(pRes.data || []);
+      if ((pRes.data || []).length > 0 && !form.subscription_plan_id) {
+        setForm((prev: any) => ({ ...prev, subscription_plan_id: String(pRes.data[0].id) }));
+      }
+    } catch (err: any) {
+      showToast(false, err?.message || 'Failed to load onboarding data.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAll();
+  }, [loadAll]);
+
+  const validateStep = () => {
+    if (step === 0) {
+      if (!form.franchise_name.trim() || !form.business_email.trim() || !form.contact_number.trim()) {
+        return 'Franchise name, business email, and contact number are required.';
+      }
+      if (form.gst_number && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/i.test(form.gst_number.trim())) {
+        return 'Invalid GST number format (expected 15-character GSTIN).';
+      }
+      if (form.pan_number && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/i.test(form.pan_number.trim())) {
+        return 'Invalid PAN format (expected 10-character PAN).';
+      }
+    }
+    if (step === 1 && (!form.owner_name.trim() || !form.owner_email.trim() || !form.owner_mobile.trim())) {
+      return 'Owner full name, email, and mobile number are required.';
+    }
+    if (step === 2 && form.selected_zones.length === 0) {
+      return 'Please select at least one operating zone.';
+    }
+    return '';
   };
 
-  const handleBack = () => {
-    if (step > 1) setStep(step - 1);
+  const handleSubmitApplication = async (submitNow: boolean) => {
+    const err = validateStep();
+    if (err && submitNow) { showToast(false, err); return; }
+    setSaving(true);
+    try {
+      const created = await api.post('/franchise-onboarding', {
+        ...form,
+        subscription_plan_id: form.subscription_plan_id ? parseInt(form.subscription_plan_id) : null,
+        step_data: form,
+        status: submitNow ? 'Submitted' : 'Draft',
+      });
+      if (submitNow && created.data?.id) {
+        await api.post(`/franchise-onboarding/${created.data.id}/submit`, {});
+      }
+      showToast(true, submitNow ? 'Onboarding application submitted for review!' : 'Onboarding draft saved!');
+      setStep(0);
+      loadAll();
+    } catch (e: any) {
+      showToast(false, e?.message || 'Submission failed.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    alert('Franchise environment successfully initialized and credentials emailed to tenant!');
-    setStep(1);
+  const handleReviewAction = async (id: string, action: 'approve' | 'reject') => {
+    if (!confirm(`Confirm ${action.toUpperCase()} for this onboarding application?`)) return;
+    try {
+      const reason = action === 'reject' ? (prompt('Enter rejection reason:') || 'Incomplete documentation') : undefined;
+      await api.post(`/franchise-onboarding/${id}/${action}`, reason ? { reason } : {});
+      showToast(true, action === 'approve' ? 'Application approved & franchise tenant activated!' : 'Application rejected.');
+      loadAll();
+    } catch (e: any) {
+      showToast(false, e?.message || 'Action failed.');
+    }
   };
+
+  const toggleZone = (z: any) => {
+    const exists = form.selected_zones.some((s: any) => s.name === z.name);
+    setForm({
+      ...form,
+      selected_zones: exists
+        ? form.selected_zones.filter((s: any) => s.name !== z.name)
+        : [...form.selected_zones, { id: z.id, name: z.name }],
+    });
+  };
+
+  const selectedPlan = plans.find((p: any) => String(p.id) === String(form.subscription_plan_id));
 
   return (
-    <>
-      <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <div className="ev-shell">
-        <Sidebar activePath="/super-admin/franchise-onboarding" />
-        <div className="ev-main">
-          
-          <TopBar 
-            title="Franchise Onboarding Wizard" 
-            subtitle="Deploy a new white-labeled SaaS franchise environment in minutes." 
-          />
+    <div className="fr-shell">
+      <style dangerouslySetInnerHTML={{ __html: FRANCHISE_UI_CSS }} />
+      <Sidebar activePath="/super-admin/franchise-onboarding" />
+      <div className="fr-main">
+        <TopBar title="Franchise Onboarding" subtitle="6-step enterprise franchise registration, KYC & tenant provisioning" />
 
-          <div className="ev-body">
-            
-            <div className="wiz-container">
-              {/* Stepper Header */}
-              <div className="wiz-header">
-                {[
-                  { n: 1, label: 'Company Info' },
-                  { n: 2, label: 'Location & Zone' },
-                  { n: 3, label: 'Subscription Plan' },
-                  { n: 4, label: 'Branding Setup' },
-                  { n: 5, label: 'Review & Launch' }
-                ].map(s => (
-                  <div key={s.n} className={`step-item ${step === s.n ? 'active' : step > s.n ? 'done' : ''}`}>
-                    <span className="step-num">{step > s.n ? '✓' : s.n}</span>
-                    <span className="step-label">{s.label}</span>
+        <main className="fr-body">
+          <div className="fr-bc">
+            <Link href="/">Home</Link><span>/</span><Link href="/franchise">Franchise</Link><span>/</span><span className="fr-bc-cur">Onboarding</span>
+          </div>
+
+          <div className="fr-welcome-card">
+            <div>
+              <h1 className="fr-h1">6-Step Franchise Onboarding</h1>
+              <p className="fr-sub">Approve applications atomically to provision tenant, owner user, zones &amp; SaaS subscription</p>
+            </div>
+            <Link href="/franchise/list" className="fr-btn">Back to Directory</Link>
+          </div>
+
+          <div className="fr-card">
+            <div className="fr-nav-tabs" style={{ marginBottom: 18 }}>
+              {STEPS.map((label, i) => (
+                <button key={label} type="button" onClick={() => setStep(i)} className={`fr-tab${step === i ? ' active' : ''}`}>
+                  {i + 1}. {label}
+                </button>
+              ))}
+            </div>
+
+            {step === 0 && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12 }}>
+                <input className="fr-input" placeholder="Franchise Name *" value={form.franchise_name} onChange={e => setForm({ ...form, franchise_name: e.target.value })} />
+                <input className="fr-input" placeholder="Legal Business Name" value={form.legal_name} onChange={e => setForm({ ...form, legal_name: e.target.value })} />
+                <input className="fr-input" placeholder="Business Type (LLP / Pvt Ltd)" value={form.business_type} onChange={e => setForm({ ...form, business_type: e.target.value })} />
+                <input className="fr-input" placeholder="Registration / CIN Number" value={form.registration_number} onChange={e => setForm({ ...form, registration_number: e.target.value })} />
+                <input className="fr-input" placeholder="GST Number (15 chars)" value={form.gst_number} onChange={e => setForm({ ...form, gst_number: e.target.value.toUpperCase() })} />
+                <input className="fr-input" placeholder="PAN Number (10 chars)" value={form.pan_number} onChange={e => setForm({ ...form, pan_number: e.target.value.toUpperCase() })} />
+                <input className="fr-input" placeholder="Business Email *" type="email" value={form.business_email} onChange={e => setForm({ ...form, business_email: e.target.value })} />
+                <input className="fr-input" placeholder="Contact Number *" value={form.contact_number} onChange={e => setForm({ ...form, contact_number: e.target.value })} />
+                <input className="fr-input" placeholder="Hub Address" value={form.hub_address} onChange={e => setForm({ ...form, hub_address: e.target.value })} />
+                <input className="fr-input" placeholder="City" value={form.city} onChange={e => setForm({ ...form, city: e.target.value })} />
+                <input className="fr-input" placeholder="State" value={form.state} onChange={e => setForm({ ...form, state: e.target.value })} />
+                <input className="fr-input" placeholder="Pincode" value={form.pincode} onChange={e => setForm({ ...form, pincode: e.target.value })} />
+              </div>
+            )}
+
+            {step === 1 && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12 }}>
+                <input className="fr-input" placeholder="Owner Full Name *" value={form.owner_name} onChange={e => setForm({ ...form, owner_name: e.target.value })} />
+                <input className="fr-input" placeholder="Owner Email *" type="email" value={form.owner_email} onChange={e => setForm({ ...form, owner_email: e.target.value })} />
+                <input className="fr-input" placeholder="Owner Mobile *" value={form.owner_mobile} onChange={e => setForm({ ...form, owner_mobile: e.target.value })} />
+                <input className="fr-input" placeholder="Alternate Mobile" value={form.owner_alternate_mobile} onChange={e => setForm({ ...form, owner_alternate_mobile: e.target.value })} />
+                <input className="fr-input" placeholder="Owner Residential Address" value={form.owner_address} onChange={e => setForm({ ...form, owner_address: e.target.value })} />
+                <select className="fr-select" value={form.owner_kyc_status} onChange={e => setForm({ ...form, owner_kyc_status: e.target.value })}>
+                  <option value="Verified">KYC Verified</option>
+                  <option value="Pending">KYC Pending</option>
+                </select>
+              </div>
+            )}
+
+            {step === 2 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                {zones.map((z: any) => {
+                  const checked = form.selected_zones.some((s: any) => s.name === z.name);
+                  return (
+                    <button key={z.id || z.name} type="button" onClick={() => toggleZone(z)} className={`fr-btn${checked ? ' fr-btn-primary' : ''}`}>
+                      {checked ? '✓ ' : ''}{z.name} ({z.city || 'Zone'})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {step === 3 && (
+              <div>
+                <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
+                  {(['monthly', 'annual'] as const).map(c => (
+                    <button key={c} type="button" onClick={() => setForm({ ...form, billing_cycle: c })} className={`fr-btn${form.billing_cycle === c ? ' fr-btn-primary' : ''}`}>
+                      {c === 'monthly' ? 'Monthly Billing' : 'Annual Billing'}
+                    </button>
+                  ))}
+                </div>
+                <div className="fr-charts-grid">
+                  {plans.map((p: any) => {
+                    const active = String(form.subscription_plan_id) === String(p.id);
+                    const price = form.billing_cycle === 'annual' ? p.annual_price : p.monthly_price;
+                    return (
+                      <div key={p.id} onClick={() => setForm({ ...form, subscription_plan_id: String(p.id) })} className="fr-card" style={{ cursor: 'pointer', borderColor: active ? '#2A195C' : '#E2E8F0', background: active ? '#FAF5FF' : '#FFF' }}>
+                        <div style={{ fontWeight: 800, fontSize: 15, color: '#2A195C' }}>{p.name}</div>
+                        <div className="fr-mono" style={{ fontSize: 22, fontWeight: 800, margin: '6px 0' }}>₹{Number(price || 0).toLocaleString('en-IN')} <span style={{ fontSize: 12, color: '#64748B' }}>/{form.billing_cycle}</span></div>
+                        <div style={{ fontSize: 12, color: '#475569' }}>Up to {p.vehicle_limit} EVs • {p.user_limit} Users • {p.zone_limit} Zones</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {step === 4 && (
+              <div style={{ display: 'grid', gap: 10 }}>
+                {['Business Registration', 'GST Certificate', 'PAN Document', 'Owner Identity Proof', 'Signed Franchise Agreement'].map(docType => (
+                  <div key={docType} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderRadius: 10, border: '1.5px solid #E2E8F0', background: '#F8FAFC' }}>
+                    <span style={{ fontWeight: 700, fontSize: 13 }}>{docType}</span>
+                    <input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={e => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      setForm((prev: any) => ({
+                        ...prev,
+                        documents: [...prev.documents.filter((d: any) => d.type !== docType), { type: docType, fileName: f.name, sizeKb: Math.round(f.size / 1024) }],
+                      }));
+                    }} />
                   </div>
                 ))}
               </div>
+            )}
 
-              {/* Stepper Wizard Forms */}
-              <div className="wiz-body">
-                {step === 1 && (
-                  <div>
-                    <h2 className="wiz-title">Company Profile Details</h2>
-                    <p className="wiz-sub">Provide registration and key contact information of the franchise franchisee.</p>
-                    <div className="form-grid">
-                      <div className="form-group">
-                        <label className="form-lbl">Franchise Name</label>
-                        <input 
-                          type="text" 
-                          placeholder="e.g. Dwarka Electric Mobility Hub" 
-                          className="form-inp"
-                          value={formData.name}
-                          onChange={e => setFormData({ ...formData, name: e.target.value })}
-                        />
-                      </div>
-                      <div className="form-group">
-                        <label className="form-lbl">Owner / Operator Full Name</label>
-                        <input 
-                          type="text" 
-                          placeholder="e.g. Rahul Sharma" 
-                          className="form-inp"
-                          value={formData.owner}
-                          onChange={e => setFormData({ ...formData, owner: e.target.value })}
-                        />
-                      </div>
-                      <div className="form-group">
-                        <label className="form-lbl">Contact Phone Number</label>
-                        <input 
-                          type="text" 
-                          placeholder="e.g. +91 98765 43210" 
-                          className="form-inp"
-                          value={formData.phone}
-                          onChange={e => setFormData({ ...formData, phone: e.target.value })}
-                        />
-                      </div>
-                      <div className="form-group">
-                        <label className="form-lbl">Contact Email Address</label>
-                        <input 
-                          type="email" 
-                          placeholder="e.g. owner@dwarka-evegah.com" 
-                          className="form-inp"
-                          value={formData.email}
-                          onChange={e => setFormData({ ...formData, email: e.target.value })}
-                        />
-                      </div>
-                      <div className="form-group full">
-                        <label className="form-lbl">Company Registration Number / GSTIN</label>
-                        <input 
-                          type="text" 
-                          placeholder="e.g. 07AAAAB1111A1Z1" 
-                          className="form-inp"
-                          value={formData.regNo}
-                          onChange={e => setFormData({ ...formData, regNo: e.target.value })}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {step === 2 && (
-                  <div>
-                    <h2 className="wiz-title">Location & Zone Assignment</h2>
-                    <p className="wiz-sub">Configure the physical hub location coordinates and assign pricing zones.</p>
-                    <div className="form-grid">
-                      <div className="form-group">
-                        <label className="form-lbl">Pricing Zone Assignment</label>
-                        <select 
-                          className="form-inp form-select"
-                          value={formData.zone}
-                          onChange={e => setFormData({ ...formData, zone: e.target.value })}
-                        >
-                          <option>Gotri Zone</option>
-                          <option>Manjalpur Zone</option>
-                          <option>KPGU Zone</option>
-                          <option>Aatapi Zone</option>
-                          <option>Moti Daman Zone</option>
-                        </select>
-                      </div>
-                      <div className="form-group">
-                        <label className="form-lbl">Target Launch Date</label>
-                        <input 
-                          type="date" 
-                          className="form-inp"
-                          value={formData.launchDate}
-                          onChange={e => setFormData({ ...formData, launchDate: e.target.value })}
-                        />
-                      </div>
-                      <div className="form-group full">
-                        <label className="form-lbl">Physical Hub Address</label>
-                        <textarea 
-                          placeholder="Complete physical street details, landmarks and GPS pincode..." 
-                          className="form-inp" 
-                          style={{ height: '70px', resize: 'none' }}
-                          value={formData.address}
-                          onChange={e => setFormData({ ...formData, address: e.target.value })}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {step === 3 && (
-                  <div>
-                    <h2 className="wiz-title">SaaS Subscription & Billing Settings</h2>
-                    <p className="wiz-sub">Choose a tenant plan tier. Monthly recurring cycles will be billed automatically.</p>
-                    
-                    <div className="plan-cards">
-                      {[
-                        { name: 'Starter', price: '₹9,999/mo', maxZones: '1 Zone', maxVehicles: '50 Vehicles', maxUsers: '5 Employees' },
-                        { name: 'Standard', price: '₹24,999/mo', maxZones: '3 Zones', maxVehicles: '200 Vehicles', maxUsers: '15 Employees' },
-                        { name: 'Enterprise', price: '₹59,999/mo', maxZones: 'Unlimited', maxVehicles: '500+ Vehicles', maxUsers: 'Unlimited' }
-                      ].map(plan => (
-                        <div 
-                          key={plan.name} 
-                          className={`plan-card ${formData.plan === plan.name ? 'selected' : ''}`}
-                          onClick={() => setFormData({ ...formData, plan: plan.name })}
-                        >
-                          <span className="plan-name">{plan.name}</span>
-                          <span className="plan-price">{plan.price}</span>
-                          <span className="plan-feat">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            {plan.maxZones}
-                          </span>
-                          <span className="plan-feat">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            {plan.maxVehicles}
-                          </span>
-                          <span className="plan-feat">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            {plan.maxUsers}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="form-grid" style={{ marginTop: '20px' }}>
-                      <div className="form-group">
-                        <label className="form-lbl">Billing Frequency</label>
-                        <select 
-                          className="form-inp form-select"
-                          value={formData.billingCycle}
-                          onChange={e => setFormData({ ...formData, billingCycle: e.target.value })}
-                        >
-                          <option>Monthly</option>
-                          <option>Annually (Save 15%)</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {step === 4 && (
-                  <div>
-                    <h2 className="wiz-title">Subdomain & White-Label Customization</h2>
-                    <p className="wiz-sub">Customize subdomain routing prefixes and the color branding parameters.</p>
-                    <div className="form-grid">
-                      <div className="form-group">
-                        <label className="form-lbl">Assign Subdomain Prefix</label>
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                          <input 
-                            type="text" 
-                            placeholder="e.g. dwarka" 
-                            className="form-inp" 
-                            style={{ flex: 1, borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRightWidth: 0 }}
-                            value={formData.subdomain}
-                            onChange={e => setFormData({ ...formData, subdomain: e.target.value })}
-                          />
-                          <span className="form-inp" style={{ background: '#F8FAFC', color: '#94A3B8', borderTopLeftRadius: 0, borderBottomLeftRadius: 0, fontSize: '12px', fontWeight: 'bold' }}>
-                            .evegah.com
-                          </span>
-                        </div>
-                      </div>
-                      <div className="form-group">
-                        <label className="form-lbl">Theme Primary Color Accent</label>
-                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                          <input 
-                            type="color" 
-                            className="form-inp" 
-                            style={{ padding: '0px', width: '42px', height: '42px', cursor: 'pointer' }}
-                            value={formData.brandColor}
-                            onChange={e => setFormData({ ...formData, brandColor: e.target.value })}
-                          />
-                          <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#475569' }}>{formData.brandColor}</span>
-                        </div>
-                      </div>
-                      <div className="form-group full">
-                        <label className="form-lbl">Custom Landing Page Domain URL (Optional)</label>
-                        <input 
-                          type="text" 
-                          placeholder="e.g. rides.dwarka-mobility.com" 
-                          className="form-inp"
-                          value={formData.customDomain}
-                          onChange={e => setFormData({ ...formData, customDomain: e.target.value })}
-                        />
-                      </div>
-                      <div className="form-group full">
-                        <div className="switch-wrap">
-                          <label className="form-lbl" style={{ cursor: 'pointer', margin: 0 }}>Enable White-Labeled Splash Screens & Email Receipts</label>
-                          <input 
-                            type="checkbox" 
-                            id="wl-sw" 
-                            className="switch-inp"
-                            checked={formData.whiteLabelEnabled}
-                            onChange={e => setFormData({ ...formData, whiteLabelEnabled: e.target.checked })}
-                          />
-                          <label htmlFor="wl-sw" className="switch-slider" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {step === 5 && (
-                  <div>
-                    <h2 className="wiz-title">Verify & Initialize Environment</h2>
-                    <p className="wiz-sub">Review details. Clicking launch automatically compiles resources and sets up database schema partitions.</p>
-                    
-                    <div className="review-spec">
-                      <div className="review-row">
-                        <span className="review-lbl">Franchise Name</span>
-                        <span className="review-val">{formData.name || 'Not Provided'}</span>
-                      </div>
-                      <div className="review-row">
-                        <span className="review-lbl">Owner / Operator</span>
-                        <span className="review-val">{formData.owner || 'Not Provided'}</span>
-                      </div>
-                      <div className="review-row">
-                        <span className="review-lbl">Hub Contact Email</span>
-                        <span className="review-val">{formData.email || 'Not Provided'}</span>
-                      </div>
-                      <div className="review-row">
-                        <span className="review-lbl">Pricing Zone assigned</span>
-                        <span className="review-val">{formData.zone}</span>
-                      </div>
-                      <div className="review-row">
-                        <span className="review-lbl">SaaS Tier Plan</span>
-                        <span className="review-val">{formData.plan} ({formData.billingCycle})</span>
-                      </div>
-                      <div className="review-row">
-                        <span className="review-lbl">Routing Subdomain</span>
-                        <span className="review-val">{formData.subdomain ? `${formData.subdomain}.evegah.com` : 'Not Assigned'}</span>
-                      </div>
-                      <div className="review-row">
-                        <span className="review-lbl">Primary Branding HEX Color</span>
-                        <span className="review-val" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: formData.brandColor }} />
-                          {formData.brandColor}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                )}
+            {step === 5 && (
+              <div style={{ display: 'grid', gap: 8, fontSize: 13, background: '#F8FAFC', padding: 16, borderRadius: 12, border: '1.5px solid #E2E8F0' }}>
+                <div><strong>Franchise:</strong> {form.franchise_name} ({form.city}, {form.state})</div>
+                <div><strong>GST / PAN:</strong> {form.gst_number || '—'} / {form.pan_number || '—'}</div>
+                <div><strong>Owner:</strong> {form.owner_name} ({form.owner_email} • {form.owner_mobile})</div>
+                <div><strong>Zones:</strong> {form.selected_zones.map((z: any) => z.name).join(', ') || 'None'}</div>
+                <div><strong>Plan:</strong> {selectedPlan?.name || 'Growth'} ({form.billing_cycle})</div>
+                <div><strong>Documents Attached:</strong> {form.documents.length} file(s)</div>
               </div>
+            )}
 
-              {/* Stepper Footer Controls */}
-              <div className="wiz-footer">
-                <button 
-                  className="fr-btn" 
-                  onClick={handleBack} 
-                  disabled={step === 1}
-                  style={{ opacity: step === 1 ? 0.5 : 1 }}
-                >
-                  Back
-                </button>
-                {step < 5 ? (
-                  <button 
-                    className="fr-btn fr-btn-primary" 
-                    onClick={handleNext}
-                  >
-                    Next Step
-                  </button>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18 }}>
+              <button type="button" className="fr-btn" disabled={step === 0} onClick={() => setStep(s => Math.max(0, s - 1))}>← Previous</button>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button type="button" className="fr-btn" disabled={saving} onClick={() => handleSubmitApplication(false)}>Save Draft</button>
+                {step < STEPS.length - 1 ? (
+                  <button type="button" className="fr-btn fr-btn-primary" onClick={() => { const err = validateStep(); if (err) showToast(false, err); else setStep(s => s + 1); }}>Next Step →</button>
                 ) : (
-                  <button 
-                    className="fr-btn fr-btn-primary" 
-                    style={{ background: '#10B981', borderColor: '#10B981' }}
-                    onClick={handleSubmit}
-                  >
-                    Deploy Environment
-                  </button>
+                  <button type="button" className="fr-btn fr-btn-success" disabled={saving} onClick={() => handleSubmitApplication(true)}>{saving ? 'Submitting...' : 'Submit Application'}</button>
                 )}
               </div>
             </div>
-
           </div>
 
-        </div>
+          <div className="fr-tcard">
+            <div className="fr-tcard-hdr">
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, fontFamily: "'Outfit', sans-serif" }}>Onboarding Applications Queue</h3>
+            </div>
+            <div style={{ overflowX: 'auto' }}>
+              <table className="fr-dt">
+                <thead>
+                  <tr><th>App No</th><th>Franchise</th><th>Owner</th><th>Date</th><th>Status</th><th style={{ textAlign: 'right' }}>Review Actions</th></tr>
+                </thead>
+                <tbody>
+                  {loading ? (
+                    <tr><td colSpan={6} style={{ padding: 24, textAlign: 'center', color: '#64748B' }}>Loading applications...</td></tr>
+                  ) : apps.length === 0 ? (
+                    <tr><td colSpan={6} style={{ padding: 24, textAlign: 'center', color: '#64748B' }}>No onboarding applications yet.</td></tr>
+                  ) : apps.map(a => (
+                    <tr key={a.id}>
+                      <td className="fr-mono" style={{ color: '#2A195C' }}>{a.application_no}</td>
+                      <td><strong>{a.franchise_name}</strong></td>
+                      <td>{a.owner_name} ({a.owner_mobile || a.contact_number})</td>
+                      <td className="fr-mono">{formatDateDDMMYYYY(a.created_at)}</td>
+                      <td><span className={`fr-badge ${a.status === 'Approved' ? 'fr-badge-active' : a.status === 'Rejected' ? 'fr-badge-danger' : 'fr-badge-purple'}`}>{a.status}</span></td>
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        {a.status !== 'Approved' && (
+                          <>
+                            <button onClick={() => handleReviewAction(a.id, 'approve')} className="fr-btn fr-btn-success" style={{ padding: '5px 10px', fontSize: 11.5, marginRight: 6 }}>Approve &amp; Activate</button>
+                            <button onClick={() => handleReviewAction(a.id, 'reject')} className="fr-btn fr-btn-danger" style={{ padding: '5px 10px', fontSize: 11.5 }}>Reject</button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {toast && <div className={`fr-toast ${toast.ok ? 'fr-toast-ok' : 'fr-toast-err'}`}>{toast.msg}</div>}
+        </main>
       </div>
-    </>
+    </div>
   );
 }

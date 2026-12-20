@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
@@ -114,6 +114,8 @@ export default function AddBatteryPage() {
   const [zonesList, setZonesList] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     api.get('/zones').then((res: any) => {
@@ -562,7 +564,18 @@ export default function AddBatteryPage() {
                       Battery Images (Optional)
                     </div>
 
-                    <div className="ab-dropzone" onClick={() => alert('Mock Image Uploader: Files selected!')}>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      multiple
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []).filter(f => f.size <= 5 * 1024 * 1024);
+                        setSelectedImages(prev => [...prev, ...files].slice(0, 5));
+                      }}
+                    />
+                    <div className="ab-dropzone" onClick={() => fileInputRef.current?.click()}>
                       <span className="ab-dropzone-ic">
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                       </span>
@@ -571,9 +584,19 @@ export default function AddBatteryPage() {
                       <div className="ab-dropzone-sub" style={{ fontWeight: '600' }}>JPG, PNG up to 5MB each</div>
                     </div>
 
+                    {selectedImages.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
+                        {selectedImages.map((file, idx) => (
+                          <span key={idx} style={{ fontSize: '11px', background: '#EEF2FF', color: '#2A195C', padding: '3px 8px', borderRadius: '6px', fontWeight: '600' }}>
+                            {file.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94A3B8', fontWeight: '500' }}>
                       <span>You can upload up to 5 images</span>
-                      <span>0 / 5 uploaded</span>
+                      <span>{selectedImages.length} / 5 uploaded</span>
                     </div>
                   </div>
 

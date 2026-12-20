@@ -497,6 +497,109 @@ async function sendBatterySwapNotification({ mobile, riderName, vehicleId, newBa
   });
 }
 
+// GET /api/notifications/whatsapp-logs - Fetch WhatsApp delivery audit logs (P1.1)
+router.get('/whatsapp-logs', async (req, res) => {
+  try {
+    const { status = 'all', search = '', limit = 100 } = req.query;
+    const params = [];
+    let where = `(action IN ('whatsapp_sent', 'whatsapp_failed') OR LOWER(module) = 'whatsapp')`;
+
+    if (status === 'sent') {
+      where += ` AND action = 'whatsapp_sent'`;
+    } else if (status === 'failed') {
+      where += ` AND action = 'whatsapp_failed'`;
+    }
+
+    if (search && String(search).trim()) {
+      params.push(`%${String(search).trim()}%`);
+      where += ` AND (entity_id ILIKE $${params.length} OR details::text ILIKE $${params.length})`;
+    }
+
+    params.push(Math.min(Math.max(parseInt(limit) || 100, 1), 300));
+    const result = await db.query(
+      `SELECT id, action, module, entity_id, details, user_name, created_at
+       FROM audit_logs
+       WHERE ${where}
+       ORDER BY created_at DESC
+       LIMIT $${params.length}`,
+      params
+    );
+
+    res.json({ status: 'success', data: result.rows });
+  } catch (err) {
+    console.error('Fetch WhatsApp logs error:', err);
+    res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
+// POST /api/notifications/whatsapp-retry/:id - Retry failed WhatsApp delivery (P1.1)
+router.post('/whatsapp-retry/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const force = req.body?.force === true;
+    const logRes = await db.query(`SELECT * FROM audit_logs WHERE id::text = $1 LIMIT 1`, [id]);
+    if (logRes.rows.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'WhatsApp log entry not found' });
+    }
+
+    const row = logRes.rows[0];
+    if (row.action === 'whatsapp_sent' && !force) {
+      return res.status(409).json({
+        status: 'error',
+        message: 'Message was already delivered. Duplicate sends are blocked unless force=true.',
+      });
+    }
+
+    const details = typeof row.details === 'string' ? JSON.parse(row.details || '{}') : (row.details || {});
+    const mobile = details.mobile || details.to || details.recipient || row.entity_id;
+    const messageText = details.message || details.text || `Evegah Mobility Receipt / Notification (${row.entity_id || 'Ref'})`;
+
+    if (!mobile || String(mobile).replace(/\D/g, '').length < 10) {
+      return res.status(400).json({ status: 'error', message: 'No valid recipient mobile number found on log entry' });
+    }
+
+    const { sendWhatsAppDirectMessage, sendWhatsAppReceipt } = require('../utils/whatsapp');
+    let waRes;
+    if (details.receiptUrl || details.rideId) {
+      waRes = await sendWhatsAppReceipt({
+        mobile,
+        riderName: details.riderName || 'Rider',
+        rideId: details.rideId || row.entity_id,
+        receiptUrl: details.receiptUrl,
+        amount: details.amount,
+        type: details.type || 'Receipt',
+      });
+    } else {
+      waRes = await sendWhatsAppDirectMessage(mobile, messageText);
+    }
+
+    const ok = Boolean(waRes && (waRes.success || waRes.sent));
+    await db.query(
+      `INSERT INTO audit_logs (action, module, entity_id, details, user_name, created_at)
+       VALUES ($1, 'WhatsApp', $2, $3::jsonb, $4, NOW())`,
+      [
+        ok ? 'whatsapp_sent' : 'whatsapp_failed',
+        row.entity_id || mobile,
+        JSON.stringify({ ...details, retried_from: row.id, api_response: waRes }),
+        req.user?.name || req.userId || 'Admin',
+      ]
+    ).catch(() => {});
+
+    if (!ok) {
+      return res.status(502).json({
+        status: 'error',
+        message: waRes?.error || 'WhatsApp API delivery retry failed',
+        data: waRes,
+      });
+    }
+
+    res.json({ status: 'success', message: 'WhatsApp message retried successfully', data: waRes });
+  } catch (err) {
+    console.error('WhatsApp retry error:', err);
+    res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
 module.exports = router;
 module.exports.createNotification = createNotification;
 module.exports.sendPushNotification = sendPushNotification;

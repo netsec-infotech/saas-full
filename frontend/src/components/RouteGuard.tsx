@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
 const PATH_MAP: Record<string, string> = {
+  '/super-admin': 'SuperAdminOnly',
   '/vehicles': 'Vehicles',
   '/renters': 'Riders',
   '/battery': 'Battery',
@@ -13,9 +14,66 @@ const PATH_MAP: Record<string, string> = {
   '/zones': 'Zone Management',
   '/franchise': 'Franchise',
   '/settings': 'Settings',
-  '/users': 'Settings',
-  '/roles': 'Settings',
+  '/users': 'Users & Roles',
+  '/roles': 'Users & Roles',
+  '/maintenance': 'Maintenance',
 };
+
+function isJwtExpired(token: string): boolean {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return true;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64));
+    if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+      return true;
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+let fetchPatched = false;
+function ensureAuthFetchPatched() {
+  if (fetchPatched || typeof window === 'undefined') return;
+  fetchPatched = true;
+  const origFetch = window.fetch.bind(window);
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || '';
+
+  window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    const isBackendApi =
+      urlStr.startsWith('/api/') ||
+      urlStr.includes('localhost:5000/api/') ||
+      (apiBase && urlStr.startsWith(apiBase));
+
+    if (!isBackendApi || urlStr.includes('/users/login')) {
+      return origFetch(input, init);
+    }
+
+    const token = localStorage.getItem('evegah_token');
+    const zone =
+      localStorage.getItem('evegah_user_zone') ||
+      localStorage.getItem('evegah_active_zone') ||
+      localStorage.getItem('evegah_selected_zone') ||
+      '';
+
+    const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
+    if (token && !headers.has('Authorization')) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+    if (zone && !headers.has('x-user-zone')) {
+      headers.set('x-user-zone', zone);
+    }
+    const res = await origFetch(input, { ...init, headers });
+    if (res.status === 401 && window.location.pathname !== '/login' && !window.location.pathname.startsWith('/staff')) {
+      localStorage.removeItem('evegah_token');
+      window.location.replace('/login');
+    }
+    return res;
+  };
+}
 
 export default function RouteGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -23,6 +81,8 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
   const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
+    ensureAuthFetchPatched();
+
     // Exclude login page and the staff app (it has its own sign-in) from guard
     if (pathname === '/login' || pathname === '/staff' || pathname.startsWith('/staff/')) {
       setAuthorized(true);
@@ -32,9 +92,18 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
     const checkAuth = () => {
       const storedPerms = localStorage.getItem('evegah_user_permissions');
       const role = localStorage.getItem('evegah_role');
+      const token = localStorage.getItem('evegah_token');
 
-      // If no role, redirect to login
-      if (!role) {
+      // Require both role and a valid, non-expired JWT session token
+      if (
+        !role ||
+        !token ||
+        token.startsWith('EVG_TOKEN_') ||
+        token.startsWith('mock_') ||
+        token === 'admin' ||
+        isJwtExpired(token)
+      ) {
+        localStorage.removeItem('evegah_token');
         router.push('/login');
         return;
       }
@@ -42,6 +111,12 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
       // Super Admin has full rights and bypasses all guard checks
       if (role === 'super_admin') {
         setAuthorized(true);
+        return;
+      }
+
+      // Non-Super Admin cannot access /super-admin routes
+      if (pathname.startsWith('/super-admin')) {
+        router.push('/');
         return;
       }
 

@@ -3,6 +3,15 @@ const router = express.Router();
 const db = require('../db');
 const { buildZoneSqlFilter, parseZoneParam } = require('../utils/zoneHelper');
 const { verifyPayUPaymentWithGateway } = require('./payu');
+const { requireRoles } = require('../middleware/auth');
+
+const requireSuperAdmin = requireRoles('Super Admin', 'super_admin');
+router.use((req, res, next) => {
+  if (req.method === 'DELETE') {
+    return requireSuperAdmin(req, res, next);
+  }
+  return next();
+});
 
 // Helper to sanitize mobile
 const cleanMob = (m) => (m || '').replace(/\D/g, '').slice(-10);
@@ -1247,6 +1256,71 @@ router.get('/export', async (req, res) => {
   } catch (err) {
     console.error('Error exporting transactions:', err);
     return res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
+/**
+ * GET /api/payments/history/failed
+ * Read-only audit ledger of Failed, Dropped, Cancelled, and Pending gateway transactions (P1.6).
+ * Strictly excluded from settled revenue KPIs.
+ */
+router.get('/failed', async (req, res) => {
+  try {
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 150, 1), 500);
+    const search = String(req.query.search || '').trim();
+    const params = [];
+    let searchFilter = '';
+    if (search) {
+      params.push(`%${search}%`);
+      searchFilter = `AND (tx_id ILIKE $1 OR COALESCE(rider_name, '') ILIKE $1 OR COALESCE(mobile, '') ILIKE $1 OR COALESCE(error_message, '') ILIKE $1)`;
+    }
+    params.push(limit);
+    const limitIdx = params.length;
+
+    const [payuRes, iciciRes, phonepeRes] = await Promise.all([
+      db.query(`
+        SELECT tx_id, payu_id AS gateway_ref, reservation_id AS reference_id,
+               rider_name, mobile, amount, status AS gateway_status,
+               COALESCE(error_message, 'Payment failed or dropped at PayU') AS failure_reason,
+               purpose, 'PayU' AS payment_method, created_at
+        FROM payu_payments
+        WHERE UPPER(status) NOT IN ('SUCCESS', 'REFUNDED')
+          ${searchFilter}
+        ORDER BY created_at DESC
+        LIMIT $${limitIdx}
+      `, params).catch(() => ({ rows: [] })),
+      db.query(`
+        SELECT tx_id, NULL AS gateway_ref, reservation_id AS reference_id,
+               rider_name, mobile, amount, status AS gateway_status,
+               'Pending / Unconfirmed Company QR' AS failure_reason,
+               purpose, 'Company QR' AS payment_method, created_at
+        FROM icici_payments
+        WHERE UPPER(status) NOT IN ('SUCCESS', 'CONFIRMED')
+          ${searchFilter.replace(/error_message/g, "''")}
+        ORDER BY created_at DESC
+        LIMIT $${limitIdx}
+      `, params).catch(() => ({ rows: [] })),
+      db.query(`
+        SELECT tx_id, phonepe_tx_id AS gateway_ref, reservation_id AS reference_id,
+               rider_name, mobile, amount, status AS gateway_status,
+               'Failed / Pending PhonePe' AS failure_reason,
+               purpose, 'PhonePe' AS payment_method, created_at
+        FROM phonepe_payments
+        WHERE UPPER(status) NOT IN ('SUCCESS', 'COMPLETED')
+          ${searchFilter.replace(/error_message/g, "''")}
+        ORDER BY created_at DESC
+        LIMIT $${limitIdx}
+      `, params).catch(() => ({ rows: [] })),
+    ]);
+
+    const combined = [...payuRes.rows, ...iciciRes.rows, ...phonepeRes.rows]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, limit);
+
+    res.json({ status: 'success', count: combined.length, data: combined });
+  } catch (err) {
+    console.error('Error fetching failed/dropped audit payments:', err);
+    res.status(500).json({ status: 'error', message: err.message });
   }
 });
 

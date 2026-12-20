@@ -182,7 +182,7 @@ router.delete('/:id', async (req, res) => {
 // POST /api/coupons/validate - Validate a coupon for checkout
 router.post('/validate', async (req, res) => {
   try {
-    const { code, amount, zone } = req.body;
+    const { code, amount, zone, mobile, rider_mobile } = req.body;
     if (!code) {
       return res.status(400).json({ status: 'error', message: 'Coupon code is required' });
     }
@@ -204,6 +204,22 @@ router.post('/validate', async (req, res) => {
     if (coupon.end_date && new Date(coupon.end_date) < now) {
       return res.status(400).json({ status: 'error', message: 'Coupon has expired' });
     }
+
+    // Zone validation (P0.4)
+    let allowedZones = [];
+    try {
+      allowedZones = Array.isArray(coupon.selected_zones)
+        ? coupon.selected_zones
+        : JSON.parse(coupon.selected_zones || '[]');
+    } catch (_) {}
+    const cleanAllowed = allowedZones.map((z) => String(z || '').trim().toLowerCase()).filter(Boolean);
+    if (cleanAllowed.length > 0 && !cleanAllowed.some((z) => z === 'all' || z === 'all zones')) {
+      const reqZone = String(zone || req.userZone || '').trim().toLowerCase();
+      if (!reqZone || !cleanAllowed.some((az) => reqZone.includes(az) || az.includes(reqZone))) {
+        return res.status(400).json({ status: 'error', message: 'Coupon is not valid for the selected zone' });
+      }
+    }
+
     const orderAmt = parseFloat(amount || 0);
     const minOrder = parseFloat(coupon.min_order || 0);
     if (minOrder > 0 && orderAmt < minOrder) {
@@ -213,6 +229,27 @@ router.post('/validate', async (req, res) => {
     const redLimit = parseInt(coupon.redemption_limit || 0);
     if (redLimit > 0 && curUsage >= redLimit) {
       return res.status(400).json({ status: 'error', message: 'Coupon redemption limit has been reached' });
+    }
+
+    // Per-user usage limit validation (P0.4)
+    const perUserLimit = parseInt(coupon.per_user_limit || 0);
+    const cleanMob = String(mobile || rider_mobile || '').replace(/\D/g, '').slice(-10);
+    if (perUserLimit > 0 && cleanMob.length === 10) {
+      const userRedRes = await db.query(
+        `SELECT COUNT(*)::int AS cnt
+         FROM audit_logs
+         WHERE action = 'coupon_redeemed'
+           AND LOWER(entity_id) = LOWER($1)
+           AND RIGHT(REGEXP_REPLACE(COALESCE(details->>'mobile', ''), '\\D', '', 'g'), 10) = $2`,
+        [coupon.code, cleanMob]
+      ).catch(() => ({ rows: [{ cnt: 0 }] }));
+      const usedByRider = parseInt(userRedRes.rows[0]?.cnt || 0);
+      if (usedByRider >= perUserLimit) {
+        return res.status(400).json({
+          status: 'error',
+          message: `Per-rider usage limit (${perUserLimit}) reached for this coupon`,
+        });
+      }
     }
 
     let discount = 0;
@@ -240,24 +277,59 @@ router.post('/validate', async (req, res) => {
   }
 });
 
-// POST /api/coupons/redeem - Mark coupon as used & increment usage count
+// POST /api/coupons/redeem - Mark coupon as used & increment usage count atomically
 router.post('/redeem', async (req, res) => {
   try {
-    const { code } = req.body;
+    const { code, mobile, rider_mobile, zone } = req.body;
     if (!code) {
       return res.status(400).json({ status: 'error', message: 'Coupon code is required' });
     }
+    const cleanCode = code.trim();
+    const cleanMob = String(mobile || rider_mobile || '').replace(/\D/g, '').slice(-10);
+
+    const existingRes = await db.query('SELECT * FROM coupons WHERE LOWER(code) = LOWER($1)', [cleanCode]);
+    if (existingRes.rows.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'Coupon not found' });
+    }
+    const coupon = existingRes.rows[0];
+    const perUserLimit = parseInt(coupon.per_user_limit || 0);
+    if (perUserLimit > 0 && cleanMob.length === 10) {
+      const userRedRes = await db.query(
+        `SELECT COUNT(*)::int AS cnt
+         FROM audit_logs
+         WHERE action = 'coupon_redeemed'
+           AND LOWER(entity_id) = LOWER($1)
+           AND RIGHT(REGEXP_REPLACE(COALESCE(details->>'mobile', ''), '\\D', '', 'g'), 10) = $2`,
+        [coupon.code, cleanMob]
+      ).catch(() => ({ rows: [{ cnt: 0 }] }));
+      if (parseInt(userRedRes.rows[0]?.cnt || 0) >= perUserLimit) {
+        return res.status(400).json({ status: 'error', message: 'Per-rider coupon usage limit reached' });
+      }
+    }
+
     const result = await db.query(
       `UPDATE coupons 
        SET current_usage = COALESCE(current_usage, 0) + 1,
            status = CASE WHEN redemption_limit > 0 AND (COALESCE(current_usage, 0) + 1) >= redemption_limit THEN 'Utilized' ELSE status END
        WHERE LOWER(code) = LOWER($1)
+         AND (redemption_limit IS NULL OR redemption_limit = 0 OR COALESCE(current_usage, 0) < redemption_limit)
        RETURNING *`,
-      [code.trim()]
+      [cleanCode]
     );
     if (result.rows.length === 0) {
-      return res.status(404).json({ status: 'error', message: 'Coupon not found' });
+      return res.status(400).json({ status: 'error', message: 'Coupon redemption limit has been reached' });
     }
+
+    await db.query(
+      `INSERT INTO audit_logs (action, module, entity_id, details, user_name, created_at)
+       VALUES ('coupon_redeemed', 'Coupons', $1, $2::jsonb, $3, NOW())`,
+      [
+        result.rows[0].code,
+        JSON.stringify({ mobile: cleanMob || null, zone: zone || req.userZone || null }),
+        req.user?.name || req.userId || 'System',
+      ]
+    ).catch(() => {});
+
     return res.json({ status: 'success', message: 'Coupon redeemed successfully', data: result.rows[0] });
   } catch (err) {
     return res.status(500).json({ status: 'error', message: err.message });

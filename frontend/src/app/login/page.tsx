@@ -62,7 +62,12 @@ export default function LoginPage() {
       const userRole = user.role || (evegahRole === 'super_admin' ? 'Super Admin' : evegahRole === 'employee' ? 'Zone Employee' : 'Zone Admin');
       const defaultAssignedDash = result.defaultDashboard || result.data?.defaultDashboard || 'Super Admin Dashboard';
       const assignedZone = user.zone || 'Gotri Zone';
-      const token = result.token || result.data?.token || `EVG_TOKEN_${Date.now()}`;
+      const token = result.token || result.data?.token;
+      if (!token) {
+        setErrorMessage('Authentication error: Server did not issue a valid session token.');
+        setLoading(false);
+        return;
+      }
       const permissions = result.permissions || result.data?.permissions;
 
       // Save user session

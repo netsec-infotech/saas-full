@@ -1334,6 +1334,35 @@ export function ReservedRidesPageContent({ activePath = "/settings/reserved-ride
                   </svg>
                   View Full Rider Profile
                 </button>
+                {selectedRes.vehicle_number && !['ongoing', 'active', 'completed', 'returned', 'cancelled'].includes((selectedRes.status || '').toLowerCase()) && (
+                  <button
+                    className="rr-btn"
+                    style={{ background: '#2A195C', color: '#FFFFFF', borderColor: '#2A195C', fontWeight: 700 }}
+                    onClick={async () => {
+                      try {
+                        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+                        const res = await fetch(`${apiUrl}/reservations/${encodeURIComponent(selectedRes.id)}/start`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ vehicle_number: selectedRes.vehicle_number }),
+                        });
+                        const json = await res.json();
+                        if (res.ok && json.status === 'success') {
+                          alert(json.message || 'Ride dispatched to Active Rides!');
+                          setIsDetailsOpen(false);
+                          setSelectedRes(null);
+                          window.location.reload();
+                        } else {
+                          alert(json.message || 'Failed to dispatch reservation.');
+                        }
+                      } catch (err: any) {
+                        alert(err?.message || 'Network error dispatching reservation.');
+                      }
+                    }}
+                  >
+                    ⚡ Dispatch Active Ride
+                  </button>
+                )}
                 {selectedRes.status.toLowerCase() === 'upcoming' && (
                   <button 
                     className="rr-btn" 

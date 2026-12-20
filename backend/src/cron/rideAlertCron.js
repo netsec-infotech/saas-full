@@ -278,15 +278,39 @@ async function checkActiveRidesAndSendAlerts() {
 }
 
 /**
- * Start Cron Engine (runs every 60 seconds)
+ * Start Cron Engine (runs every 60 seconds, with PayU reconciliation every 5 minutes)
  */
+let reconcileInProgress = false;
+async function runScheduledPayUReconciliation() {
+  if (reconcileInProgress) return;
+  reconcileInProgress = true;
+  try {
+    const payuRouter = require('../routes/payu');
+    if (typeof payuRouter.runPayUReconciliation === 'function') {
+      const summary = await payuRouter.runPayUReconciliation({ limit: 30 });
+      if (summary.checked > 0) {
+        console.log(`[PayUReconcileCron] Checked ${summary.checked}: verified=${summary.verified}, failed=${summary.marked_failed}`);
+      }
+    }
+  } catch (err) {
+    console.warn('[PayUReconcileCron] Error:', err.message);
+  } finally {
+    reconcileInProgress = false;
+  }
+}
+
 function startRideAlertsEngine(intervalSeconds = 60) {
   console.log(`🚀 [RideAlerts] Engine initialized. Checking active rides every ${intervalSeconds}s for WhatsApp reminders and overdue penalties...`);
+  let cycle = 0;
   // Run once immediately
   checkActiveRidesAndSendAlerts().catch(() => {});
   // Schedule recurring interval
   return setInterval(() => {
+    cycle++;
     checkActiveRidesAndSendAlerts().catch(() => {});
+    if (cycle % 5 === 0) {
+      runScheduledPayUReconciliation().catch(() => {});
+    }
   }, intervalSeconds * 1000);
 }
 

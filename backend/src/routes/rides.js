@@ -137,7 +137,8 @@ router.post('/new', async (req, res) => {
     let depAmt = (deposit !== undefined && deposit !== null && deposit !== '') ? parseFloat(deposit) : 0;
     let totalAmt = (total !== undefined && total !== null && total !== '') ? parseFloat(total) : (rentAmt + depAmt);
     const startDate = rental_start_date ? new Date(rental_start_date) : new Date();
-    const endDate = return_date ? new Date(return_date) : null;
+    const { computePackageReturnDate } = require('../utils/rideDateUtils');
+    const endDate = computePackageReturnDate(startDate, package_name || plan || 'Daily (1 Day)', return_date, 1);
     const resolvedZone = zone_name || zone || 'Gotri Zone';
 
     // Authoritative backend pricing validation against zone pricing
@@ -478,7 +479,9 @@ const handleRetainRide = async (req, res) => {
     const vehicleCode = vehicle_id || 'EV-450X-202401';
     const batteryCode = battery_id || 'BAT-MNZ-001';
     const resolvedZone = zone_name || zone || 'Gotri Zone';
-    const endDate = return_date ? new Date(return_date) : null;
+    const { computePackageReturnDate } = require('../utils/rideDateUtils');
+    const retainStart = req.body.rental_start_date ? new Date(req.body.rental_start_date) : new Date();
+    const endDate = computePackageReturnDate(retainStart, packageName, return_date, Number(extension_days) || 1);
 
     let insertedId = `RET-${Date.now().toString().slice(-6)}`;
     let retainRiderId = null;

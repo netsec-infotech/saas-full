@@ -1,6 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db');
+const { requireRoles } = require('../middleware/auth');
+
+const requireAdminRole = requireRoles('Super Admin', 'super_admin', 'admin', 'Group Admin');
+router.use((req, res, next) => {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+    return requireAdminRole(req, res, next);
+  }
+  return next();
+});
 
 // Initial default gateways blueprint
 const DEFAULT_GATEWAYS = [

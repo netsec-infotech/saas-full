@@ -1418,65 +1418,74 @@ async function processPayURefund({ payuId, txnid, reservationId, mobile, amount,
 }
 
 router.processPayURefund = processPayURefund;
+
+async function runPayUReconciliation({ limit = 60 } = {}) {
+  const candidatesRes = await db.query(`
+    SELECT tx_id, status
+    FROM payu_payments
+    WHERE UPPER(status) = 'PENDING'
+       OR (UPPER(status) = 'SUCCESS' AND (raw_response IS NULL OR raw_response::text NOT ILIKE '%"status":"success"%'))
+    ORDER BY created_at DESC
+    LIMIT $1
+  `, [limit]);
+
+  let verifiedCount = 0;
+  let failedCount = 0;
+
+  for (const row of candidatesRes.rows) {
+    const gw = await verifyPayUPaymentWithGateway(row.tx_id);
+    if (!gw || !gw.verified) continue;
+    if (gw.status === 'Success') {
+      verifiedCount++;
+      await db.query(`
+        UPDATE payu_payments
+        SET status = 'Success',
+            payu_id = COALESCE($1, payu_id),
+            bank_ref_num = COALESCE($2, bank_ref_num),
+            error_message = NULL,
+            raw_response = $3,
+            updated_at = NOW()
+        WHERE tx_id = $4
+      `, [gw.payuId, gw.bankRefNum, JSON.stringify(gw.raw || {}), row.tx_id]).catch(() => {});
+    } else if (gw.status === 'Failed') {
+      failedCount++;
+      const errMsg = gw.errorMsg || (gw.isDropped ? 'Transaction was marked as dropped' : 'Payment failed at PayU gateway');
+      await db.query(`
+        UPDATE payu_payments
+        SET status = 'Failed',
+            error_message = $1,
+            payu_id = COALESCE($2, payu_id),
+            bank_ref_num = COALESCE($3, bank_ref_num),
+            raw_response = $4,
+            updated_at = NOW()
+        WHERE tx_id = $5
+      `, [errMsg, gw.payuId, gw.bankRefNum, JSON.stringify(gw.raw || {}), row.tx_id]).catch(() => {});
+      await db.query(
+        `UPDATE payment_transactions SET status = 'FAILED', updated_at = NOW() WHERE transaction_id = $1`,
+        [row.tx_id]
+      ).catch(() => {});
+    }
+  }
+
+  try {
+    const { delByPattern } = require('../redis');
+    await delByPattern('payments:*');
+  } catch (_) {}
+
+  return {
+    checked: candidatesRes.rows.length,
+    verified: verifiedCount,
+    marked_failed: failedCount,
+  };
+}
+
 // POST /api/payments/payu/reconcile - Re-verify pending and unconfirmed PayU records against PayU gateway
 router.post('/reconcile', async (req, res) => {
   try {
-    const candidatesRes = await db.query(`
-      SELECT tx_id, status
-      FROM payu_payments
-      WHERE UPPER(status) = 'PENDING'
-         OR (UPPER(status) = 'SUCCESS' AND (raw_response IS NULL OR raw_response::text NOT ILIKE '%"status":"success"%'))
-      ORDER BY created_at DESC
-      LIMIT 60
-    `);
-    let verifiedCount = 0;
-    let failedCount = 0;
-
-    for (const row of candidatesRes.rows) {
-      const gw = await verifyPayUPaymentWithGateway(row.tx_id);
-      if (!gw || !gw.verified) continue;
-      if (gw.status === 'Success') {
-        verifiedCount++;
-        await db.query(`
-          UPDATE payu_payments
-          SET status = 'Success',
-              payu_id = COALESCE($1, payu_id),
-              bank_ref_num = COALESCE($2, bank_ref_num),
-              error_message = NULL,
-              raw_response = $3,
-              updated_at = NOW()
-          WHERE tx_id = $4
-        `, [gw.payuId, gw.bankRefNum, JSON.stringify(gw.raw || {}), row.tx_id]).catch(() => {});
-      } else if (gw.status === 'Failed') {
-        failedCount++;
-        const errMsg = gw.errorMsg || (gw.isDropped ? 'Transaction was marked as dropped' : 'Payment failed at PayU gateway');
-        await db.query(`
-          UPDATE payu_payments
-          SET status = 'Failed',
-              error_message = $1,
-              payu_id = COALESCE($2, payu_id),
-              bank_ref_num = COALESCE($3, bank_ref_num),
-              raw_response = $4,
-              updated_at = NOW()
-          WHERE tx_id = $5
-        `, [errMsg, gw.payuId, gw.bankRefNum, JSON.stringify(gw.raw || {}), row.tx_id]).catch(() => {});
-        await db.query(
-          `UPDATE payment_transactions SET status = 'FAILED', updated_at = NOW() WHERE transaction_id = $1`,
-          [row.tx_id]
-        ).catch(() => {});
-      }
-    }
-
-    try {
-      const { delByPattern } = require('../redis');
-      await delByPattern('payments:*');
-    } catch (_) {}
-
+    const summary = await runPayUReconciliation({ limit: 60 });
     res.json({
       status: 'success',
-      checked: candidatesRes.rows.length,
-      verified: verifiedCount,
-      marked_failed: failedCount,
+      ...summary,
     });
   } catch (err) {
     console.error('PayU reconcile error:', err);
@@ -1485,4 +1494,5 @@ router.post('/reconcile', async (req, res) => {
 });
 
 router.verifyPayUPaymentWithGateway = verifyPayUPaymentWithGateway;
+router.runPayUReconciliation = runPayUReconciliation;
 module.exports = router;

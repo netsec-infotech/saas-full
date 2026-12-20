@@ -590,11 +590,18 @@ router.get('/app_slider', async (req, res) => {
     const home_sliders = normalizeSlideUrls(Array.isArray(sliderData.home_sliders) ? sliderData.home_sliders : (DEFAULT_SETTINGS.app_slider.home_sliders || []));
     const rent_sliders = normalizeSlideUrls(Array.isArray(sliderData.rent_sliders) ? sliderData.rent_sliders : (DEFAULT_SETTINGS.app_slider.rent_sliders || []));
 
+    const direction = String(sliderData.direction || 'ltr').toLowerCase() === 'rtl' ? 'rtl' : 'ltr';
+    const auto_play_ms = Number(sliderData.auto_play_ms) >= 1500 ? Number(sliderData.auto_play_ms) : 4000;
+
     const responsePayload = {
       ...sliderData,
+      direction,
+      auto_play_ms,
       home_sliders,
       rent_sliders,
       value: {
+        direction,
+        auto_play_ms,
         home_sliders,
         rent_sliders
       }
@@ -666,12 +673,19 @@ const handleSaveSliderSettings = async (req, res) => {
     const home_sliders = rawHome.map((s, i) => sanitizeSlide(s, i));
     const rent_sliders = rawRent.map((s, i) => sanitizeSlide(s, i));
 
+    const direction = String(val.direction || payload.direction || existing.direction || 'ltr').toLowerCase() === 'rtl' ? 'rtl' : 'ltr';
+    const auto_play_ms = Number(val.auto_play_ms || payload.auto_play_ms || existing.auto_play_ms || 4000);
+
     const updated = {
       ...existing,
       ...payload,
+      direction,
+      auto_play_ms,
       home_sliders,
       rent_sliders,
       value: {
+        direction,
+        auto_play_ms,
         home_sliders,
         rent_sliders
       }

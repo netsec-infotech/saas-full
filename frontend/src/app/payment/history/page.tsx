@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import { api } from '@/lib/api';
@@ -191,6 +191,32 @@ export default function PaymentHistoryPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [activeTab, setActiveTab] = useState<'settled' | 'failed'>('settled');
+  const [failedRecords, setFailedRecords] = useState<any[]>([]);
+  const [failedLoading, setFailedLoading] = useState(false);
+
+  const loadFailedAudit = useCallback(async (q = '') => {
+    setFailedLoading(true);
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+      const qs = new URLSearchParams({ limit: '150', ...(q ? { search: q } : {}) });
+      const res = await fetch(`${apiUrl}/payments/history/failed?${qs.toString()}`);
+      const json = await res.json();
+      if (json.status === 'success') {
+        setFailedRecords(json.data || []);
+      }
+    } catch (e) {
+      console.error('Failed audit fetch error:', e);
+    } finally {
+      setFailedLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === 'failed') {
+      loadFailedAudit(search);
+    }
+  }, [activeTab, search, loadFailedAudit]);
 
   useEffect(() => {
     const updateZone = () => {
@@ -591,6 +617,32 @@ export default function PaymentHistoryPage() {
               </div>
             </div>
 
+            {/* Ledger View Tabs (P1.6) */}
+            <div style={{ display: 'flex', gap: 10, marginBottom: 16 }}>
+              <button
+                onClick={() => setActiveTab('settled')}
+                style={{
+                  padding: '9px 16px', borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: 'pointer',
+                  border: activeTab === 'settled' ? '1px solid #2A195C' : '1px solid #E2E8F0',
+                  background: activeTab === 'settled' ? '#2A195C' : '#FFFFFF',
+                  color: activeTab === 'settled' ? '#FFFFFF' : '#475569',
+                }}
+              >
+                Settled Transactions
+              </button>
+              <button
+                onClick={() => setActiveTab('failed')}
+                style={{
+                  padding: '9px 16px', borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: 'pointer',
+                  border: activeTab === 'failed' ? '1px solid #991B1B' : '1px solid #E2E8F0',
+                  background: activeTab === 'failed' ? '#FEF2F2' : '#FFFFFF',
+                  color: activeTab === 'failed' ? '#991B1B' : '#475569',
+                }}
+              >
+                Failed / Dropped Payments Audit (Read-Only)
+              </button>
+            </div>
+
             {/* Filter Bar */}
             <div className="ph-filter-card">
               <div className="ph-filter-grid">
@@ -658,6 +710,58 @@ export default function PaymentHistoryPage() {
             </div>
 
             {/* Table */}
+            {activeTab === 'failed' ? (
+              <div className="ph-tcard">
+                <div style={{ padding: '14px 18px', borderBottom: '1px solid #E2E8F0', background: '#FEF2F2', color: '#991B1B', fontSize: 12.5, fontWeight: 600 }}>
+                  Read-only gateway audit log for failed, dropped, cancelled, and unconfirmed transactions. These rows are strictly excluded from settled revenue KPIs.
+                </div>
+                <div className="ph-dt-wrap">
+                  <table className="ph-dt">
+                    <thead>
+                      <tr>
+                        <th>DATE &amp; TIME</th>
+                        <th>TRANSACTION ID</th>
+                        <th>RIDER / MOBILE</th>
+                        <th>METHOD</th>
+                        <th>GATEWAY STATUS</th>
+                        <th>FAILURE REASON</th>
+                        <th style={{ textAlign: 'right' }}>AMOUNT</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {failedLoading ? (
+                        <tr><td colSpan={7} style={{ textAlign: 'center', padding: 36, color: '#64748B' }}>Loading failed/dropped payment audit...</td></tr>
+                      ) : failedRecords.length === 0 ? (
+                        <tr><td colSpan={7} style={{ textAlign: 'center', padding: 36, color: '#64748B' }}>No failed or dropped transactions found.</td></tr>
+                      ) : (
+                        failedRecords.map((f, idx) => (
+                          <tr key={`${f.tx_id}-${idx}`}>
+                            <td><span className="ph-date-time">{formatDateTime(f.created_at)}</span></td>
+                            <td><span className="ph-tx-code">{f.tx_id}</span></td>
+                            <td>
+                              <div className="ph-rider-info">
+                                <span className="ph-rider-name">{f.rider_name || '—'}</span>
+                                <span className="ph-rider-code">{f.mobile || '—'}</span>
+                              </div>
+                            </td>
+                            <td><span className="ph-pm-badge">{f.payment_method}</span></td>
+                            <td>
+                              <span style={{ padding: '4px 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 700, background: '#FEE2E2', color: '#B91C1C' }}>
+                                {f.gateway_status || 'Failed'}
+                              </span>
+                            </td>
+                            <td style={{ color: '#475569', fontSize: 12.5 }}>{f.failure_reason || '—'}</td>
+                            <td style={{ textAlign: 'right', fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, color: '#111827' }}>
+                              ₹{Number(f.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : (
             <div className="ph-tcard">
               <div className="ph-dt-wrap">
                 <table className="ph-dt">
@@ -980,6 +1084,7 @@ export default function PaymentHistoryPage() {
               </div>
 
             </div>
+            )}
 
           </div>
         </div>

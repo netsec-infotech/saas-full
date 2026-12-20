@@ -163,9 +163,9 @@ async function findReceiptData(identifier) {
         plan: r.package_name || 'Rental Plan',
         pickup_zone: r.zone || 'Gotri Zone',
         pickup_time: r.rental_start_date || r.created_at,
-        drop_time: r.return_date,
+        drop_time: require('../utils/rideDateUtils').computePackageReturnDate(r.rental_start_date || r.created_at, r.package_name, r.return_date),
         actual_return_time: r.actual_return_date || null,
-        duration_label: computeDurationLabel(r.rental_start_date || r.created_at, r.return_date, r.package_name),
+        duration_label: computeDurationLabel(r.rental_start_date || r.created_at, require('../utils/rideDateUtils').computePackageReturnDate(r.rental_start_date || r.created_at, r.package_name, r.return_date), r.package_name),
         fare: baseRent,
         additional_time_charges: addTime,
         extension_charges: extCharges,
@@ -181,7 +181,11 @@ async function findReceiptData(identifier) {
         amount_paid: finalAmountPaid,
         outstanding_amount: finalOutstanding,
         signature_url: signatureUrl,
-        payment_mode: r.payment_mode || 'Paid',
+        payment_mode: (r.payment_mode && r.payment_mode.toLowerCase() !== 'paid') ? r.payment_mode : (r.payment_method || 'Cash'),
+        flexi_pickup: Boolean(r.flexi_pickup || r.is_flexi_pickup),
+        flexi_drop: Boolean(r.flexi_drop || r.is_flexi_drop),
+        flexi_pickup_address: r.flexi_pickup_address || '',
+        flexi_drop_address: r.flexi_drop_address || '',
         payment_status: finalOutstanding > 0 ? 'Pending' : 'Paid',
         status: r.status || 'Active Ride',
       };
@@ -222,9 +226,13 @@ async function findReceiptData(identifier) {
         plan: `${r.package_type || 'Daily'} Plan`,
         pickup_zone: r.pickup_zone || 'Gotri Zone',
         pickup_time: r.pickup_datetime,
-        drop_time: r.drop_datetime,
+        drop_time: require('../utils/rideDateUtils').computePackageReturnDate(r.pickup_datetime, r.package_type, r.drop_datetime),
         actual_return_time: r.actual_return_datetime || null,
-        duration_label: computeDurationLabel(r.pickup_datetime, r.drop_datetime, r.package_type),
+        duration_label: computeDurationLabel(r.pickup_datetime, require('../utils/rideDateUtils').computePackageReturnDate(r.pickup_datetime, r.package_type, r.drop_datetime), r.package_type),
+        flexi_pickup: Boolean(r.flexi_pickup || r.is_flexi_pickup),
+        flexi_drop: Boolean(r.flexi_drop || r.is_flexi_drop),
+        flexi_pickup_address: r.flexi_pickup_address || '',
+        flexi_drop_address: r.flexi_drop_address || '',
         fare,
         additional_time_charges: 0,
         extension_charges: 0,
@@ -472,11 +480,12 @@ router.get('/:id', async (req, res) => {
   const formattedDate = fmtDateTime(data.date);
   const aadhaarDisplay = showFullAadhaar && data.aadhaar_number ? data.aadhaar_number : maskAadhaar(data.aadhaar_number);
 
-  // Resolve exact receipt category (new_ride | retain | extend | batteryswap)
+  // Resolve exact receipt category (new_ride | retain | extend | exchange | batteryswap)
   let category = data.receipt_category || 'new_ride';
   if (['new_ride', 'new-ride', 'new', 'booking', 'ride', 'rental'].includes(requestedType)) category = 'new_ride';
   else if (['retain', 'retain-ride', 'retain_ride'].includes(requestedType)) category = 'retain';
   else if (['extend', 'extend-ride', 'extend_ride'].includes(requestedType)) category = 'extend';
+  else if (['exchange', 'vehicle-exchange', 'vehicle_exchange'].includes(requestedType)) category = 'exchange';
   else if (['batteryswap', 'battery-swap', 'battery_swap', 'swap'].includes(requestedType)) category = 'batteryswap';
 
   // Unified Evegah Brand Theme: Logo Purple (#2A195C), Black (#111827), and Ash Gray (#64748B / #F3F4F6)
@@ -503,6 +512,11 @@ router.get('/:id', async (req, res) => {
       subtitle: 'Duration Extension Segment Receipt (Original Ride Billed Separately)',
       ...BRAND_THEME,
     },
+    exchange: {
+      badge: 'VEHICLE EXCHANGE RECEIPT',
+      subtitle: 'Vehicle Replacement & Fleet Swap Receipt',
+      ...BRAND_THEME,
+    },
     batteryswap: {
       badge: 'BATTERY SWAP RECEIPT',
       subtitle: 'Battery Exchange & Hub Service Receipt',
@@ -514,6 +528,10 @@ router.get('/:id', async (req, res) => {
   const isSwapReceipt = category === 'batteryswap';
   const isExtendReceipt = category === 'extend';
   const isRetainReceipt = category === 'retain';
+  const isExchangeReceipt = category === 'exchange';
+  const exchangeOldVehicle = req.query.old_vehicle || data.old_vehicle_id || data.previous_vehicle || '—';
+  const exchangeNewVehicle = req.query.new_vehicle || data.vehicle_number || '—';
+  const exchangeReason = req.query.reason || data.exchange_reason || 'Operational / Maintenance Swap';
   const hasDepositAlreadyPaid = Boolean(
     data.deposit_already_paid ||
     (isExtendReceipt && (data.deposit || 0) <= 0) ||
@@ -538,6 +556,12 @@ router.get('/:id', async (req, res) => {
       { label: 'Additional Security Deposit (New)', amount: Number(data.deposit || 0), show: Number(data.deposit || 0) > 0 },
       { label: 'Tax (GST)', amount: 0, show: true, customVal: 'Inclusive of GST' },
     ].filter(r => r.show);
+  } else if (isExchangeReceipt) {
+    const exFee = Number(data.exchange_charges || 0);
+    chargeRows = [
+      { label: `Vehicle Exchange (${exchangeOldVehicle} → ${exchangeNewVehicle})`, amount: exFee, show: true, customVal: exFee <= 0 ? 'NO EXTRA CHARGE' : undefined },
+      { label: 'Tax (GST)', amount: 0, show: true, customVal: 'Inclusive of GST' },
+    ];
   } else if (isRetainReceipt) {
     chargeRows = [
       { label: `Retain Ride Rental Charge (${data.plan || 'Retention Plan'})`, amount: Number(data.fare || 0), show: true },
@@ -862,16 +886,27 @@ router.get('/:id', async (req, res) => {
         </div>
 
         <div class="info-box">
-          <div class="box-title">${isExtendReceipt ? 'Extension Ride Details' : (isRetainReceipt ? 'Retained Ride Details' : 'Ride & Vehicle Details')}</div>
-          <div class="kv"><span class="kv-l">${isExtendReceipt || isRetainReceipt ? 'Original / Ride Ref' : 'Ride ID'}</span><span class="kv-v mono">${escapeHtml(data.original_ride_id || data.ride_id)}</span></div>
+          <div class="box-title">${isExchangeReceipt ? 'Vehicle Exchange Details' : (isExtendReceipt ? 'Extension Ride Details' : (isRetainReceipt ? 'Retained Ride Details' : 'Ride & Vehicle Details'))}</div>
+          <div class="kv"><span class="kv-l">${isExtendReceipt || isRetainReceipt || isExchangeReceipt ? 'Original / Ride Ref' : 'Ride ID'}</span><span class="kv-v mono">${escapeHtml(data.original_ride_id || data.ride_id)}</span></div>
+          ${isExchangeReceipt ? `
+          <div class="kv"><span class="kv-l">Previous Vehicle</span><span class="kv-v mono">${escapeHtml(exchangeOldVehicle)}</span></div>
+          <div class="kv"><span class="kv-l">New Vehicle</span><span class="kv-v mono">${escapeHtml(exchangeNewVehicle)}</span></div>
+          <div class="kv"><span class="kv-l">Exchange Reason</span><span class="kv-v">${escapeHtml(exchangeReason)}</span></div>
+          ` : `
           <div class="kv"><span class="kv-l">Vehicle Model</span><span class="kv-v">${escapeHtml(data.vehicle_model)}</span></div>
           <div class="kv"><span class="kv-l">Vehicle Number</span><span class="kv-v mono">${escapeHtml(data.vehicle_number)}</span></div>
+          `}
           ${data.battery_id ? `<div class="kv"><span class="kv-l">Battery ID</span><span class="kv-v mono">${escapeHtml(data.battery_id)}</span></div>` : ''}
           <div class="kv"><span class="kv-l">Zone / Hub</span><span class="kv-v">${escapeHtml(data.pickup_zone)}</span></div>
           <div class="kv"><span class="kv-l">${isExtendReceipt ? 'Extension Package' : 'Package / Duration'}</span><span class="kv-v">${escapeHtml(isExtendReceipt ? (data.duration_label || 'Extension') : `${data.plan} (${data.duration_label})`)}</span></div>
-          <div class="kv"><span class="kv-l">Booking Date</span><span class="kv-v">${escapeHtml(formattedDate)}</span></div>
+          <div class="kv"><span class="kv-l">${isExchangeReceipt ? 'Exchange Date' : 'Booking Date'}</span><span class="kv-v">${escapeHtml(formattedDate)}</span></div>
           <div class="kv"><span class="kv-l">Start Date</span><span class="kv-v">${escapeHtml(fmtDateTime(data.pickup_time))}</span></div>
           <div class="kv"><span class="kv-l">Return Date</span><span class="kv-v">${escapeHtml(fmtDateTime(data.drop_time))}</span></div>
+          ${(data.flexi_pickup || data.flexi_drop) ? `
+          <div class="kv"><span class="kv-l">Flexi Pick &amp; Drop</span><span class="kv-v" style="color:#2A195C;font-weight:700;">${[data.flexi_pickup ? 'Flexi Pickup' : '', data.flexi_drop ? 'Flexi Drop' : ''].filter(Boolean).join(' • ')}</span></div>
+          ${data.flexi_pickup && data.flexi_pickup_address ? `<div class="kv"><span class="kv-l">Pickup Address</span><span class="kv-v" style="max-width:200px;">${escapeHtml(data.flexi_pickup_address)}</span></div>` : ''}
+          ${data.flexi_drop && data.flexi_drop_address ? `<div class="kv"><span class="kv-l">Drop Address</span><span class="kv-v" style="max-width:200px;">${escapeHtml(data.flexi_drop_address)}</span></div>` : ''}
+          ` : ''}
         </div>
       </div>
       `}

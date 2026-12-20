@@ -224,7 +224,38 @@ app.get('/api/app-sliders', async (req, res) => {
   }
 });
 
+// Centralized JWT Authentication Guard for all /api routes (P0.1)
+const { authenticate } = require('./middleware/auth');
+const PUBLIC_API_PREFIXES = [
+  '/api/health',
+  '/api/users/login',
+  '/api/v1/getzoneDetailWithBikeCountList',
+  '/api/receipts',
+  '/api/receipt',
+  '/api/payments/payu/checkout',
+  '/api/payments/payu/callback',
+  '/api/payments/phonepe/checkout',
+  '/api/phonepe/checkout',
+  '/api/payments/phonepe/webhook',
+  '/api/phonepe/webhook',
+  '/api/payments/icici/callback',
+  '/api/icici/callback',
+  '/api/iot/devices/heartbeat',
+];
+
+app.use('/api', (req, res, next) => {
+  if (req.method === 'OPTIONS') return next();
+  const fullPath = req.originalUrl.split('?')[0];
+  if (fullPath === '/api/banners' && req.method === 'GET') return next();
+  const isPublic = PUBLIC_API_PREFIXES.some(
+    (prefix) => fullPath === prefix || fullPath.startsWith(prefix + '/')
+  );
+  if (isPublic) return next();
+  return authenticate(req, res, next);
+});
+
 // Routes
+app.use('/api/search', require('./routes/search'));
 app.use('/api/stats', require('./routes/stats'));
 app.use('/api/requests', require('./routes/requests'));
 app.use('/api/today-summary', require('./routes/todaySummary'));
@@ -268,6 +299,7 @@ app.use('/api/receipts', require('./routes/receipts'));
 app.use('/api/receipt', require('./routes/receipts'));
 app.use('/receipt', require('./routes/receipts'));
 app.use('/api/franchises', require('./routes/franchises'));
+app.use('/api/franchise-onboarding', require('./routes/franchiseOnboarding'));
 app.use('/api/attendance', require('./routes/attendance'));
 app.use('/api/iot', require('./routes/iot'));
 app.use('/api/payments/gateways', require('./routes/gateways'));

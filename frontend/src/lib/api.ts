@@ -32,7 +32,6 @@ const getAuthHeaders = (extraHeaders: Record<string, string> = {}) => {
     if (zone) {
       headers['x-user-zone'] = zone;
     }
-    headers['x-api-key'] = 'evegah-internal-key';
   }
   return headers;
 };
@@ -43,6 +42,10 @@ export const api = {
       headers: getAuthHeaders(),
     });
     if (!response.ok) {
+      if (response.status === 401 && typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        localStorage.removeItem('evegah_token');
+        window.location.replace('/login');
+      }
       let msg = `HTTP error! status: ${response.status}`;
       try {
         const errJson = await response.json();
@@ -62,6 +65,10 @@ export const api = {
       body: JSON.stringify(data),
     });
     if (!response.ok) {
+      if (response.status === 401 && typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        localStorage.removeItem('evegah_token');
+        window.location.replace('/login');
+      }
       let msg = `HTTP error! status: ${response.status}`;
       try {
         const errJson = await response.json();
@@ -81,6 +88,10 @@ export const api = {
       body: JSON.stringify(data),
     });
     if (!response.ok) {
+      if (response.status === 401 && typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        localStorage.removeItem('evegah_token');
+        window.location.replace('/login');
+      }
       let msg = `HTTP error! status: ${response.status}`;
       try {
         const errJson = await response.json();
@@ -100,6 +111,10 @@ export const api = {
       body: JSON.stringify(data),
     });
     if (!response.ok) {
+      if (response.status === 401 && typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        localStorage.removeItem('evegah_token');
+        window.location.replace('/login');
+      }
       let msg = `HTTP error! status: ${response.status}`;
       try {
         const errJson = await response.json();
@@ -122,6 +137,10 @@ export const api = {
     }
     const response = await fetch(`${BASE_URL}${endpoint}`, options);
     if (!response.ok) {
+      if (response.status === 401 && typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        localStorage.removeItem('evegah_token');
+        window.location.replace('/login');
+      }
       let msg = `HTTP error! status: ${response.status}`;
       try {
         const errJson = await response.json();

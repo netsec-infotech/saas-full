@@ -1400,6 +1400,18 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
   const [extendCompanyQrUtr, setExtendCompanyQrUtr] = useState<string>('');
   const [extendCompanyQrConfirmed, setExtendCompanyQrConfirmed] = useState<boolean>(false);
   const [extendCashAmount, setExtendCashAmount] = useState<number>(0);
+  const [returnPaymentMode, setReturnPaymentMode] = useState<'Cash' | 'PayU' | 'CompanyQR' | 'Split'>('PayU');
+  const [returnSplit, setReturnSplit] = useState<SplitPaymentValues>({
+    useCash: true,
+    usePayu: false,
+    useQr: true,
+    cashAmount: 0,
+    payuAmount: 0,
+    qrAmount: 0,
+    cashVoucher: '',
+    qrUtr: '',
+    qrConfirmed: false,
+  });
   const [extendSplit, setExtendSplit] = useState<SplitPaymentValues>({
     useCash: true,
     usePayu: true,
@@ -1832,6 +1844,37 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
         };
       });
 
+      if (extraDue > 0) {
+        if (returnPaymentMode === 'PayU' && !payuVerified) {
+          alert('Please complete and verify the PayU payment for the extra balance due before closing the ride.');
+          setLoading(false);
+          return;
+        }
+        if (returnPaymentMode === 'CompanyQR' && (!returnSplit.qrConfirmed || !returnSplit.qrUtr.trim())) {
+          alert('Please enter the Company QR UTR reference and confirm payment receipt.');
+          setLoading(false);
+          return;
+        }
+        if (returnPaymentMode === 'Split') {
+          const splitErr = validateSplitPayment(extraDue, returnSplit, payuVerified);
+          if (splitErr) {
+            alert(splitErr);
+            setLoading(false);
+            return;
+          }
+        }
+      }
+
+      const returnPaymentComponents = extraDue > 0
+        ? (returnPaymentMode === 'Split'
+            ? buildPaymentComponents(returnSplit, payuTxId)
+            : returnPaymentMode === 'Cash'
+            ? [{ method: 'Cash', amount: extraDue, reference: cashVoucher }]
+            : returnPaymentMode === 'CompanyQR'
+            ? [{ method: 'Company QR', amount: extraDue, reference: returnSplit.qrUtr }]
+            : [{ method: 'PayU', amount: extraDue, reference: payuTxId }])
+        : [];
+
       await api.post('/rides/return', {
         rider_name: selectedRider?.name,
         mobile: selectedRider?.mobile,
@@ -1844,6 +1887,9 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
         notes: finalRemarks || inspectionNotes,
         inspection_photos: inspectionPhotos,
         payu_tx_id: extraDue > 0 ? payuTxId : undefined,
+        extra_due_amount: extraDue,
+        payment_method: extraDue > 0 ? returnPaymentMode : undefined,
+        payment_components: returnPaymentComponents,
         // 26-point inspection & assessment payload
         inspection_items: checklistPayload,
         total_penalty: total26Penalty,
@@ -2759,7 +2805,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                                 </div>
                               </div>
 
-                              {/* Right Box: Either Extra Due via PayU OR Super Admin Approval Routing */}
+                              {/* Right Box: Extra Due (Cash / PayU / Company QR / Split) OR Super Admin Approval Routing */}
                               {extraDue > 0 ? (
                                 <div className="ro-settle-box" style={{ background: '#FFFBEB', borderColor: '#FDE68A' }}>
                                   <div className="ro-settle-title" style={{ color: '#B45309' }}>
@@ -2767,10 +2813,72 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                                     <span style={{ fontSize: 11, background: '#FEF3C7', padding: '2px 8px', borderRadius: 6 }}>Overages</span>
                                   </div>
                                   <div className="ro-refund-big" style={{ color: '#DC2626' }}>₹{extraDue.toFixed(2)}</div>
-                                  <p style={{ fontSize: 12, color: '#92400E', margin: '6px 0 14px' }}>
-                                    Total inspection deductions exceed initial security deposit. Collect the balance via PayU Dynamic UPI QR before closing ride.
+                                  <p style={{ fontSize: 12, color: '#92400E', margin: '6px 0 12px' }}>
+                                    Select payment mode (Cash, PayU, Company QR, or Split Payment) to settle the overage balance before closing the ride.
                                   </p>
 
+                                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+                                    {(['Cash', 'PayU', 'CompanyQR', 'Split'] as const).map(mode => (
+                                      <button
+                                        key={mode}
+                                        type="button"
+                                        onClick={() => setReturnPaymentMode(mode)}
+                                        style={{
+                                          padding: '6px 10px', borderRadius: 8, fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
+                                          border: returnPaymentMode === mode ? '1.5px solid #2A195C' : '1px solid #E2E8F0',
+                                          background: returnPaymentMode === mode ? '#2A195C' : '#FFF',
+                                          color: returnPaymentMode === mode ? '#FFF' : '#475569',
+                                        }}
+                                      >
+                                        {mode === 'CompanyQR' ? 'Company QR' : mode === 'Split' ? 'Split Payment' : mode}
+                                      </button>
+                                    ))}
+                                  </div>
+
+                                  {returnPaymentMode === 'Cash' && (
+                                    <div style={{ background: '#FFF', padding: 12, borderRadius: 10, border: '1px solid #E2E8F0', fontSize: 12 }}>
+                                      <div style={{ fontWeight: 700, color: '#111827', marginBottom: 4 }}>Cash Collection Confirmed</div>
+                                      <div style={{ color: '#64748B' }}>Voucher Ref: <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{cashVoucher}</span></div>
+                                      <div style={{ color: '#047857', fontWeight: 700, marginTop: 6 }}>Collect ₹{extraDue.toFixed(2)} in cash from rider.</div>
+                                    </div>
+                                  )}
+
+                                  {returnPaymentMode === 'CompanyQR' && (
+                                    <div style={{ background: '#FFF', padding: 12, borderRadius: 10, border: '1px solid #E2E8F0', fontSize: 12 }}>
+                                      <div style={{ fontWeight: 700, color: '#111827', marginBottom: 6 }}>Company QR Payment Verification</div>
+                                      <input
+                                        type="text"
+                                        placeholder="Enter UPI / UTR Reference Number"
+                                        value={returnSplit.qrUtr}
+                                        onChange={e => setReturnSplit(s => ({ ...s, qrUtr: e.target.value, qrAmount: extraDue }))}
+                                        style={{ width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid #CBD5E1', marginBottom: 8, fontSize: 12 }}
+                                      />
+                                      <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 600, color: '#065F46', cursor: 'pointer' }}>
+                                        <input
+                                          type="checkbox"
+                                          checked={returnSplit.qrConfirmed}
+                                          onChange={e => setReturnSplit(s => ({ ...s, qrConfirmed: e.target.checked, qrAmount: extraDue }))}
+                                        />
+                                        I confirm ₹{extraDue.toFixed(2)} received on Company QR
+                                      </label>
+                                    </div>
+                                  )}
+
+                                  {returnPaymentMode === 'Split' && (
+                                    <SplitPaymentWidget
+                                      totalPayable={extraDue}
+                                      values={returnSplit}
+                                      onChange={setReturnSplit}
+                                      payuQrString={payuQrString}
+                                      payuTxId={payuTxId}
+                                      payuCheckoutUrl={payuCheckoutUrl}
+                                      payuVerified={payuVerified}
+                                      isCheckingPayU={isCheckingPayU}
+                                      onOpenPayuCheckout={openPayuCheckoutPopup}
+                                    />
+                                  )}
+
+                                  {returnPaymentMode === 'PayU' && (
                                   <div style={{
                                     display: 'flex', flexDirection: 'column', alignItems: 'center',
                                     background: '#FFFFFF', padding: 14, borderRadius: 10, border: '1px solid #86EFAC'
@@ -2820,6 +2928,7 @@ export default function ReturnVehiclePage({ initialTab }: ReturnVehiclePageProps
                                       )}
                                     </div>
                                   </div>
+                                  )}
                                 </div>
                               ) : (
                                 /* REDESIGNED: Send to Super Admin Approval Queue (No Manual Payment Mode Selection) */
