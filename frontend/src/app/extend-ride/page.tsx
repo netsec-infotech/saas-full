@@ -397,6 +397,16 @@ export default function ExtendRidePage() {
           ? [{ method: 'Cash', amount: totalPayable, reference: cashVoucher, verified: true }]
           : [{ method: 'PayU', amount: totalPayable, reference: payuTxId, verified: payuVerified }];
 
+      const extHours = selectedPkg.durationType === 'hourly' ? selectedPkg.durationValue : 0;
+      const extDays =
+        selectedPkg.durationType === 'monthly'
+          ? selectedPkg.durationValue * 30
+          : selectedPkg.durationType === 'weekly'
+          ? selectedPkg.durationValue * 7
+          : selectedPkg.durationType === 'daily'
+          ? selectedPkg.durationValue
+          : 0;
+
       const payload = {
         ride_id: selectedRide.ride_id || selectedRide.id,
         rider_id: selectedRide.rider_id,
@@ -408,20 +418,34 @@ export default function ExtendRidePage() {
         package_name: selectedPkg.label.split(' — ')[0],
         extension_type: selectedPkg.durationType,
         extension_value: selectedPkg.durationValue,
+        extension_hours: extHours,
+        extension_days: extDays,
         new_return_date: newReturnDate.toISOString(),
+        additional_fare: totalPayable,
         extension_rent: extensionRent,
         additional_charges: Number(additionalCharges || 0),
         coupon_code: couponApplied ? couponCode.trim() : undefined,
         coupon_discount: couponApplied ? couponDiscount : 0,
+        deposit_carry_forward: carryForwardDeposit,
         carry_forward_deposit: carryForwardDeposit,
+        carried_deposit: carryForwardDeposit ? existingDepositAmount : 0,
         deposit_carried_forward: carryForwardDeposit ? existingDepositAmount : 0,
         deposit: depositPayable,
         total_amount: totalPayable,
         payment_method: paymentMode === 'CompanyQR' ? 'Company QR' : paymentMode,
         payment_components: paymentComponents,
+        company_qr_utr: paymentMode === 'CompanyQR' ? qrUtr.trim() : undefined,
+        company_qr_confirmed: paymentMode === 'CompanyQR' ? qrConfirmed : undefined,
         qr_utr: paymentMode === 'CompanyQR' ? qrUtr.trim() : undefined,
+        transaction_id:
+          paymentMode === 'PayU'
+            ? payuTxId
+            : paymentMode === 'CompanyQR'
+            ? qrUtr.trim()
+            : cashVoucher,
         payu_tx_id: paymentMode === 'PayU' ? payuTxId : undefined,
         cash_voucher_number: paymentMode === 'Cash' ? cashVoucher : undefined,
+        notes: remarks,
         remarks,
       };
 
