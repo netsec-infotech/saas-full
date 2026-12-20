@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
 import TopBar from '@/components/TopBar';
 import { api } from '@/lib/api';
+import SuperAdminAnalyticsPanel from '@/components/dashboard/SuperAdminAnalyticsPanel';
 import { Line, Doughnut, Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -1473,6 +1474,13 @@ export default function SuperAdminDashboard() {
               </div>
 
             </div>
+
+            {/* 8 New Live Backend Analytics Graphs & 5 Tabbed Operational Tables */}
+            <SuperAdminAnalyticsPanel
+              zone={selectedZone}
+              startDate={startDate}
+              endDate={endDate}
+            />
 
           </div>
         </div>
