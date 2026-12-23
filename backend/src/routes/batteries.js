@@ -223,45 +223,74 @@ router.post('/swap', async (req, res) => {
           rider_name = NULL,
           updated_at = NOW()
         WHERE battery_id = $2
-      `, [parseInt(old_battery_soc) || 15, old_battery_id]).catch(() => {});
+      `, [parseInt(old_battery_soc) || 15, old_battery_id]).catch(e => console.warn('Swap old battery update error:', e.message));
     }
 
-    // Update new battery status -> in_use
+    // Update new battery status -> in_use (and sync SOC)
     if (new_battery_id) {
       await db.bmsQuery(`
         UPDATE batteries SET 
-          status = 'in_use', 
-          vehicle_number = $1, 
-          rider_name = $2,
+          status = 'in_use',
+          soc = $1,
+          vehicle_number = $2, 
+          rider_name = $3,
           updated_at = NOW()
-        WHERE battery_id = $3
-      `, [vehicle_number || null, rider_name || null, new_battery_id]).catch(() => {});
+        WHERE battery_id = $4
+      `, [parseInt(new_battery_soc) || 98, vehicle_number || null, rider_name || null, new_battery_id]).catch(e => console.warn('Swap new battery update error:', e.message));
     }
 
-    // Update active rider in renters table if vehicle or rider matches (and accumulate Pay Later charges)
+    // Update active/retained/extended/exchanged rider in renters table (and vehicles table)
     const isPayLater = String(payment_mode || '').toLowerCase().includes('later') || req.body.pay_later === true;
     const swapAmt = parseFloat(amount) || 0;
-    if (vehicle_number || rider_name || req.body.renter_id) {
+    const activeStatusesSql = `('active', 'in ride', 'active ride', 'ongoing', 'retain ride', 'retained', 'extend', 'extended', 'extend ride', 'exchange', 'exchanged', 'vehicle exchange')`;
+    const renterIdParam = String(req.body.renter_id || '').trim();
+    const vehParam = String(vehicle_number || '').trim();
+    const cleanMobParam = String(rider_mobile || '').replace(/\D/g, '').slice(-10);
+
+    if (renterIdParam || vehParam || cleanMobParam || rider_name) {
       await db.query(`ALTER TABLE renters ADD COLUMN IF NOT EXISTS pending_swap_charges NUMERIC DEFAULT 0`).catch(() => {});
+      const targetWhere = renterIdParam
+        ? `id::text = $2`
+        : `(($2 != '' AND (UPPER(TRIM(COALESCE(vehicle_id, ''))) = UPPER(TRIM($2)))) OR ($3 != '' AND RIGHT(REGEXP_REPLACE(COALESCE(mobile, ''), '\\D', '', 'g'), 10) = $3))
+           AND LOWER(TRIM(COALESCE(status, ''))) IN ${activeStatusesSql}`;
+      const baseParams = renterIdParam
+        ? [new_battery_id, renterIdParam]
+        : [new_battery_id, vehParam, cleanMobParam];
+
       if (isPayLater && swapAmt > 0) {
+        const idx = baseParams.length + 1;
         await db.query(`
-          UPDATE renters SET 
+          UPDATE renters SET
             battery_id = $1,
-            pending_swap_charges = COALESCE(pending_swap_charges, 0) + $2
-          WHERE (id::text = $3 OR vehicle_id = $4 OR rider_name ILIKE $5) AND status ILIKE '%active%'
-        `, [new_battery_id, swapAmt, String(req.body.renter_id || ''), vehicle_number || '', rider_name || '']).catch(() => {});
+            pending_swap_charges = COALESCE(pending_swap_charges, 0) + $${idx}
+          WHERE ${targetWhere}
+        `, [...baseParams, swapAmt]).catch(e => console.warn('Swap renter (pay later) update error:', e.message));
       } else {
         await db.query(`
-          UPDATE renters SET 
-            battery_id = $1 
-          WHERE (id::text = $2 OR vehicle_id = $3 OR rider_name ILIKE $4) AND status ILIKE '%active%'
-        `, [new_battery_id, String(req.body.renter_id || ''), vehicle_number || '', rider_name || '']).catch(() => {});
+          UPDATE renters SET
+            battery_id = $1
+          WHERE ${targetWhere}
+        `, baseParams).catch(e => console.warn('Swap renter update error:', e.message));
       }
+    }
+
+    // Also update vehicles table so Fleet/Vehicles views show the newly swapped battery immediately
+    if (vehParam) {
+      await db.query(`
+        UPDATE vehicles SET
+          battery_id = $1,
+          updated_at = NOW()
+        WHERE UPPER(TRIM(COALESCE(code, ''))) = UPPER(TRIM($2))
+           OR UPPER(TRIM(COALESCE(registration_number, ''))) = UPPER(TRIM($2))
+      `, [new_battery_id, vehParam]).catch(e => console.warn('Swap vehicle battery update error:', e.message));
     }
 
     try {
       await delByPattern('batteries:*');
       await delByPattern('renters:*');
+      await delByPattern('rides:*');
+      await delByPattern('stats:*');
+      await delByPattern('vehicles:*');
     } catch (e) {}
 
     // Dispatch push notification to rider
