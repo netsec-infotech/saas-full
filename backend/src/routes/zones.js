@@ -263,12 +263,15 @@ router.get('/pricing', async (req, res) => {
     const params = [];
     if (zone_id) {
       params.push(zone_id);
-      query += ' AND id = $' + params.length;
+      query += ' AND id = $' + params.length + ' LIMIT 1';
     } else if (zone) {
-      params.push('%' + zone.trim() + '%');
-      query += ' AND name ILIKE $' + params.length;
+      const zTrim = zone.trim();
+      params.push('%' + zTrim + '%');
+      params.push(zTrim);
+      query += ' AND name ILIKE $1 ORDER BY (LOWER(TRIM(name)) = LOWER(TRIM($2))) DESC, LENGTH(name) ASC, id ASC LIMIT 1';
+    } else {
+      query += ' LIMIT 1';
     }
-    query += ' LIMIT 1';
 
     const result = await db.query(query, params);
     if (result.rows.length === 0) {
@@ -345,8 +348,11 @@ router.get('/pricing', async (req, res) => {
     if (Array.isArray(pricingObj.packages) && pricingObj.packages.length > 0) {
       pricingObj.packages.forEach((p, idx) => {
         if (!isVisibleForChannel(p)) return;
-        const days = parseFloat(p.duration || p.duration_days || 1);
-        const hours = p.duration_hours ? parseFloat(p.duration_hours) : (days * 24);
+        const pNameLow = String(p.name || p.title || '').toLowerCase();
+        const isHalfDay = pNameLow.includes('half day') || pNameLow.includes('half-day') || pNameLow.includes('12 hour') || pNameLow.includes('12h');
+        const rawDur = parseFloat(p.duration || p.duration_days || 0);
+        const days = isHalfDay ? 0.5 : (rawDur > 0 ? rawDur : 1);
+        const hours = p.duration_hours ? parseFloat(p.duration_hours) : (isHalfDay ? 12 : days * 24);
         packages.push({
           id: p.id || `pkg_${idx + 1}`,
           name: p.name || p.title || (days === 0.5 ? 'Half Day Pass' : `${days} Day Pass`),
