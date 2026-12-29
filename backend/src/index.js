@@ -232,6 +232,8 @@ const PUBLIC_API_PREFIXES = [
   '/api/v1/getzoneDetailWithBikeCountList',
   '/api/receipts',
   '/api/receipt',
+  '/api/payments/payu/initiate',
+  '/api/payments/payu/status',
   '/api/payments/payu/checkout',
   '/api/payments/payu/callback',
   '/api/payments/phonepe/checkout',
@@ -246,7 +248,7 @@ const PUBLIC_API_PREFIXES = [
 app.use('/api', (req, res, next) => {
   if (req.method === 'OPTIONS') return next();
   const fullPath = req.originalUrl.split('?')[0];
-  // Strictly read-only public catalog endpoints required by the Rider Mobile App
+  // Strictly read-only public catalog & rider checkout lookup endpoints required by the Rider Mobile App
   const isPublicGetCatalog =
     req.method === 'GET' &&
     (
@@ -255,7 +257,9 @@ app.use('/api', (req, res, next) => {
       fullPath === '/api/zones/pricing' ||
       fullPath === '/api/vehicles' ||
       fullPath === '/api/vehicles/models' ||
-      fullPath === '/api/packages'
+      fullPath === '/api/packages' ||
+      fullPath === '/api/coupons' ||
+      fullPath === '/api/reservations/active-ride'
     );
   if (isPublicGetCatalog) return next();
   const isPublic = PUBLIC_API_PREFIXES.some(
