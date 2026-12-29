@@ -246,7 +246,18 @@ const PUBLIC_API_PREFIXES = [
 app.use('/api', (req, res, next) => {
   if (req.method === 'OPTIONS') return next();
   const fullPath = req.originalUrl.split('?')[0];
-  if (fullPath === '/api/banners' && req.method === 'GET') return next();
+  // Strictly read-only public catalog endpoints required by the Rider Mobile App
+  const isPublicGetCatalog =
+    req.method === 'GET' &&
+    (
+      fullPath === '/api/banners' ||
+      fullPath === '/api/zones' ||
+      fullPath === '/api/zones/pricing' ||
+      fullPath === '/api/vehicles' ||
+      fullPath === '/api/vehicles/models' ||
+      fullPath === '/api/packages'
+    );
+  if (isPublicGetCatalog) return next();
   const isPublic = PUBLIC_API_PREFIXES.some(
     (prefix) => fullPath === prefix || fullPath.startsWith(prefix + '/')
   );
