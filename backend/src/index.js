@@ -262,11 +262,13 @@ app.use('/api', (req, res, next) => {
       fullPath === '/api/reservations/active-ride' ||
       fullPath.startsWith('/api/renters/check-mobile/')
     );
-  // Rider App booking creation (after PayU success)
+  // Rider App booking creation (after PayU success) & 2Factor OTP login
   const isPublicRiderPost =
     req.method === 'POST' &&
     (
-      fullPath === '/api/reservations'
+      fullPath === '/api/reservations' ||
+      fullPath === '/api/renters/send-otp' ||
+      fullPath === '/api/renters/verify-otp'
     );
   if (isPublicGetCatalog || isPublicRiderPost) return next();
   const isPublic = PUBLIC_API_PREFIXES.some(
