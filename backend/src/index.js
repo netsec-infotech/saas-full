@@ -259,9 +259,16 @@ app.use('/api', (req, res, next) => {
       fullPath === '/api/vehicles/models' ||
       fullPath === '/api/packages' ||
       fullPath === '/api/coupons' ||
-      fullPath === '/api/reservations/active-ride'
+      fullPath === '/api/reservations/active-ride' ||
+      fullPath.startsWith('/api/renters/check-mobile/')
     );
-  if (isPublicGetCatalog) return next();
+  // Rider App booking creation (after PayU success)
+  const isPublicRiderPost =
+    req.method === 'POST' &&
+    (
+      fullPath === '/api/reservations'
+    );
+  if (isPublicGetCatalog || isPublicRiderPost) return next();
   const isPublic = PUBLIC_API_PREFIXES.some(
     (prefix) => fullPath === prefix || fullPath.startsWith(prefix + '/')
   );
